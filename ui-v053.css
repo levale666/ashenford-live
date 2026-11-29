@@ -1,0 +1,7 @@
+/* 0.53: autonomous farming and clan contribution/auction ledger. */
+.autonomy-setting{display:flex;align-items:center;gap:7px;margin-top:10px;font:13px/20px Arial,sans-serif;color:#d8d8b9;cursor:pointer;clear:both}
+.autonomy-setting input{width:16px;height:16px;margin:0;accent-color:#bfd69f}
+.clans-panel{width:1240px}.clans-panel p{font-size:14px;line-height:1.7}.clan-card{margin:14px 0;padding:19px}.clan-card>h3{font-size:25px!important}.clan-totals{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14px;color:#b4c3a5}.clan-totals b{color:#e4d1a3;font-weight:500;margin-left:5px}.clan-card summary{font-size:15px;padding:13px 0;color:#e3cea3}.clan-table{min-width:1000px}.clan-table td{font-size:14px}.clan-table .rating-name{min-width:180px}.clan-table th{white-space:normal}.clan-table .clan-role{color:#c5e2a8;font-size:11px}.last-auction{border-left:2px solid #b7a16a;padding-left:13px;color:#d2d4b5}.last-auction button{color:#edcf91;text-decoration:underline;border:0;background:none;padding:3px}.clan-rules{border-top:1px solid #c7b07155;margin-top:28px;padding-top:10px}.auction-result{color:#e5d4a8!important}
+@media(max-width:760px){.autonomy-setting{font-size:12px}.clan-card{padding:13px}.clans-panel p{font-size:13px}.hero-dock #alliesList{max-height:min(150px,max(50px,calc(100dvh - 640px)))}}
+
+.clans-panel #panelBody>.notification{display:inline-block;margin:0;padding:6px 10px}.clans-panel #panelBody>.toolbar{display:inline-flex;margin:0 0 0 14px}.clan-card>h3{margin-bottom:12px}.clan-card details{margin-bottom:0}

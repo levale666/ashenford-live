@@ -1,0 +1,61 @@
+import{t as localize}from'./language/index.mjs';
+import{mapRelation}from'./map-presentation.mjs';
+import{MAX_LEVEL}from'./progression-limits.mjs';
+import{WORLD_POPULATION_MAX}from'./world-settings.mjs';
+
+export const DISPLAY_DEFAULTS=Object.freeze({
+ allyClan:false,enemyClan:true,allyName:true,enemyName:true,enemyLevelsOnly:false,
+ compactHero:false,compactMap:false,compactAssist:false,pauseBeforeEvent:false,confirmFlaggedLeaderTravel:false,
+ showAssist:false,showParty:true,showMap:true,showJournal:true,showHero:true,
+ hideAllyBuffs:false,hideOtherBuffs:false,hideBuffsOnHover:false
+});
+export const DISPLAY_LABELS={allyClan:localize("display-settings.ally-clan"),enemyClan:localize("display-settings.enemy-clan"),allyName:localize("display-settings.ally-name"),enemyName:localize("display-settings.enemy-name"),enemyLevelsOnly:localize("display-settings.enemy-levels-only")};
+export const DEFAULT_AUTOSAVE_SECONDS=60;
+export const MAX_AUTOSAVE_SECONDS=3600;
+export function normalizeAutosaveSeconds(value){
+ return Number.isFinite(value)?Math.min(MAX_AUTOSAVE_SECONDS,Math.max(1,Math.trunc(value))):DEFAULT_AUTOSAVE_SECONDS;
+}
+const LABELS=[{name:false,clan:false},{name:true,clan:false},{name:false,clan:true},{name:true,clan:true}];
+const LEVEL_ONLY={name:false,clan:false,level:true};
+
+const integerInRange=(value,min,max,fallback)=>
+ Number.isFinite(value)?Math.min(max,Math.max(min,Math.trunc(value))):fallback;
+
+export function normalizeJournalAlerts(saved){
+ return {
+  clanDeparture:saved?.clanDeparture===true,
+  clanDepartureLevel:integerInRange(saved?.clanDepartureLevel,0,MAX_LEVEL,0),
+  freeRecruit:saved?.freeRecruit===true,
+  freeRecruitLevel:integerInRange(saved?.freeRecruitLevel,1,MAX_LEVEL,null),
+  topRecruit:saved?.topRecruit===true,
+  topRecruitLimit:integerInRange(saved?.topRecruitLimit,1,WORLD_POPULATION_MAX+1,20),
+  pauseOnTrigger:saved?.pauseOnTrigger===true
+ };
+}
+
+export function normalizeDisplaySettings(saved){
+ const flags=Object.fromEntries(Object.entries(DISPLAY_DEFAULTS).map(([key,value])=>[key,typeof saved?.[key]==='boolean'?saved[key]:value]));
+ const heroPanelMode=saved?.heroPanelMode==='controls'?'controls':'standard';
+ const dungeonPreferences=Object.fromEntries(['automaticFloors','pauseBetweenRooms','pauseBetweenFloors','expandRosters'].map(key=>
+  [key,saved?.dungeonPreferences?.[key]===true]));
+ return {...flags,heroPanelMode,autosaveSeconds:normalizeAutosaveSeconds(saved?.autosaveSeconds),journalAlerts:normalizeJournalAlerts(saved?.journalAlerts),dungeonPreferences};
+}
+
+export function showActorLabels(viewer,actor,settings=DISPLAY_DEFAULTS,terrain,names,hovered=false,sim=null){
+ if(hovered)return LABELS[actor.clanId?3:1];
+ if(sim?.isTournamentArena&&names&&settings.enemyLevelsOnly)return LEVEL_ONLY;
+ const relation=mapRelation(viewer,actor,terrain.pvp,sim);
+ if(relation==='self')return LABELS[1];
+ if(!names)return LABELS[0];
+ if(settings.enemyLevelsOnly&&(relation==='clanEnemy'||relation==='other'))return LEVEL_ONLY;
+ const allied=relation==='ally'||relation==='alliance';
+ const name=allied?settings.allyName:settings.enemyName;
+ const clan=!!actor.clanId&&terrain.biome!=='arena'&&(allied?settings.allyClan:settings.enemyClan);
+ return LABELS[(name?1:0)+(clan?2:0)];
+}
+
+export function showOverheadEffects(settings,relation,hovered){
+ if(hovered&&!settings.hideBuffsOnHover)return true;
+ const allied=relation==='self'||relation==='ally'||relation==='alliance';
+ return !(allied?settings.hideAllyBuffs:settings.hideOtherBuffs);
+}

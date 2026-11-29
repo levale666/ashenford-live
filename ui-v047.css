@@ -1,0 +1,10 @@
+/* 0.47: readable population, recognisable clan, and the two-step hero choice. */
+#population{font-size:13px;line-height:1.4;font-weight:600;color:#e1dec4;padding:9px 6px}
+.own-clan{border:2px solid #96d796!important;background:linear-gradient(100deg,#315e3a66,#1c302bcc)!important;box-shadow:0 0 0 2px #99ce6d18}
+.own-clan h3{color:#c9f1b3;font-size:22px}.own-clan-badge{display:inline-block;font:700 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;border-radius:3px;background:#b1dfa1;color:#172b1b;padding:5px 8px;margin-right:12px}
+.clan-auto-setting{display:flex;align-items:center;gap:6px;font:12px/1.4 Arial,sans-serif;color:#cfdbc0;margin-top:9px;cursor:pointer}.clan-auto-setting input{accent-color:#bfd69f;width:15px;height:15px;margin:0}
+.gender-choice{display:flex;gap:26px;justify-content:center;padding:35px 0}.gender-choice button{display:flex;flex-direction:column;align-items:center;gap:12px;width:210px;padding:30px;font-size:18px}.gender-choice span{font:64px Georgia,serif;color:#e4c887}.gender-choice button:hover{border-color:#dfc988;background:#50644644}
+#figureStep{display:flex;align-items:center;justify-content:space-between;margin:20px 0}#figureStep h3{margin:0;color:#e3ce94}.class-cards[hidden],.gender-choice[hidden],#figureStep[hidden]{display:none!important}
+.skill-description{font-size:12px;line-height:1.5;color:#c2cbb8;margin:7px 0}.skill-card small{line-height:1.5}
+@media(min-width:1700px){#population{font-size:15px}}
+@media(max-width:700px){.gender-choice{gap:12px}.gender-choice button{width:140px;padding:20px 10px}.clan-auto-setting{font-size:11px}#population{font-size:11px}.own-clan h3{font-size:18px}}

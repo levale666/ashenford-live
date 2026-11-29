@@ -1,0 +1,90 @@
+.left-hud{--left-hud-bottom:20px;position:absolute;inset:26px auto var(--left-hud-bottom) 28px;z-index:8;
+ display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}
+.left-hud .hero-dock{position:relative;inset:auto;display:flex;flex-direction:column;min-height:0;max-height:none}
+.hero-dock .hero-hud{flex-shrink:0}
+.hero-dock #alliesHud{min-height:0}
+.hero-dock #toggleAllies{flex-shrink:0}
+.hero-dock #alliesList{max-height:min(405px,44dvh);min-height:0;resize:vertical}
+
+#toggleHeroPanel{position:absolute;right:9px;top:-11px;z-index:1;min-width:26px;height:24px;line-height:18px;
+ border:1px solid #b9a36b66;border-radius:3px;background:#18221b;color:#e4d6af}
+.hero-dock #heroPanel[data-compact=true]{width:min(100%,285px);display:block;padding:9px 32px 9px 12px}
+#compactHeroLevel,#heroPanel[data-compact=true] #portraitButton,
+#heroPanel[data-compact=true] .hero-info>:not(.bar,.hero-xp,#compactHeroLevel){display:none}
+#heroPanel[data-compact=true] .hero-info{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:9px;align-items:center}
+#heroPanel[data-compact=true] #compactHeroLevel{display:block;grid-row:1 / span 3;color:#e8ce92;font:17px Georgia;text-align:center;min-width:2ch}
+#heroPanel[data-compact=true] .hero-xp{margin-top:3px}
+#heroPanel[data-compact=true] #toggleHeroPanel{right:5px;top:calc(50% - 12px);border:0;background:transparent}
+#heroPanel[data-compact=true] .bar{margin:3px 0}
+.world-controls #displaySettingsButton{font-size:19px;line-height:1}
+
+.clan-table .clan-role-leader{color:#f2ce83}
+.clan-table .clan-role-mage{color:#91d1ff}
+.clan-table .clan-role-priestess{color:#b4e89e}
+.clan-table .clan-role-officer{color:#e0b5f6}
+.clan-role-bard{color:#ffa99a}
+.clan-member-actions{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.clan-member-actions button{height:32px}
+.clan-member-actions .clan-call{width:32px;padding:0;font-size:20px;line-height:1}
+
+.world-journal-hud{position:relative;display:flex;flex-direction:column;min-height:0;margin-top:auto;
+ width:min(340px,calc(100vw - 36px));pointer-events:auto;
+ color:#e9ddba;background:#131e18ed;box-shadow:0 4px 16px #09100e70;transition:border-color .2s,box-shadow .2s}
+.world-journal-hud:not([data-expanded=true]){flex-shrink:0;width:max-content;max-width:calc(100vw - 36px)}
+.world-journal-hud[data-expanded=true]{min-height:min(130px,25dvh)}
+.world-journal-hud[data-attention=true],.world-journal-hud:focus-within{
+ border-color:#e7c985;box-shadow:0 0 16px #dcac4d66,0 4px 16px #09100e70
+}
+.world-journal-hud:is([data-attention=alert],[data-unread-alert=true]){
+ border-color:#e87979;box-shadow:0 0 16px #d94f526e,0 4px 16px #09100e70
+}
+#toggleWorldJournal{width:100%;display:flex;flex-shrink:0;align-items:center;gap:9px;padding:9px 12px;text-align:left;font-weight:700}
+#worldJournalArrow{margin-left:auto;color:#d7bd84}
+#worldJournalCount{padding:1px 5px;border-radius:3px;background:#f0cc80;color:#1b2419}
+.world-journal-hud[data-unread-alert=true] #worldJournalCount{background:#ee9b9b;color:#341919}
+#worldJournalBody{padding:0 10px 8px;border-top:1px solid #d8c38240}
+#worldJournalBody:not([hidden]){display:flex;flex-direction:column;min-height:0}
+#worldJournalRecent{max-height:min(170px,24dvh);min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:5px 0}
+#openFullJournal{flex-shrink:0;align-self:flex-start;padding:5px 3px;text-decoration:underline;color:#dfc58e}
+.world-journal-list{list-style:none;padding:0}
+.world-journal-list li{display:flex;gap:9px;padding:7px 3px;border-bottom:1px solid #c2b88625;line-height:1.4;overflow-wrap:anywhere}
+.world-journal-list time{color:#a7b49d;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.world-journal-list button{padding:0;text-decoration:underline;color:#e8cc91;white-space:normal;text-align:left}
+.world-journal-list .journal-alert{color:#ffb0aa;background:#a1333426;border-color:#df6c6c56}
+.world-journal-list .journal-alert :is(time,button){color:inherit}
+.world-journal-list .journal-empty{color:#a7b49d}
+.world-journal-page{font-size:14px}
+.world-journal-page li{padding:11px 3px}
+.journal-entry{flex:1;min-width:0}
+.journal-award+.journal-award{margin-top:9px;padding-top:9px;border-top:1px solid #c2b88625}
+.tournament-view .left-hud{--left-hud-bottom:82px}
+
+#worldSetupDialog,#displaySettingsDialog{width:min(460px,calc(100vw - 24px));padding:22px;color:#eef0df;color-scheme:dark}
+.world-setup-fields{display:grid;gap:10px}
+.world-setup-fields label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#eef0df}
+.world-setup-fields input[type=number],#autosaveSeconds{width:92px;margin:0;padding:7px;color:#f4ecd2;background:#15241d;border:1px solid #b8ab7375;border-radius:3px}
+.world-setup-fields input[type=number]:disabled{opacity:.65}
+.autosave-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;font-size:14px}
+.world-setup-fields .world-start-full{justify-content:flex-start;padding-top:5px}
+.world-start-full input,#displayLabelSettings input,#pauseBeforeEvent,#journalAlertSettings input[type=checkbox]{width:17px;height:17px;accent-color:#a7b97e}
+#worldSetupPreview{margin:14px 0;color:#c6d4bc;font-size:13px}
+#displayLabelSettings{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px;border:1px solid #b8ab7350;padding:12px}
+#displayLabelSettings label{display:flex;align-items:center;gap:5px;font-size:13px}
+#displayLabelSettings legend,#journalAlertSettings legend{color:#e8d5a1}
+#journalAlertSettings{display:grid;gap:9px;margin:16px 0 0;border:1px solid #b8ab7350;padding:12px}
+#journalAlertSettings>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#journalAlertSettings label{display:flex;align-items:center;gap:5px;font-size:13px}
+#journalAlertSettings label+label{white-space:nowrap}
+#journalAlertSettings input[type=number]{width:62px;margin:0;padding:5px;color:#f4ecd2;background:#15241d;border:1px solid #b8ab7375;border-radius:3px}
+#playerBuffs[data-grouped=true]{flex-flow:column nowrap;align-items:flex-start}
+#playerBuffs .player-buff-row{display:flex;gap:inherit}
+
+@media(max-width:1740px){.left-hud{--left-hud-bottom:138px}}
+@media(max-width:1100px){.left-hud{left:18px}}
+@media(max-width:760px){
+ .left-hud{--left-hud-bottom:166px;left:12px;top:14px}
+ .hero-dock #alliesList{max-height:min(275px,36dvh)}
+ .left-hud .effect-strip:not(:empty){position:relative;inset:auto;margin-top:6px;flex-shrink:0}
+ .world-journal-hud{width:min(300px,calc(100vw - 24px))}
+ .world-controls #displaySettingsButton{font-size:16px}
+}

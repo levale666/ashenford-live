@@ -1,0 +1,21 @@
+.clan-card-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.clan-card-title > button { font-size: 13px; padding: 4px 9px; }
+.clan-ledger-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.clan-ledger-totals > div { padding: 10px; background: #ffffff09; }
+.clan-ledger-totals dt { font-size: 13px; color: #bac3ae; }
+.clan-ledger-totals dd { margin: 5px 0 0; font-weight: 700; }
+.clan-ledger-entries { display: grid; gap: 8px; list-style: none; padding: 0; }
+.clan-ledger-entries > li { padding: 12px; border: 1px solid #dccb9a26; background: #ffffff06; }
+.clan-ledger-entries > li > small { display: block; color: #bac3ae; margin-bottom: 4px; }
+.clan-ledger-entries p { margin: 5px 0; }
+.clan-ledger-entries button { padding: 2px 6px; font-size: 13px; }
+.clan-ledger-entries summary { cursor: pointer; }
+.epic-auction-facts { display:grid; gap:3px; margin:8px 0; }
+.epic-auction-facts div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; }
+.epic-auction-facts dt { color:#bac3ae; }
+.epic-auction-facts dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
+.epic-auction-participants summary { cursor:pointer; color:#e8cc91; }
+.epic-auction-participants .rating-table-scroll { margin-top:6px; }
+.epic-auction-table { min-width:555px; font-variant-numeric:tabular-nums; }
+.epic-auction-winner { background:#d3ae5e19; }
+.ledger-recipients { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 8px; }

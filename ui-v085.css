@@ -1,0 +1,66 @@
+#mapHud .map-top {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ min-height:34px;
+ padding-inline-end:40px;
+}
+#mapName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#mapPreview[hidden] { display:none; }
+#toggleMinimap {
+ position:absolute;
+ top:0;
+ right:0;
+ width:34px;
+ height:34px;
+ border-inline-start:1px solid #d9cba338;
+ color:var(--gold);
+ font-size:18px;
+ line-height:1;
+}
+#toggleMinimap:hover, #toggleMinimap:focus-visible { background:#cdb98126; }
+#toggleMinimap:focus-visible { outline-offset:-2px; }
+#mapHud[data-compact="true"] { width:max-content; max-width:var(--radar-width); }
+#mapHud[data-compact="true"] .map-north { display:none; }
+
+@media (min-width:901px) {
+ #locationTitle {
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+ }
+ #locationTitle .location-heading {
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:8px;
+  max-width:100%;
+  min-width:0;
+ }
+ #locationTitle .location-name {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+ }
+ #locationTitle .location-range {
+  flex:none;
+  max-width:none;
+  white-space:nowrap;
+ }
+ #locationTitle .location-penalty {
+  display:block;
+  max-width:100%;
+  font-size:11px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+ }
+}
+#mapRewardNotice { margin:0 0 10px; color:#e5cfa6; line-height:1.45; }
+@media (max-width:1350px) {
+ .minimap-compact:not(.tournament-view) .event-alerts { top:68px; }
+}
+@media (max-width:760px) {
+ .minimap-compact:not(.tournament-view) .event-alerts { top:58px; }
+}

@@ -1,0 +1,68 @@
+
+.alliance-factions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0 22px; }
+.alliance-card { padding:17px 19px; }
+.alliance-card header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.alliance-card h3, .alliance-card p { margin:0; }
+.alliance-score { font-size:22px; white-space:nowrap; color:#afd9d1; }
+.alliance-weak .alliance-score { color:#deb98a; }
+.alliance-card ol { margin:14px 0 0; padding-left:22px; font-size:14px; }
+.alliance-card li + li { margin-top:7px; }
+.alliance-card li button { font-size:14px; }
+.alliance-rounds ol { margin:0 0 22px; padding-left:24px; }
+.alliance-rounds li { padding:7px 0; border-bottom:1px solid #aab68b30; }
+.alliance-rounds li strong { display:inline-block; min-width:min(50%,230px); padding-right:10px; }
+.alliance-rounds li span { color:var(--muted); }
+#allianceDecisionDialog { box-sizing:border-box; width:min(580px,calc(100vw - 24px)); padding:clamp(18px,4vw,28px); color:#f9f3e4; }
+#allianceDecisionTitle { margin:0; text-align:center; font-size:clamp(24px,5vw,30px); }
+#allianceDecisionScore { margin:5px 0 0; text-align:center; color:#ffdc91; font-size:clamp(28px,7vw,38px); font-weight:700; line-height:1.15; }
+#allianceDecisionFaction { margin:4px 0 18px; text-align:center; color:#e0e9d8; font-size:16px; }
+.alliance-cycle-choices { display:grid; gap:9px; }
+.alliance-cycle-choices button { display:grid; gap:4px; padding:11px 14px; border:1px solid #92774c; background:#283c32; color:#fff4df; text-align:left; white-space:normal; line-height:1.35; }
+.alliance-cycle-choices strong { font-size:17px; }
+.alliance-cycle-choices span,#allianceDecisionNewcomers { color:#e3e9db; font-size:15px; overflow-wrap:anywhere; }
+.alliance-cycle-choices [data-alliance-choice="remove"] { background:#492c2b; border-color:#b27369; }
+.alliance-cycle-choices [data-alliance-choice="auto"] { background:#413820; border-color:#ad925f; }
+.alliance-cycle-choices button:not(:disabled):hover { filter:brightness(1.22); }
+.alliance-cycle-choices button:focus-visible { outline:2px solid #f3d58f; outline-offset:2px; }
+.alliance-cycle-choices button:disabled { opacity:.72; }
+#allianceDecisionNewcomers { margin:13px 0 0; }
+.rating-name .rating-clan-roles { display:inline-flex; flex-wrap:wrap; gap:4px 7px; margin-inline-start:.55em; }
+.rating-name .rating-clan-roles:empty { display:none; }
+.rating-clan-roles small.clan-role { display:inline; margin:0; white-space:nowrap; }
+.local-ally strong { align-items:baseline; flex-wrap:wrap; gap:2px 8px; }
+.local-ally strong span { font-size:11px; margin-left:auto; }
+.clan-inspection-action { margin:12px 0; }
+.clan-confirm { background:#343321; border-left:3px solid #ba9d63; padding:8px 15px; margin:14px 0; }
+.clan-confirm.officer-warning { color:#ffc2b7; background:#3e2524; border-color:#df7d71; }
+.clan-confirm p { margin:5px 0; }
+.clan-confirm.officer-warning ~ .toolbar [data-do="clanActionConfirm"] { background:#6b2f2c; color:#fff0e6; border-color:#ce7467; }
+.recruitment-offer { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.recruitment-offer > div { border:1px solid #aab68b40; border-radius:3px; padding:12px; }
+.recruitment-offer dt { color:var(--muted); }
+.recruitment-offer dd { margin:6px 0 0; font-size:18px; color:var(--gold); }
+.recruitment-rivals { list-style:none; margin:0 0 16px; padding:0; }
+.recruitment-rivals li { display:grid; grid-template-columns:minmax(110px,1fr) minmax(85px,.6fr) minmax(120px,1.5fr); gap:10px; padding:9px; border-bottom:1px solid #aab68b30; align-items:center; }
+.recruitment-rivals li small { line-height:1.35; }
+.recruitment-rivals .higher-bank strong { color:#ff998e; }
+.recruitment-rivals .outbid { color:#ffb1a5; background:#5a2426; }
+.recruitment-rivals .outbid small { color:inherit; }
+.extra-hotbar { display:flex; flex-direction:column; align-items:center; gap:5px; margin-bottom:5px; }
+#toggleExtraSkills { border-radius:3px; padding:4px 9px; color:#dbc998; font-size:11px; }
+#extraActionbar { width:auto; max-width:94vw; }
+#extraActionbar[hidden] { display:none; }
+#extraActionbar button { height:50px; min-width:58px; }
+#extraActionbar .ability { font-size:21px; }
+.skill-slot-picker { margin:12px 0; padding:12px; border:1px solid #b29b6066; background:#253228; }
+.skill-slot-picker h3, .skill-slot-picker p { margin:0 0 8px; }
+.bar-settings select { display:block; max-width:100%; }
+.card-copy .skill-readiness, .card-actions .market-review { color:#b7d9ac; display:block; font-variant-numeric:tabular-nums; }
+@media(max-width:760px) {
+ #extraActionbar { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ .recruitment-rivals li { grid-template-columns:minmax(0,1fr) auto; }
+ .recruitment-rivals li small { grid-column:1/-1; }
+}
+@media(max-width:480px) {
+ .alliance-factions { grid-template-columns:1fr; }
+ .recruitment-offer > div { padding:8px; }
+ .recruitment-offer dd { font-size:14px; }
+}

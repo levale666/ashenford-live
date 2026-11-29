@@ -1,0 +1,2812 @@
+{
+  "org_types": [
+    {
+      "type": "org_type_1",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "temperate_forest": 1.5,
+        "wetlands": 1.2,
+        "ocean": 1.2
+      },
+      "culture_affinities": {
+        "adventurous": 1.7,
+        "pious": 1.3
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 1",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_2",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "wetlands": 1.7,
+        "beach": 1.9,
+        "desert": 1.4
+      },
+      "culture_affinities": {
+        "druidic": 1.1,
+        "mercantile": 1.1
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 2",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_3",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "mountain": 1.3,
+        "grassland": 2.0,
+        "desert": 1.5
+      },
+      "culture_affinities": {
+        "mercantile": 1.5,
+        "cosmopolitan": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 3",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_4",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "beach": 1.7,
+        "desert": 2.0,
+        "deep_ocean": 1.0
+      },
+      "culture_affinities": {
+        "traditional": 1.3,
+        "druidic": 1.3
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 4",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_5",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "deep_ocean": 1.6,
+        "wetlands": 1.4,
+        "ocean": 1.3
+      },
+      "culture_affinities": {
+        "secretive": 1.4,
+        "cosmopolitan": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 5",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_6",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "desert": 1.9,
+        "wetlands": 1.2,
+        "temperate_forest": 1.6
+      },
+      "culture_affinities": {
+        "nomadic": 1.9,
+        "traditional": 1.6
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 6",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_7",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "grassland": 1.2,
+        "mountain": 1.4,
+        "wetlands": 1.8
+      },
+      "culture_affinities": {
+        "mercantile": 2.0,
+        "industrious": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 7",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_8",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "desert": 1.5,
+        "deep_ocean": 1.2,
+        "wetlands": 2.0
+      },
+      "culture_affinities": {
+        "mystic": 1.2,
+        "cosmopolitan": 1.4
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 8",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_9",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "mountain": 1.4,
+        "wetlands": 1.3,
+        "deep_ocean": 1.1
+      },
+      "culture_affinities": {
+        "militaristic": 1.6,
+        "traditional": 1.1
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 9",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_10",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "ocean": 2.0,
+        "deep_ocean": 1.1,
+        "mountain": 1.1
+      },
+      "culture_affinities": {
+        "mercantile": 1.6,
+        "militaristic": 1.3
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 10",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_11",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "mountain": 1.4,
+        "highland": 1.7,
+        "deep_ocean": 1.7
+      },
+      "culture_affinities": {
+        "nomadic": 1.1,
+        "scholarly": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 11",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_12",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "grassland": 1.3,
+        "temperate_forest": 1.2,
+        "beach": 1.3
+      },
+      "culture_affinities": {
+        "nomadic": 1.3,
+        "mercantile": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 12",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_13",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "deep_ocean": 1.2,
+        "wetlands": 1.4,
+        "mountain": 1.5
+      },
+      "culture_affinities": {
+        "mystic": 1.5,
+        "secretive": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 13",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_14",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "grassland": 1.9,
+        "temperate_forest": 1.5,
+        "highland": 1.0
+      },
+      "culture_affinities": {
+        "decadent": 1.5,
+        "cosmopolitan": 1.7
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 14",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_15",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "temperate_forest": 1.2,
+        "beach": 1.1,
+        "desert": 1.7
+      },
+      "culture_affinities": {
+        "secretive": 1.1,
+        "mercantile": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 15",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_16",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "grassland": 1.1,
+        "temperate_forest": 1.7,
+        "deep_ocean": 1.2
+      },
+      "culture_affinities": {
+        "mercantile": 1.6,
+        "scholarly": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 16",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_17",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "mountain": 1.3,
+        "highland": 1.3,
+        "temperate_forest": 1.7
+      },
+      "culture_affinities": {
+        "mystic": 2.0,
+        "adventurous": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 17",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_18",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "mountain": 1.9,
+        "ocean": 1.8,
+        "grassland": 1.9
+      },
+      "culture_affinities": {
+        "traditional": 1.5,
+        "decadent": 1.7
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 18",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_19",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "desert": 1.4,
+        "deep_ocean": 1.4,
+        "temperate_forest": 1.9
+      },
+      "culture_affinities": {
+        "seafaring": 1.4,
+        "secretive": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 19",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_20",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "mountain": 1.9,
+        "desert": 1.2,
+        "deep_ocean": 1.9
+      },
+      "culture_affinities": {
+        "pious": 1.1,
+        "militaristic": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 20",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_21",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "beach": 1.3,
+        "ocean": 1.1,
+        "desert": 1.5
+      },
+      "culture_affinities": {
+        "decadent": 1.8,
+        "mercantile": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 21",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_22",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "ocean": 1.1,
+        "highland": 1.1,
+        "wetlands": 1.9
+      },
+      "culture_affinities": {
+        "adventurous": 1.2,
+        "traditional": 1.1
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 22",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_23",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "beach": 1.1,
+        "highland": 1.4,
+        "temperate_forest": 1.4
+      },
+      "culture_affinities": {
+        "nomadic": 1.3,
+        "pragmatic": 1.4
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 23",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_24",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "ocean": 1.7,
+        "grassland": 1.7,
+        "temperate_forest": 1.4
+      },
+      "culture_affinities": {
+        "mercantile": 1.6,
+        "seafaring": 1.3
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 24",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_25",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "desert": 1.1,
+        "ocean": 1.1,
+        "beach": 1.1
+      },
+      "culture_affinities": {
+        "druidic": 1.8,
+        "scholarly": 1.4
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 25",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_26",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "deep_ocean": 1.2,
+        "temperate_forest": 1.8,
+        "wetlands": 1.3
+      },
+      "culture_affinities": {
+        "industrious": 1.9,
+        "pious": 1.6
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 26",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_27",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "temperate_forest": 1.4,
+        "wetlands": 1.2,
+        "desert": 1.8
+      },
+      "culture_affinities": {
+        "secretive": 1.5,
+        "pious": 1.7
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 27",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_28",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "desert": 1.5,
+        "mountain": 1.7,
+        "wetlands": 1.4
+      },
+      "culture_affinities": {
+        "traditional": 1.9,
+        "mercantile": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 28",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_29",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "highland": 1.4,
+        "ocean": 1.6,
+        "wetlands": 1.1
+      },
+      "culture_affinities": {
+        "decadent": 1.2,
+        "mercantile": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 29",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_30",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "wetlands": 1.5,
+        "mountain": 1.9,
+        "temperate_forest": 1.7
+      },
+      "culture_affinities": {
+        "industrious": 1.9,
+        "pragmatic": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 30",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_31",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "desert": 1.3,
+        "mountain": 1.8,
+        "beach": 1.1
+      },
+      "culture_affinities": {
+        "secretive": 1.2,
+        "scholarly": 1.1
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 31",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_32",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "temperate_forest": 1.4,
+        "highland": 1.6,
+        "mountain": 1.5
+      },
+      "culture_affinities": {
+        "decadent": 1.9,
+        "scholarly": 1.9
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 32",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_33",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "temperate_forest": 1.2,
+        "desert": 1.2,
+        "deep_ocean": 1.5
+      },
+      "culture_affinities": {
+        "traditional": 1.5,
+        "scholarly": 1.0
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 33",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_34",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "ocean": 1.4,
+        "deep_ocean": 1.4,
+        "wetlands": 1.9
+      },
+      "culture_affinities": {
+        "industrious": 2.0,
+        "adventurous": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 34",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_35",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "wetlands": 1.6,
+        "mountain": 1.6,
+        "desert": 2.0
+      },
+      "culture_affinities": {
+        "adventurous": 1.7,
+        "cosmopolitan": 1.3
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 35",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_36",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "desert": 1.7,
+        "temperate_forest": 1.0,
+        "beach": 1.3
+      },
+      "culture_affinities": {
+        "seafaring": 1.0,
+        "druidic": 1.1
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 36",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_37",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "wetlands": 1.1,
+        "deep_ocean": 1.8,
+        "temperate_forest": 1.5
+      },
+      "culture_affinities": {
+        "seafaring": 1.1,
+        "nomadic": 1.0
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 37",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_38",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "ocean": 1.1,
+        "temperate_forest": 1.9,
+        "highland": 1.3
+      },
+      "culture_affinities": {
+        "scholarly": 1.1,
+        "cosmopolitan": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 38",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_39",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "beach": 1.2,
+        "mountain": 1.2,
+        "desert": 1.9
+      },
+      "culture_affinities": {
+        "traditional": 1.5,
+        "militaristic": 1.4
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 39",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_40",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "highland": 1.8,
+        "beach": 1.4,
+        "grassland": 1.9
+      },
+      "culture_affinities": {
+        "pious": 1.2,
+        "mystic": 1.7
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 40",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_41",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "temperate_forest": 1.9,
+        "wetlands": 1.8,
+        "beach": 1.5
+      },
+      "culture_affinities": {
+        "industrious": 1.3,
+        "mercantile": 1.0
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 41",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_42",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "grassland": 1.1,
+        "deep_ocean": 1.8,
+        "ocean": 1.5
+      },
+      "culture_affinities": {
+        "mercantile": 1.7,
+        "cosmopolitan": 1.7
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 42",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_43",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "highland": 1.5,
+        "temperate_forest": 1.9,
+        "deep_ocean": 2.0
+      },
+      "culture_affinities": {
+        "mystic": 1.3,
+        "seafaring": 1.7
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 43",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_44",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "ocean": 1.4,
+        "deep_ocean": 1.3,
+        "grassland": 1.4
+      },
+      "culture_affinities": {
+        "pragmatic": 1.8,
+        "traditional": 1.9
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 44",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_45",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "beach": 1.4,
+        "wetlands": 1.2,
+        "mountain": 1.3
+      },
+      "culture_affinities": {
+        "pious": 1.6,
+        "druidic": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 45",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_46",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "wetlands": 1.5,
+        "beach": 1.9,
+        "desert": 1.0
+      },
+      "culture_affinities": {
+        "traditional": 1.1,
+        "mystic": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 46",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_47",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "desert": 1.2,
+        "highland": 1.3,
+        "grassland": 1.9
+      },
+      "culture_affinities": {
+        "mercantile": 1.2,
+        "nomadic": 1.6
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 47",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_48",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "grassland": 1.8,
+        "highland": 1.7,
+        "wetlands": 1.6
+      },
+      "culture_affinities": {
+        "secretive": 1.3,
+        "mercantile": 2.0
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 48",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_49",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "ocean": 1.0,
+        "temperate_forest": 1.7,
+        "highland": 1.1
+      },
+      "culture_affinities": {
+        "pious": 1.4,
+        "industrious": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 49",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_50",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "mountain": 1.9,
+        "grassland": 1.8,
+        "desert": 1.9
+      },
+      "culture_affinities": {
+        "militaristic": 1.4,
+        "pious": 1.0
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 50",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_51",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "deep_ocean": 1.5,
+        "ocean": 1.7,
+        "desert": 1.3
+      },
+      "culture_affinities": {
+        "pious": 1.5,
+        "industrious": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 51",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_52",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "grassland": 1.2,
+        "wetlands": 1.7,
+        "highland": 1.6
+      },
+      "culture_affinities": {
+        "druidic": 1.0,
+        "nomadic": 2.0
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 52",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_53",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "beach": 1.6,
+        "temperate_forest": 1.1,
+        "highland": 1.5
+      },
+      "culture_affinities": {
+        "pragmatic": 1.6,
+        "militaristic": 1.0
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 53",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_54",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "desert": 1.6,
+        "ocean": 1.3,
+        "beach": 1.2
+      },
+      "culture_affinities": {
+        "decadent": 1.7,
+        "pragmatic": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 54",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_55",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "ocean": 1.6,
+        "grassland": 1.3,
+        "desert": 1.5
+      },
+      "culture_affinities": {
+        "nomadic": 1.6,
+        "pragmatic": 1.7
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 55",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_56",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "desert": 1.0,
+        "grassland": 1.2,
+        "highland": 1.6
+      },
+      "culture_affinities": {
+        "pragmatic": 2.0,
+        "decadent": 1.1
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 56",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_57",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "wetlands": 1.2,
+        "grassland": 1.0,
+        "desert": 1.9
+      },
+      "culture_affinities": {
+        "pious": 1.7,
+        "mystic": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 57",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_58",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "temperate_forest": 1.2,
+        "mountain": 1.9,
+        "wetlands": 1.6
+      },
+      "culture_affinities": {
+        "adventurous": 1.7,
+        "militaristic": 1.3
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 58",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_59",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "temperate_forest": 1.0,
+        "wetlands": 1.0,
+        "beach": 1.7
+      },
+      "culture_affinities": {
+        "traditional": 1.5,
+        "scholarly": 1.9
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 59",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_60",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "ocean": 1.1,
+        "mountain": 1.9,
+        "grassland": 1.9
+      },
+      "culture_affinities": {
+        "druidic": 1.4,
+        "traditional": 1.7
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 60",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_61",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "grassland": 1.0,
+        "beach": 1.3,
+        "deep_ocean": 1.8
+      },
+      "culture_affinities": {
+        "mystic": 1.2,
+        "secretive": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 61",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_62",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "grassland": 1.5,
+        "desert": 1.8,
+        "ocean": 1.8
+      },
+      "culture_affinities": {
+        "industrious": 2.0,
+        "nomadic": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 62",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_63",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "desert": 1.3,
+        "deep_ocean": 1.1,
+        "highland": 1.9
+      },
+      "culture_affinities": {
+        "adventurous": 1.8,
+        "traditional": 2.0
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 63",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_64",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "deep_ocean": 1.8,
+        "grassland": 1.4,
+        "wetlands": 1.6
+      },
+      "culture_affinities": {
+        "traditional": 1.0,
+        "seafaring": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 64",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_65",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "temperate_forest": 1.2,
+        "mountain": 1.3,
+        "beach": 1.8
+      },
+      "culture_affinities": {
+        "militaristic": 1.1,
+        "secretive": 1.4
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 65",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_66",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "temperate_forest": 1.0,
+        "grassland": 1.2,
+        "highland": 1.6
+      },
+      "culture_affinities": {
+        "adventurous": 1.7,
+        "scholarly": 1.1
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 66",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_67",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "highland": 1.5,
+        "ocean": 1.1,
+        "deep_ocean": 1.3
+      },
+      "culture_affinities": {
+        "mystic": 2.0,
+        "druidic": 1.6
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 67",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_68",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "mountain": 1.4,
+        "temperate_forest": 1.3,
+        "wetlands": 1.2
+      },
+      "culture_affinities": {
+        "druidic": 1.9,
+        "mystic": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 68",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_69",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "grassland": 1.3,
+        "deep_ocean": 2.0,
+        "wetlands": 1.4
+      },
+      "culture_affinities": {
+        "seafaring": 1.5,
+        "mercantile": 1.6
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 69",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_70",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "ocean": 1.2,
+        "desert": 1.9,
+        "beach": 1.1
+      },
+      "culture_affinities": {
+        "militaristic": 1.3,
+        "mercantile": 1.0
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 70",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_71",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "desert": 1.3,
+        "deep_ocean": 1.5,
+        "beach": 1.8
+      },
+      "culture_affinities": {
+        "secretive": 1.7,
+        "pious": 1.3
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 71",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_72",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "highland": 1.7,
+        "desert": 1.9,
+        "ocean": 1.2
+      },
+      "culture_affinities": {
+        "cosmopolitan": 1.9,
+        "druidic": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 72",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_73",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "ocean": 1.2,
+        "beach": 1.2,
+        "grassland": 1.7
+      },
+      "culture_affinities": {
+        "pragmatic": 1.5,
+        "adventurous": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 73",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_74",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "grassland": 1.8,
+        "deep_ocean": 1.2,
+        "beach": 1.3
+      },
+      "culture_affinities": {
+        "pragmatic": 2.0,
+        "seafaring": 1.4
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 74",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_75",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "mountain": 1.1,
+        "desert": 1.4,
+        "wetlands": 1.6
+      },
+      "culture_affinities": {
+        "seafaring": 1.3,
+        "secretive": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 75",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_76",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "wetlands": 1.3,
+        "grassland": 1.8,
+        "beach": 1.2
+      },
+      "culture_affinities": {
+        "adventurous": 1.6,
+        "militaristic": 2.0
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 76",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_77",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "temperate_forest": 1.3,
+        "deep_ocean": 1.8,
+        "highland": 1.9
+      },
+      "culture_affinities": {
+        "nomadic": 1.5,
+        "mystic": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 77",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_78",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "mountain": 1.2,
+        "deep_ocean": 1.2,
+        "temperate_forest": 1.9
+      },
+      "culture_affinities": {
+        "industrious": 1.5,
+        "nomadic": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 78",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_79",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "desert": 1.8,
+        "grassland": 1.9,
+        "wetlands": 1.8
+      },
+      "culture_affinities": {
+        "scholarly": 1.0,
+        "industrious": 1.4
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 79",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_80",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "highland": 1.9,
+        "grassland": 1.8,
+        "desert": 1.0
+      },
+      "culture_affinities": {
+        "militaristic": 1.9,
+        "industrious": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 80",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_81",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "beach": 1.8,
+        "ocean": 1.4,
+        "mountain": 2.0
+      },
+      "culture_affinities": {
+        "secretive": 1.0,
+        "mystic": 1.4
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 81",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_82",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "mountain": 1.6,
+        "beach": 1.1,
+        "ocean": 1.5
+      },
+      "culture_affinities": {
+        "scholarly": 1.8,
+        "industrious": 1.3
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 82",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_83",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "wetlands": 1.2,
+        "deep_ocean": 1.3,
+        "desert": 1.3
+      },
+      "culture_affinities": {
+        "decadent": 1.4,
+        "adventurous": 1.4
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 83",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_84",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "mountain": 1.6,
+        "deep_ocean": 1.5,
+        "beach": 1.8
+      },
+      "culture_affinities": {
+        "pious": 1.5,
+        "industrious": 1.7
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 84",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_85",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "highland": 1.5,
+        "deep_ocean": 1.8,
+        "grassland": 1.7
+      },
+      "culture_affinities": {
+        "adventurous": 1.9,
+        "scholarly": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 85",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_86",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "beach": 1.9,
+        "desert": 1.9,
+        "wetlands": 1.3
+      },
+      "culture_affinities": {
+        "scholarly": 1.8,
+        "traditional": 1.4
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 86",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_87",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "beach": 1.4,
+        "highland": 1.8,
+        "mountain": 1.9
+      },
+      "culture_affinities": {
+        "adventurous": 1.7,
+        "cosmopolitan": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 87",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_88",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "wetlands": 1.3,
+        "desert": 1.2,
+        "temperate_forest": 1.9
+      },
+      "culture_affinities": {
+        "seafaring": 1.9,
+        "druidic": 1.7
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 88",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_89",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "highland": 1.6,
+        "beach": 1.7,
+        "ocean": 1.8
+      },
+      "culture_affinities": {
+        "traditional": 1.6,
+        "mercantile": 1.3
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 89",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_90",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "temperate_forest": 1.4,
+        "highland": 1.5,
+        "deep_ocean": 1.1
+      },
+      "culture_affinities": {
+        "druidic": 1.1,
+        "scholarly": 1.3
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 90",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_91",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "beach": 1.8,
+        "wetlands": 1.7,
+        "deep_ocean": 1.1
+      },
+      "culture_affinities": {
+        "mercantile": 1.8,
+        "secretive": 2.0
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 91",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_92",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "ocean": 1.5,
+        "temperate_forest": 1.1,
+        "wetlands": 1.3
+      },
+      "culture_affinities": {
+        "seafaring": 1.8,
+        "mystic": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 92",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_93",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "wetlands": 1.6,
+        "desert": 1.2,
+        "deep_ocean": 1.2
+      },
+      "culture_affinities": {
+        "pragmatic": 1.5,
+        "seafaring": 1.9
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 93",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_94",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "beach": 1.8,
+        "desert": 1.9,
+        "grassland": 1.9
+      },
+      "culture_affinities": {
+        "mercantile": 1.7,
+        "mystic": 1.8
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 94",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_95",
+      "min_settlement_tier": 1,
+      "biome_affinities": {
+        "highland": 1.3,
+        "wetlands": 1.3,
+        "deep_ocean": 1.0
+      },
+      "culture_affinities": {
+        "scholarly": 1.5,
+        "secretive": 1.1
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 95",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_96",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "mountain": 1.4,
+        "highland": 1.1,
+        "deep_ocean": 1.1
+      },
+      "culture_affinities": {
+        "mystic": 1.1,
+        "militaristic": 1.4
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 96",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_97",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "highland": 1.0,
+        "deep_ocean": 1.4,
+        "grassland": 1.7
+      },
+      "culture_affinities": {
+        "druidic": 1.4,
+        "nomadic": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 97",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_98",
+      "min_settlement_tier": 2,
+      "biome_affinities": {
+        "beach": 1.8,
+        "desert": 1.2,
+        "wetlands": 1.5
+      },
+      "culture_affinities": {
+        "adventurous": 1.2,
+        "militaristic": 1.1
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 98",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_99",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "temperate_forest": 1.7,
+        "deep_ocean": 1.7,
+        "ocean": 1.8
+      },
+      "culture_affinities": {
+        "pragmatic": 1.6,
+        "decadent": 1.2
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 99",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    },
+    {
+      "type": "org_type_100",
+      "min_settlement_tier": 0,
+      "biome_affinities": {
+        "highland": 1.7,
+        "grassland": 1.3,
+        "deep_ocean": 1.9
+      },
+      "culture_affinities": {
+        "secretive": 2.0,
+        "militaristic": 1.5
+      },
+      "name_templates": [
+        "The {adjective} {noun}",
+        "{adjective} Org Type 100",
+        "Order of the {adjective} {noun}"
+      ],
+      "specializations": [
+        "spec_a",
+        "spec_b",
+        "spec_c"
+      ],
+      "leadership_structures": [
+        "council",
+        "master",
+        "hierarchy"
+      ]
+    }
+  ],
+  "adjectives": [
+    "Golden",
+    "Silver"
+  ],
+  "nouns": [
+    "Hand",
+    "Blade"
+  ]
+}

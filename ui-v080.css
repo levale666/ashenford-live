@@ -1,0 +1,185 @@
+#worldWelcomeDialog {
+  box-sizing: border-box;
+  width: min(45rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  padding: clamp(1.25rem, 4.5vw, 2.75rem);
+  border: 1px solid #aa92695c;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 0%, #24362b, #131e19 72%);
+  text-align: center;
+}
+
+#worldWelcomeDialog::backdrop { background: #0c1512f2; }
+
+.world-welcome-heading {
+  padding-bottom: clamp(1.2rem, 4vw, 2rem);
+  border-bottom: 1px solid #aa926945;
+}
+
+.world-welcome-heading h1 {
+  margin: 0;
+  color: #f0d9a3;
+  font: 500 clamp(1.9rem, 8.7vw, 3.85rem)/1.08 Georgia, serif;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+
+.world-welcome-heading p {
+  margin: .9rem 0 .5rem;
+  color: #d8c392;
+  font-size: clamp(.75rem, 2.8vw, .98rem);
+  line-height: 1.5;
+  letter-spacing: .085em;
+}
+
+.world-welcome-version { color: #b9c3b5; font-size: .86rem; letter-spacing: .08em; }
+
+.world-welcome-actions {
+  display: grid;
+  gap: .75rem;
+  margin: clamp(1.2rem, 4vw, 2rem) 0 1.4rem;
+}
+
+.world-welcome-actions button {
+  min-height: 3.4rem;
+  padding: .7rem 1rem;
+  border: 1px solid #84907880;
+  border-radius: 8px;
+  background: #18261f;
+  color: #e9eee3;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.world-welcome-actions button[value="new"] {
+  min-height: 4.25rem;
+  border-color: #e3c687;
+  background: #2a4132;
+  color: #ffebbd;
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+.world-welcome-actions button:hover { background: #26372d; }
+.world-welcome-actions button[value="new"]:hover { background: #38543f; }
+
+.world-welcome-languages { display: flex; justify-content: center; gap: .35rem; }
+.world-welcome-languages button {
+  min-width: 3.1rem;
+  min-height: 2.1rem;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: #dadfd4;
+  background: #18261f;
+  font-size: .93rem;
+}
+.world-welcome-languages button[aria-pressed="true"] {
+  border-color: #bc9e63;
+  color: #ffe7af;
+  background: #423a26;
+}
+#worldWelcomeDialog button:focus-visible { outline: 2px solid #f0d9a3; outline-offset: 3px; }
+#worldWelcomeStatus { color: #ffd3bb; }
+#worldWelcomeStatus:empty { display: none; }
+
+#worldSetupDialog {
+  width: min(780px, calc(100vw - 24px));
+  max-height: calc(100dvh - 28px);
+  padding: clamp(16px, 3vw, 28px);
+}
+
+#backWorldSetup { margin-bottom: .8rem; padding: .45rem .7rem; color: #f0d9a3; }
+
+#confirmWorldSetup {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 20px;
+  border-color: #f4daa3;
+  background: #edcd83;
+  color: #241c11;
+  font-size: 18px;
+  font-weight: 750;
+  text-align: center;
+}
+
+#confirmWorldSetup:hover:not(:disabled) { background: #f5d995; color: #241c11; }
+#confirmWorldSetup:focus-visible { outline: 2px solid #f4daa3; outline-offset: 3px; }
+
+.world-setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 16px;
+}
+
+.world-setup-grid fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 13px;
+  border: 1px solid #b8ab7350;
+  border-radius: 4px;
+}
+
+.world-setup-grid legend { color: #e8d5a1; padding: 0 5px; }
+.world-setup-fields label { line-height: 1.35; }
+.world-setup-fields input[type=number] { flex: 0 0 76px; width: 76px; }
+#worldModeOptions { display: grid; gap: 5px; }
+.world-mode-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.world-mode-option:has(:checked) { background: #364734; }
+.world-mode-option input { margin: 2px 0 0; accent-color: #bbd498; }
+.world-mode-option strong { display: block; color: #eef0df; font-size: 14px; }
+.world-mode-option small { display: block; margin-top: 2px; color: #ced9c1; font-size: 12px; line-height: 1.4; }
+
+#worldRebirthOptions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px 16px;
+}
+#worldRebirthOptions[hidden] { display: none; }
+#worldRebirthOptions label { display: grid; gap: 6px; color: #eef0df; }
+#worldRebirthOptions select {
+  min-width: 0;
+  width: 100%;
+  color: #f4ecd2;
+  background: #15241d;
+  border: 1px solid #b8ab7375;
+  padding: 7px;
+}
+
+.clan-mode-controls {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+}
+#leaderModeButton {
+  min-height: 24px;
+  padding: 2px 7px;
+  border: 1px solid #aabb7880;
+  border-radius: 3px;
+  color: #e5edcc;
+  background: #253528;
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+#leaderModeButton[aria-pressed=true] { color: #18221b; background: #b4cf90; }
+#leaderModeButton:disabled { opacity: .5; cursor: default; }
+.hero-out-of-play .bottom-center { display: none; }
+.world-throne-count { display: block; margin-top: 5px; color: #cbd8bf; line-height: 1.4; }
+
+@media(max-width: 640px) {
+  .world-setup-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media(max-width: 420px) {
+  #worldRebirthOptions { grid-template-columns: minmax(0, 1fr); }
+}

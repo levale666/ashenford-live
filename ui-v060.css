@@ -1,0 +1,4 @@
+.smith-panel .panel-sticky-tools{top:-1px;z-index:40;border:1px solid #b49b6266;border-radius:3px;background:#14251efa;box-shadow:0 4px 14px #0005;padding:8px 10px;min-height:58px}
+.smith-wallet{font-size:20px;font-weight:700;color:#efd794;margin-right:auto;font-variant-numeric:tabular-nums}.smith-wallet[hidden]{display:none}
+.clan-expand-option{display:flex;align-items:center;gap:9px;margin:8px 0 18px;font-size:17px;color:#e3d9b8}.clan-expand-option input{width:18px;height:18px}
+@media(max-width:560px){.smith-wallet{font-size:18px}.smith-panel .panel-sticky-tools{top:0;min-height:54px}}

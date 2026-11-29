@@ -1,0 +1,40 @@
+.market-tabs { position: static; margin: 4px 0 10px; }
+.market-grade {
+ margin: 0 0 8px;
+ color: #b6c8b1;
+ font-size: 13px;
+}
+.market-page {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ flex-wrap: wrap;
+ gap: 8px;
+ color: #bac5ad;
+ font-size: 13px;
+}
+.market-page .toolbar { margin: 0; }
+.market-group > h3 {
+ margin: 14px 0 8px;
+ padding-bottom: 7px;
+ border-bottom: 1px solid #8b986a40;
+}
+.market-group .item-grid { margin: 8px 0 20px; }
+.market-compare {
+ display: flex;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 8px;
+ color: #cfdbc2;
+ font-size: 14px;
+ font-variant-numeric: tabular-nums;
+}
+.market-compare b { color: #f0e4be; }
+.market-compare .market-gain {
+ padding: 1px 7px;
+ border-radius: 4px;
+ background: #38543c;
+ color: #e1f5c8;
+}
+.market-offer-actions { align-items: center; }
+.market-offer-actions small { margin: 0; color: #ddc5a2; }

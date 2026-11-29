@@ -1,0 +1,15 @@
+import{t as localize}from'./language/index.mjs';
+export function installFinalRules(items,mobs){
+ items.demonSeal={name:localize("rules-v050.demon-seal"),price:190,material:true};items.ashRelic={name:localize("rules-v050.ash-relic"),price:220,material:true};items.exileToken={name:localize("rules-v050.exile-token"),price:210,material:true};items.goldOre={name:localize("rules-v050.gold-ore"),price:200,material:true};
+ items.villainEarring={epic:true,name:localize("rules-v050.villainess-s-earring"),slot:'ear',grade:4,tier:3,defense:items.j_ear_5_3.defense,price:items.j_ear_5_3.price,attackBonus:.05,defenseBonus:.05,dropOnly:true};
+ const monster=(name,min,max,drop,size,extra={})=>({name,min,max,drop,size,assetVersion:'v8',...extra});
+ Object.assign(mobs,{
+  waterKnight:monster(localize("rules-v050.knight-of-water"),80,90,'demonSeal',120),earthKnight:monster(localize("rules-v050.knight-of-earth"),85,95,'demonSeal',125,{successor:'waterKnight',preserveSuccessorLevel:true}),
+  windKnight:monster(localize("rules-v050.knight-of-wind"),90,100,'demonSeal',120,{successor:'earthKnight',preserveSuccessorLevel:true}),fireKnight:monster(localize("rules-v050.knight-of-fire"),95,105,'demonSeal',130,{successor:'windKnight',preserveSuccessorLevel:true}),lesserDemon:monster(localize("rules-v050.lesser-demon"),100,100,'demonSeal',130,{hpFactor:3,attackFactor:1.3}),
+  succubus:monster(localize("rules-v050.whip-succubus"),90,100,'demonSeal',115),darkNun:monster(localize("rules-v050.dark-nun"),95,100,'demonSeal',115),darkAttendant:monster(localize("rules-v050.dark-acolyte"),100,100,'demonSeal',120,{hpFactor:2,attackFactor:1.3}),hornedDemon:monster(localize("rules-v050.horned-demon"),105,105,'demonSeal',155,{hpFactor:3}),dragonRider:monster(localize("rules-v050.dragon-rider"),110,110,'demonSeal',190,{hpFactor:10}),
+  darkQueen:monster(localize("app.dark-queen"),100,100,'demonSeal',205,{hpFactor:500,hpPerWorldLevel:50,boss:true,darkBreath:true}),
+  dwarfKeeper:monster(localize("rules-v050.dwarf-guardian"),105,105,'goldOre',110,{hpFactor:2,attackFactor:1,goldFactor:22}),greedyDraconid:monster(localize("rules-v050.greedy-dragonkin"),100,100,'goldOre',135,{hpFactor:1,attackFactor:1.1,goldFactor:10}),chestMimic:monster(localize("rules-v050.mimic-chest"),110,110,'goldOre',100,{hpFactor:3,attackFactor:1.5,goldFactor:36}),goldenDragon:monster(localize("rules-v050.golden-dragon"),115,115,'goldOre',195,{hpFactor:5,attackFactor:1.3,goldFactor:68}),
+  fallenSoldier:monster(localize("rules-v050.fallen-soldier"),100,110,'ashRelic',115),fallenAngel:monster(localize("rules-v050.fallen-angel"),110,120,'ashRelic',145),witch:monster(localize("rules-v050.witch"),120,130,'ashRelic',120),fallenLordShadow:monster(localize("rules-v050.fallen-lord-s-shadow"),130,150,'ashRelic',160,{growingShadow:true}),doppelganger:monster(localize("rules-v050.doppler"),100,100,'ashRelic',120,{bindLevel:true}),
+  exileMan:monster(localize("rules-v050.outworlder"),110,110,'exileToken',115,{growingExile:true}),exileWoman:monster(localize("rules-v050.outworlder-2"),110,110,'exileToken',115,{growingExile:true})
+ });
+}

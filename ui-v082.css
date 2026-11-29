@@ -1,0 +1,63 @@
+#worldOptions {
+ grid-column: 1 / -1;
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 8px 16px;
+}
+#worldOptions .world-mode-option { margin: 0; }
+#worldAgingOptions {
+ grid-column: 1 / -1;
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 8px 16px;
+}
+#worldAgingOptions[hidden] { display: none; }
+#worldAgingOptions label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#worldAgingOptions input { width: 76px; }
+
+.retirement-date {
+ display: flex;
+ align-items: baseline;
+ justify-content: space-between;
+ gap: 12px;
+ margin: 0 0 14px;
+ padding: 10px 14px;
+ color: #f1d7a0;
+ background: #493b253f;
+ border-left: 2px solid #bc9860;
+}
+.retirement-date time { color: #fff0cf; font-variant-numeric: tabular-nums; font-weight: 650; }
+.world-tournament-record {
+ border: 1px solid #a7a37643;
+ border-radius: 5px;
+ background: #1d2c24;
+}
+.world-tournament-record > summary {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: space-between;
+ align-items: center;
+ gap: 8px 16px;
+ padding: 13px 15px;
+ color: #f1ddaf;
+}
+.world-tournament-record > summary time { color: #aebeb2; font-variant-numeric: tabular-nums; }
+.world-tournament-record-body { display: grid; gap: 12px; padding: 0 14px 15px; }
+.world-tournament-record-body > details { border-top: 1px solid #a7a37643; padding-top: 10px; }
+.world-tournament-record-body > details > summary { color: #e5ca93; font-weight: 600; }
+.world-tournament-places { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.world-tournament-stage + .world-tournament-stage,
+.world-tournament-team + .world-tournament-team { margin-top: 16px; }
+.world-tournament-stage h4, .world-tournament-team h4 { margin: 12px 0 6px; }
+.world-tournament-team h4 small { font-weight: normal; color: #b6c6b4; }
+.world-tournament-team td small { display: block; color: #a4c1ae; }
+.world-tournament-record .rating-table-scroll { overflow: auto; }
+.world-tournament-record .rating-table { min-width: 450px; }
+.alliance-damage, .alliance-roster { display: grid; gap: 7px; margin: 9px 0 14px; }
+.alliance-damage strong, .alliance-roster strong { color: #8ae4db; }
+
+@media (max-width: 540px) {
+ #worldOptions, #worldAgingOptions { grid-template-columns: minmax(0, 1fr); }
+ .world-tournament-record > summary { padding: 10px; }
+ .world-tournament-record-body { padding: 0 9px 10px; }
+}

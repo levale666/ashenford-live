@@ -1,0 +1,2 @@
+/* Independent HP and MP options share one compact row. */
+.auto-settings .auto-safe,.auto-settings .auto-mana{grid-column:auto;font-size:12px;gap:5px}

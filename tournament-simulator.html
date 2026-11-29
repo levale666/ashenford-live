@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#121d18">
+ <title data-i18n="tournament-simulator.tournament-simulator-ashenford">Ashenford</title>
+ <link rel="icon" href="data:,">
+ <link rel="stylesheet" href="tournament-simulator.css">
+ <link rel="stylesheet" href="language/settings.css">
+</head>
+<body>
+ <header class="top">
+  <div class="top-inner">
+   <span class="brand"><span aria-hidden="true">ᛉ</span> <!--i18n:tournament-simulator.ashenford--> <small id="simVersion" data-game-version></small></span>
+   <nav class="top-actions" data-i18n-aria-label="tournament-simulator.tournament-controls">
+    <div id="simNav" class="top-actions" hidden>
+     <button type="button" data-panel="progress"><!--i18n:tournament-history-ui.tournament--></button>
+     <button type="button" data-panel="teams"><!--i18n:tournament-simulator.teams--></button>
+     <button type="button" data-panel="fighters"><!--i18n:tournament-simulator.fighters--></button>
+     <button type="button" data-panel="warp"><!--i18n:tournament-sim-app.fast-forward--></button>
+     <button id="simPause" type="button" class="primary" aria-pressed="false"><!--i18n:app.pause--></button>
+     <button id="simBack" type="button" data-i18n-title="tournament-simulator.end-this-session-and-return-to"><!--i18n:tournament-simulator.new-tournament--></button>
+    </div>
+    <button id="simOpenSettings" type="button" aria-haspopup="dialog"><!--i18n:index.settings--></button>
+    <a id="simReturnWorld" href="./"><!--i18n:tournament-simulator.return-to-world--></a>
+   </nav>
+  </div>
+ </header>
+ <main>
+  <p id="simLoading" role="status"><!--i18n:tournament-simulator.opening-tournament-save--></p>
+  <section id="simSetup" hidden>
+   <h1><!--i18n:app.tournament-simulator--></h1>
+   <form id="simForm">
+    <div class="setup-grid">
+     <fieldset>
+      <legend><!--i18n:tournament-simulator.fighters--></legend>
+      <div class="fields two">
+       <label><!--i18n:tournament-simulator.fighter-count--> <input name="population" type="number" min="2" max="1600" value="80" required></label>
+       <label><!--i18n:app.level--> <input name="level" type="number" min="1" max="150" value="150" required></label>
+      </div>
+      <div class="fields three">
+       <label><!--i18n:app.grade--> <select name="grade"></select></label>
+       <label><!--i18n:tournament-simulator.tier--> <select name="tier"><option value="1">I</option><option value="2">II</option><option value="3" selected>III</option></select></label>
+       <label><!--i18n:tournament-simulator.enchant--> <input name="enchant" type="number" min="0" max="10" value="10" required></label>
+      </div>
+      <label><!--i18n:tournament-simulator.class-distribution--> <select name="generation"><option value="balanced"><!--i18n:tournament-simulator.even--></option><option value="random"><!--i18n:tournament-simulator.random--></option></select></label>
+      <div class="actions import-actions">
+       <button type="button" id="chooseRoster"><!--i18n:tournament-simulator.import-snapshot-or-roster--></button>
+       <button type="button" id="clearRoster" hidden><!--i18n:tournament-simulator.switch-to-generated-roster--></button>
+       <input id="rosterFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="importStatus" class="hint" role="status" hidden></p>
+      <details id="rosterPicker" hidden><summary><!--i18n:tournament-simulator.select-imported-fighters--></summary>
+       <div class="actions"><button type="button" id="selectRoster"><!--i18n:tournament-simulator.select-all--></button><button type="button" id="deselectRoster"><!--i18n:tournament-simulator.clear-selection--></button></div>
+       <div id="rosterList" class="roster-list"></div>
+      </details>
+     </fieldset>
+     <fieldset>
+      <legend><!--i18n:tournament-history-ui.format--></legend>
+      <label><!--i18n:tournament-simulator.fighters-per-team--> <input name="teamSize" type="number" min="1" max="800" value="10" list="sizes" required></label>
+      <datalist id="sizes"><option value="5"><option value="10"><option value="15"><option value="20"><option value="30"><option value="40"></datalist>
+      <label id="qualifierField"><!--i18n:tournament-simulator.opponents-per-team-per-round--> <input name="qualifierMeetings" type="number" min="1" max="100" value="5" required></label>
+      <div class="fields two">
+       <label><!--i18n:tournament-simulator.bouts-per-series--> <input name="roundFights" type="number" min="1" max="999" value="3" required></label>
+       <label id="finalFightsField"><!--i18n:tournament-simulator.bouts-in-the-final--> <input name="finalFights" type="number" min="1" max="999" value="5" required></label>
+      </div>
+      <label><!--i18n:tournament-simulator.bout-time-limit-sec--> <input name="fightTimeout" type="number" min="1" max="3600" value="180" required></label>
+      <label><!--i18n:tournament-simulator.focus--> <select name="focus"><option value="classic"><!--i18n:tournament-simulator.classic--></option><option value="assist"><!--i18n:tournament-simulator.assist-one-fighter-s-target--></option></select></label>
+     </fieldset>
+     <fieldset>
+      <legend><!--i18n:tournament-simulator.mode--></legend>
+      <label><!--i18n:tournament-simulator.tournament-mode--> <select name="mode"><option value="points"><!--i18n:tournament-simulator.points-tournament--></option><option value="knockout"><!--i18n:tournament-simulator.elimination-tournament--></option><option value="elo"><!--i18n:tournament-sim-app.endless-elo--></option></select></label>
+      <label class="check" id="rotationField"><input name="rotate" type="checkbox"><span><!--i18n:tournament-simulator.roster-rotation--> <small><!--i18n:tournament-simulator.shuffle-fighters-between-tournaments--></small></span></label>
+      <label class="check" id="eloEvenField" hidden><input name="eloEven" type="checkbox"><span><!--i18n:tournament-simulator.balanced-participation--> <small id="eloEvenHint"><!--i18n:tournament-sim-app.prioritizes-fighters-with-fewer-series-played--></small></span></label>
+      <label class="check"><input name="evolve" type="checkbox"><span><!--i18n:tournament-simulator.evolution--> <small id="evolutionDetails"><!--i18n:tournament-sim-app.after-the-final-replace-fighters-from--></small></span></label>
+      <div class="fields" id="evolutionFields" hidden>
+       <label><!--i18n:tournament-simulator.replacement-rate-percent--> <input name="replacementPercent" type="number" min="1" max="100" value="50" required></label>
+       <label id="eloCadence" hidden><!--i18n:tournament-simulator.series-before-elimination--> <span class="cadence-control">
+        <input id="setupCadence" name="eloEvolutionMeetings" type="number" min="1" max="10000" required>
+        <output id="setupCadenceAverage" for="setupCadence"></output>
+       </span></label>
+      </div>
+     </fieldset>
+    </div>
+    <div class="launch">
+     <p id="simPlan" role="status"></p>
+     <p id="simError" role="alert" class="error" hidden></p>
+     <div class="actions"><button name="launch" value="watch" class="primary"><!--i18n:tournament-simulator.start-and-watch--></button><button name="launch" value="warp"><!--i18n:tournament-simulator.start-in-fast-forward--></button></div>
+    </div>
+   </form>
+  </section>
+  <section id="simRun" hidden>
+   <div class="arena" id="simArena">
+    <canvas id="arenaCanvas" tabindex="0" data-i18n-aria-label="tournament-simulator.tournament-arena-drag-or-use-arrow"></canvas>
+    <p id="arenaNotice" role="status" hidden></p>
+    <div class="camera-controls" data-i18n-aria-label="tournament-simulator.camera">
+     <button type="button" id="arenaZoomOut" data-i18n-aria-label="tournament-simulator.zoom-out">−</button>
+     <output id="arenaZoom">100%</output>
+     <button type="button" id="arenaZoomIn" data-i18n-aria-label="tournament-simulator.zoom-in">+</button>
+     <button type="button" id="arenaCenter"><!--i18n:tournament-simulator.recenter--></button>
+    </div>
+    <section class="fighter-hud" id="arenaFighter" data-i18n-aria-label="tournament-simulator.selected-fighter" hidden>
+     <header><div><strong id="arenaFighterName"></strong><small id="arenaFighterClass"></small></div>
+      <button type="button" id="openArenaFighter"><!--i18n:tournament-simulator.profile--></button>
+      <button type="button" id="clearArenaFighter" data-i18n-aria-label="tournament-simulator.clear-selection">×</button></header>
+     <label>HP <progress id="arenaFighterHp" value="0" max="1"></progress><span id="arenaFighterHpValue"></span></label>
+     <label>MP <progress id="arenaFighterMp" value="0" max="1"></progress><span id="arenaFighterMpValue"></span></label>
+     <div id="arenaFighterEffects" class="arena-effects"></div>
+    </section>
+   </div>
+   <div class="warp-view" id="simWarp" hidden>
+    <div><strong id="warpStatus"><!--i18n:tournament-sim-app.fast-forward--></strong><p id="warpCheckpoint" class="checkpoint" role="status" hidden></p>
+     <button id="returnArena" type="button"><!--i18n:tournament-simulator.back-to-arena--></button></div>
+   </div>
+   <header class="series" data-i18n-aria-label="tournament-simulator.current-round">
+    <strong id="roundTitle" class="round-title"></strong>
+    <div class="series-sides">
+     <div class="side"><span id="leftTeam"></span><strong id="leftCount"></strong></div>
+     <div class="series-score"><strong id="seriesScore"></strong><span id="seriesProgress"></span></div>
+     <div class="side right"><span id="rightTeam"></span><strong id="rightCount"></strong></div>
+    </div>
+    <div id="seriesBalance" class="series-balance" role="img"><i id="seriesBalanceFill"></i></div>
+   </header>
+   <p id="runError" class="error" role="alert" hidden></p>
+   <p id="saveError" class="error" role="alert" hidden></p>
+  </section>
+ </main>
+ <dialog id="simPanels" aria-labelledby="simPanelTitle">
+  <header class="panel-header"><div class="actions"><button id="backSimPanel" type="button" data-i18n-aria-label="app.back" hidden>←</button><h2 id="simPanelTitle"></h2></div><button id="closeSimPanel" type="button" data-i18n-aria-label="index.close-window">×</button></header>
+  <section id="progressPanel">
+   <div class="progress-heading"><p id="runNumber" class="hint"></p><button id="simRepeat" type="button" hidden><!--i18n:tournament-simulator.run-another-tournament--></button></div>
+   <div id="tournamentFormat" class="tournament-format"></div>
+   <div class="metrics">
+    <div><span><!--i18n:tournament-sim-reports.stage--></span><strong id="runStage"></strong></div>
+    <div><span><!--i18n:tournament-sim-app.series-2--></span><strong id="runMeetings"></strong></div>
+    <div><span><!--i18n:tournament-sim-app.bouts-3--></span><strong id="runFights"></strong></div>
+    <div><span><!--i18n:tournament-simulator.total-session-time--></span><strong id="runTime"></strong></div>
+   </div>
+   <p id="runTotals" class="hint"></p>
+   <p id="runSaved" class="hint"></p>
+   <form id="eloEvolutionForm" hidden>
+    <fieldset>
+     <legend><!--i18n:tournament-simulator.elo-evolution--></legend><p class="hint" id="eloEvolutionProgress"></p>
+     <div class="fields two">
+      <label><!--i18n:tournament-simulator.replacement-rate-percent--> <input name="replacementPercent" type="number" min="1" max="100" required></label>
+      <label><!--i18n:tournament-simulator.series-before-elimination--> <span class="cadence-control">
+       <input id="liveCadence" name="eloEvolutionMeetings" type="number" min="1" max="10000" required>
+       <output id="liveCadenceAverage" for="liveCadence"></output>
+      </span></label>
+     </div>
+     <div class="actions"><button><!--i18n:tournament-simulator.apply--></button><span id="eloEvolutionNotice" role="status" hidden></span></div>
+    </fieldset>
+   </form>
+   <div class="standings">
+     <h3><!--i18n:tournament-simulator.recent-series--></h3>
+     <p id="lastWinner" class="winner" hidden></p>
+     <ol id="meetingList"></ol>
+   </div>
+  </section>
+  <section id="teamsPanel" hidden>
+   <p id="teamScope" class="hint" hidden></p>
+   <div id="teamTable" class="teams"></div>
+  </section>
+  <section id="fightersPanel" hidden>
+    <div class="actions exports">
+     <button id="exportRoster" data-i18n-title="tournament-simulator.fighter-profiles-for-importing-into-another"><!--i18n:tournament-simulator.export-fighters-json--></button>
+     <button id="exportResults" data-i18n-title="tournament-simulator.profiles-statistics-teams-series-and-eliminated"><!--i18n:tournament-simulator.tournament-report-json--></button>
+    </div>
+    <div class="filters">
+     <label><!--i18n:rating-export.name--> <input id="filterName" type="search" data-i18n-placeholder="tournament-simulator.search-fighters"></label>
+     <label><!--i18n:app.class--> <select id="filterClass"><option value=""><!--i18n:tournament-simulator.all-classes--></option></select></label>
+     <label><!--i18n:tournament-simulator.sort-by--> <select id="sortFighters"><option value="wins"><!--i18n:tournament-simulator.wins--></option><option value="winRate"><!--i18n:tournament-simulator.win-rate--></option><option value="knockouts"><!--i18n:tournament-sim-reports.knockouts--></option><option value="damage"><!--i18n:tournament-sim-reports.damage--></option><option value="damageTaken"><!--i18n:tournament-simulator.damage-taken--></option><option value="healing"><!--i18n:tournament-sim-reports.healing--></option><option value="gear"><!--i18n:app.equipment--></option></select></label>
+     <label><!--i18n:tournament-simulator.statistics--> <select id="filterStatScope"><option value="current"><!--i18n:tournament-sim-app.current-tournament--></option><option value="all"><!--i18n:tournament-sim-reports.entire-session--></option></select></label>
+     <label id="rosterScope" hidden><!--i18n:tournament-sim-reports.roster--> <select id="filterRoster"><option value="active"><!--i18n:tournament-simulator.current-fighters--></option><option value="eliminated"><!--i18n:tournament-simulator.all-eliminated--></option></select></label>
+     <label id="generationScope" hidden><!--i18n:tournament-simulator.elimination-generation--> <select id="filterGeneration"></select></label>
+    </div>
+    <div class="table-shell">
+     <table>
+      <thead><tr><th scope="col"><!--i18n:tournament-sim-app.fighter--></th><th scope="col" id="fighterLevelColumn" hidden><!--i18n:tournament-simulator.lv--></th><th scope="col" id="fighterGearColumn" hidden><!--i18n:tournament-simulator.gear--></th><th scope="col" id="tournamentsColumn" data-i18n-title="tournament-simulator.survived-played"><!--i18n:app.tournaments--></th><th scope="col" id="eloColumn" hidden>Elo</th><th scope="col"><!--i18n:tournament-sim-app.bouts-3--></th><th scope="col"><!--i18n:tournament-sim-reports.w-l-d--></th><th scope="col"><!--i18n:tournament-simulator.win-rate--></th><th scope="col"><!--i18n:tournament-sim-reports.knockouts--></th><th scope="col"><!--i18n:tournament-sim-reports.damage--></th><th scope="col"><!--i18n:tournament-sim-reports.damage-taken--></th><th scope="col"><!--i18n:tournament-sim-reports.healing--></th></tr></thead>
+      <tbody id="fighterTable"></tbody>
+     </table>
+    </div>
+    <nav class="pagination" data-i18n-aria-label="tournament-simulator.statistics-pages"><button id="prevFighters"><!--i18n:app.back--></button><span id="fighterPage"></span><button id="nextFighters"><!--i18n:app.next--></button></nav>
+  </section>
+  <section id="teamCardPanel" hidden></section>
+  <section id="fighterCardPanel" hidden></section>
+  <section id="warpPanel" class="warp" hidden>
+   <div class="actions">
+    <button id="watchMode" type="button" aria-pressed="true"><!--i18n:tournament-arena.arena--></button>
+    <button id="warpMode" type="button" aria-pressed="false"><!--i18n:tournament-simulator.fast-forward--></button>
+   </div>
+   <label for="simSpeed"><!--i18n:index.fast-forward-speed--> <output id="simSpeedValue">×20</output></label>
+   <input id="simSpeed" type="range" min="1" max="200" value="20">
+   <p id="simActualSpeed" class="hint"></p>
+   <fieldset id="warpCheckpoints">
+    <legend><!--i18n:tournament-simulator.pause-during-fast-forward--></legend>
+    <div class="actions">
+     <label class="check"><input id="pauseSemifinal" type="checkbox"> <!--i18n:tournament-simulator.before-semifinals--></label>
+     <label class="check"><input id="pauseFinal" type="checkbox"> <!--i18n:tournament-simulator.before-the-final--></label>
+     <label class="check"><input id="checkpointSound" type="checkbox" checked> <!--i18n:tournament-simulator.sound--></label>
+    </div>
+   </fieldset>
+  </section>
+ </dialog>
+ <dialog id="simNextTournament" aria-labelledby="nextTournamentTitle">
+  <form method="dialog">
+   <h2 id="nextTournamentTitle"><!--i18n:tournament-simulator.next-tournament-lineups--></h2>
+   <p class="hint"><!--i18n:tournament-simulator.session-wide-fighter-statistics-will-carry--></p>
+   <div class="actions">
+    <button value="cancel" autofocus><!--i18n:app.cancel--></button>
+    <button value="keep"><!--i18n:tournament-simulator.keep-current-teams--></button>
+    <button value="shuffle" class="primary"><!--i18n:tournament-simulator.shuffle--></button>
+   </div>
+  </form>
+ </dialog>
+ <dialog id="simExit" aria-labelledby="simExitTitle" aria-describedby="simExitWarning">
+  <form method="dialog">
+   <h2 id="simExitTitle"><!--i18n:tournament-simulator.end-the-tournament--></h2>
+   <p id="simExitWarning"><!--i18n:tournament-simulator.current-tournament-progress-and-statistics-will--></p>
+   <div class="actions"><button value="cancel" autofocus><!--i18n:tournament-simulator.stay--></button><button value="confirm" class="danger" id="confirmSimExit"></button></div>
+  </form>
+ </dialog>
+ <dialog id="simSettingsDialog" aria-labelledby="simSettingsTitle">
+  <header class="panel-header">
+   <h2 id="simSettingsTitle"><!--i18n:index.settings--></h2>
+   <button id="simCloseSettings" type="button" data-i18n-aria-label="index.close-settings">×</button>
+  </header>
+  <div id="simSettingsTabs" class="settings-tabs" role="group" data-i18n-aria-label="index.settings-section">
+   <button type="button" aria-pressed="true" aria-controls="simLanguageForm"><!--i18n:language.tab--></button>
+   <button type="button" aria-pressed="false" aria-controls="simAboutSettings"><!--i18n:about.tab--></button>
+  </div>
+  <form id="simLanguageForm" class="language-form">
+   <label for="simLanguage"><!--i18n:language.interface--></label>
+   <select id="simLanguage" name="language"></select>
+   <p><!--i18n:language.reload--></p>
+   <button type="submit" class="primary"><!--i18n:language.apply--></button>
+   <p role="status" aria-live="polite"></p>
+  </form>
+  <div id="simAboutSettings" hidden></div>
+ </dialog>
+ <script type="module" src="tournament-entry.mjs"></script>
+</body>
+</html>

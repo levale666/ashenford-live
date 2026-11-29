@@ -1,0 +1,30 @@
+#tournamentStandings {
+  position: absolute;
+  z-index: 11;
+  top: 20px;
+  left: 18px;
+  width: min(244px, calc((100% - 670px) / 2 - 30px));
+  max-height: calc(100% - 110px);
+  overflow: auto;
+  padding: 10px;
+  box-sizing: border-box;
+}
+#tournamentStandings > strong { display: block; color: #f4dfaa; margin-bottom: 6px; }
+.tournament-standing-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.tournament-standing-table th, .tournament-standing-table td {
+  border-bottom: 1px solid #b49d6638;
+  padding: 5px 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tournament-standing-table th:first-child, .tournament-standing-table td:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.tournament-standing-table th { color: #cbd8c1; font-size: 11px; }
+@media (max-width: 1110px) {
+  #tournamentStandings { top: 198px; width: min(218px, 36vw); max-height: calc(100% - 280px); }
+}
+@media (max-width: 700px) {
+  #tournamentStandings { top: 164px; left: 8px; width: min(190px, 48vw); max-height: calc(100% - 235px); padding: 6px; }
+}

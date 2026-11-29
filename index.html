@@ -1,0 +1,216 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101916"><title data-i18n="index.ashenford-chronicles-of-a-living-world">Ashenford</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="expedition.css"><link rel="stylesheet" href="world-ui.css"><link rel="stylesheet" href="ui-v046.css"><link rel="stylesheet" href="ui-v047.css"><link rel="stylesheet" href="ui-v049.css"><link rel="stylesheet" href="ui-v052b.css"><link rel="stylesheet" href="ui-v053.css"><link rel="stylesheet" href="ui-v054.css"><link rel="stylesheet" href="ui-v054b.css">
+  <link rel="stylesheet" href="ui-v055.css"><link rel="stylesheet" href="ui-v056.css"><link rel="stylesheet" href="ui-v057.css">
+<link rel="stylesheet" href="ui-v060.css"><link rel="stylesheet" href="ui-v061.css"><link rel="stylesheet" href="ui-v062.css"><link rel="stylesheet" href="ui-v063.css"><link rel="stylesheet" href="ui-v064.css"><link rel="stylesheet" href="ui-v065.css"><link rel="stylesheet" href="ui-v066.css"><link rel="stylesheet" href="ui-v067.css"><link rel="stylesheet" href="ui-v069.css"><link rel="stylesheet" href="ui-v070.css"><link rel="stylesheet" href="ui-v071.css"><link rel="stylesheet" href="ui-v072.css"><link rel="stylesheet" href="ui-v077.css"><link rel="stylesheet" href="ui-v080.css"><link rel="stylesheet" href="ui-v082.css"><link rel="stylesheet" href="ui-v084.css"><link rel="stylesheet" href="ui-v085.css"><link rel="stylesheet" href="ui-v091.css"><link rel="stylesheet" href="ui-v092.css"><link rel="stylesheet" href="language/settings.css"></head><body>
+<header class="topbar"><div class="brand"><span class="sigil">ᛉ</span><span><!--i18n:index.ashenford--><small><!--i18n:index.chronicles-of-a-living-world-0--> · <span data-game-version></span></small></span></div><div id="locationTitle"><!--i18n:index.brightwood--> <small><!--i18n:app.town-2--></small></div><nav><button id="clansButton"><!--i18n:index.clans--></button><button id="ratingsButton"><!--i18n:index.rankings--></button><button id="serverButton"><!--i18n:app.world--></button><button id="atlasButton"><!--i18n:app.world-atlas--></button><button id="pauseButton" aria-pressed="false"><!--i18n:app.pause--></button><button id="helpButton">?</button><button id="soundButton" data-i18n-aria-label="app.enable-music-and-sound">♪</button><button id="resetButton" data-i18n-title="index.reset-world" data-i18n-aria-label="index.reset-world">↺</button></nav></header>
+<main id="game"><canvas id="scene" tabindex="0" data-i18n-aria-label="index.game-world-click-to-move-or"></canvas><div class="vignette"></div><progress id="backgroundAssetProgress" max="1" value="0" data-i18n-aria-label="index.loading-graphics" hidden></progress>
+<div id="loading"><span class="loading-sigil">ᛉ</span><h1><!--i18n:index.chronicles-of-a-new-frontier--></h1><p id="loadMessage"><!--i18n:index.waking-the-world--></p><div class="loading-progress"><progress id="loadProgress" max="100" value="0" data-i18n-aria-label="index.loading-game"></progress><span id="loadPercent" aria-hidden="true">0%</span></div></div>
+<div id="fieldHud"><div class="left-hud"><div class="hero-dock">
+<section id="heroPanel" class="hero-hud glass" data-compact="false"><button id="toggleHeroPanel" type="button" aria-controls="heroPanel" aria-expanded="true" data-i18n-aria-label="app.collapse-character-panel" data-i18n-title="app.collapse-character-panel">−</button><button id="portraitButton" class="portrait" data-i18n-aria-label="app.equipment"><canvas id="hudPortrait" width="100" height="120"></canvas><b id="levelBadge">1</b></button><div class="hero-info"><div class="hero-title"><span id="heroName"><!--i18n:engine.wanderer--></span> <small id="classLabel"></small></div><span id="compactHeroLevel" data-i18n-aria-label="epic-auction-ui.character-level"></span><div class="bar health"><span id="healthFill"></span><em id="healthText"></em></div><div class="bar mana"><span id="manaFill"></span><em id="manaText"></em></div><div class="hero-xp"><span id="heroXpFill"></span></div><div id="coins"></div><div id="playerActivity" class="actor-activity"></div><div id="heroAutoSettings" class="auto-settings" data-i18n-aria-label="index.auto-combat-mode"><div class="clan-mode-controls"><label class="clan-auto-setting auto-master" data-i18n-title="index.take-part-in-clan-gatherings-targeting"><input type="checkbox" id="joinClanEvents" checked> <!--i18n:index.clan-gatherings--></label><button id="leaderModeButton" type="button" aria-pressed="false" data-i18n-title="index.command-living-clanmates-on-your-hero" disabled><!--i18n:index.leader-mode--></button></div><label class="clan-auto-setting" data-i18n-title="index.automatically-seek-monsters-and-bosses-self"><input type="checkbox" id="autoPve"> <!--i18n:index.pve-monsters--></label><label class="clan-auto-setting" data-i18n-title="index.automatically-seek-enemy-characters-self-defense"><input type="checkbox" id="autoPvp"> <!--i18n:index.pvp-players--></label><label class="clan-auto-setting auto-safe" data-i18n-title="index.after-combat-rest-to-95-percent"><input type="checkbox" id="safeFarm"> <!--i18n:engine.safe-farming--></label><label class="clan-auto-setting auto-mana" data-i18n-title="index.independent-of-safe-farming-after-combat"><input id="restoreMana" type="checkbox"> <!--i18n:index.restore-mana--></label></div><label id="heroAutonomySetting" class="autonomy-setting" data-i18n-title="index.revive-after-30-seconds-recover-in"><input type="checkbox" id="autonomy"> <!--i18n:index.autonomous-farming--></label></div></section>
+<div id="playerBuffs" class="effect-strip" data-i18n-aria-label="index.hero-s-active-effects"></div>
+<aside id="alliesHud" class="glass" data-collapsed="true"><button id="toggleAllies" aria-expanded="false" aria-controls="alliesList"><span><span id="alliesTitle"><!--i18n:index.allies-in-area-0--></span> <span id="alliesFlagCount" data-i18n-title="index.pvp-flagged" hidden></span></span><span id="alliesArrow" aria-hidden="true">▸</span></button><div id="alliesList" hidden></div><button type="button" id="resizeAllies" class="hud-resize-grip" aria-controls="alliesList" data-i18n-aria-label="index.resize-party-panel" data-i18n-title="index.drag-up-or-down"></button></aside>
+</div>
+<aside id="worldJournalHud" class="world-journal-hud glass" data-i18n-aria-label="index.world-journal">
+<button type="button" id="toggleWorldJournal" aria-expanded="false" aria-controls="worldJournalBody"><span><!--i18n:index.world-journal--></span><span id="worldJournalCount" hidden></span><span id="worldJournalArrow" aria-hidden="true">▸</span></button>
+<div id="worldJournalBody" hidden><ol id="worldJournalRecent" class="world-journal-list" data-i18n-aria-label="index.recent-events"></ol><button type="button" id="openFullJournal"><!--i18n:index.view-full-journal--></button></div>
+</aside></div>
+<div class="right-hud">
+<section id="mapHud" class="map-hud glass"><button type="button" id="mapButton" data-i18n-aria-label="index.open-map"><span class="map-top"><span id="mapName"><!--i18n:index.brightwood-2--></span><span class="map-north" aria-hidden="true">N ↑</span></span><span id="mapPreview"><canvas id="minimap" width="560" height="374" aria-hidden="true"></canvas><span class="map-bottom" id="population"></span></span></button><button type="button" id="toggleMinimap" aria-controls="mapPreview" aria-expanded="true" data-i18n-aria-label="app.collapse-minimap" data-i18n-title="app.collapse-minimap">−</button></section>
+<div id="spiderEntryStatus" hidden></div>
+<aside id="assistHud" class="glass" aria-labelledby="assistTitle" data-collapsed="false" hidden>
+ <div class="assist-heading"><strong id="assistTitle"><!--i18n:index.target-assist--></strong>
+  <select id="assistSort" data-i18n-aria-label="index.sort-targets"><option value="distance"><!--i18n:index.by-distance--></option><option value="level"><!--i18n:index.by-level--></option></select>
+  <button type="button" id="toggleAssist" aria-controls="assistSort assistKinds assistRows" aria-expanded="true" data-i18n-aria-label="app.collapse-target-assist" data-i18n-title="app.collapse-target-assist">−</button>
+ </div>
+ <div id="assistKinds" role="group" data-i18n-aria-label="index.target-type">
+  <button type="button" data-assist-kind="mobs" aria-pressed="true"><!--i18n:index.monsters--></button>
+  <button type="button" id="assistPlayersButton" data-assist-kind="actors" aria-pressed="false"><!--i18n:index.players-0--></button>
+ </div>
+ <div id="assistRows"></div>
+ <button type="button" id="resizeAssist" class="hud-resize-grip" aria-controls="assistRows" data-i18n-aria-label="index.resize-assist-panel" data-i18n-title="index.drag-up-or-down"></button>
+</aside>
+<aside id="eventAlerts" class="event-alerts" data-i18n-aria-label="index.world-events"></aside>
+</div>
+<div id="topCenterHud">
+<section id="tournamentHUD" hidden><button id="tournamentInfo"></button><div class="tournament-sides"><div><strong id="tournamentLeftName"></strong><small id="tournamentLeftCount"></small></div><div><strong id="tournamentRightName"></strong><small id="tournamentRightCount"></small></div></div><div id="tournamentBalance" role="img"><i id="tournamentBalanceFill"></i></div><div id="tournamentStage"></div>
+ <div id="tournamentControls" data-i18n-aria-label="index.combat-control" hidden>
+  <button id="tournamentAuto" type="button" aria-pressed="false" data-i18n-title="index.take-control-of-your-hero-or"><!--i18n:app.auto-combat-2--></button>
+  <button id="tournamentLeader" type="button" aria-pressed="false" data-i18n-title="index.clanmates-attack-your-hero-s-target"><!--i18n:index.leader-mode--></button>
+ </div>
+</section>
+<div id="dungeonRoomStatus" hidden></div>
+<div id="dungeonAnnouncement" role="status" hidden></div>
+<div id="target" class="target glass" aria-labelledby="targetName" hidden>
+ <div class="target-heading"><h3 id="targetName"></h3><span id="targetRole"></span></div>
+ <p id="targetClan" hidden></p><div class="target-bar"><span id="targetHealth"></span></div>
+ <p id="targetDetail"></p><div id="targetBuffs" class="buff-list" data-i18n-aria-label="index.target-s-active-effects"></div>
+ <div class="target-actions"><button type="button" id="targetAction"></button><button type="button" id="supportAction" hidden><!--i18n:app.inspect-2--></button></div>
+</div>
+</div>
+<aside id="tournamentStandings" class="glass" data-i18n-aria-label="index.first-round-standings" hidden><strong><!--i18n:index.first-round--></strong><div id="tournamentStandingsBody"></div></aside>
+</div>
+<div id="combatHud"><div id="combatNotices"><div id="bossHealthHUD" class="boss-health-hud" hidden></div><div id="combatMessages"><div id="toast" role="status" aria-live="polite"></div><div id="clashStatus" class="glass" role="status" hidden></div></div></div><div id="observerBanner" class="glass" hidden><span id="observerName"></span><button id="stopObserve"><!--i18n:app.return-to-your-hero--></button></div></div><div id="tournamentWinner" role="status" hidden><small><!--i18n:index.bout-winner--></small><strong id="tournamentWinnerName"></strong></div><div id="tournamentCountdown" hidden aria-live="off"><small id="tournamentCountdownLabel"></small><strong id="tournamentCountdownValue"></strong></div><div class="world-controls glass"><button id="zoomOut">−</button><span id="zoomValue">100%</span><button id="zoomIn">+</button><button id="namesButton" data-i18n-title="index.map-labels">Aa</button><button id="displaySettingsButton" data-i18n-aria-label="index.settings" data-i18n-title="index.settings">⚙</button><button id="dayButton">☀</button></div>
+<div class="bottom-center"><div class="extra-hotbar"><button type="button" class="glass" id="toggleExtraSkills" aria-controls="extraActionbar" aria-expanded="false"><!--i18n:index.skills-7-0--></button><div class="actionbar glass" id="extraActionbar" hidden></div></div><div class="actionbar glass" id="actionbar"></div><div class="xp"><span id="xpBar"></span></div><div id="bottomXp"></div></div>
+
+<section id="deathOverlay" hidden><span class="eyebrow"><!--i18n:index.the-journey-continues--></span><h2><!--i18n:index.you-fell-unconscious--></h2><p id="deathTravelLine"><!--i18n:index.you-can-return-to--> <span id="reviveTown"><!--i18n:app.town-2--></span> <!--i18n:index.or-wait-here-for-resurrection--></p><small id="deathHint"><!--i18n:index.resurrect-in-town-with-25-percent--></small><button id="reviveBySong" class="primary" hidden disabled><!--i18n:index.bard-s-song--></button><button id="confirmRevive" class="primary"><!--i18n:index.return-to-town--></button></section></main>
+<dialog id="panelDialog" class="wide"><div class="panel-sticky-tools"><button id="panelBack" hidden><!--i18n:index.back--></button><span id="smithWallet" class="smith-wallet" hidden></span><button class="close" data-close data-i18n-aria-label="index.close-window">×</button></div><span class="eyebrow" id="panelEyebrow"></span><h2 id="panelTitle"></h2><p id="panelWorldStatus" class="world-live" role="status"></p><div id="panelWallet" class="panel-wallet"></div><div id="panelBody"></div></dialog>
+<dialog id="mapDialog" class="map-dialog"><button class="close" data-close>×</button><span class="eyebrow" id="mapEyebrow"><!--i18n:app.frontier-lands-maps-of-10-10--></span><h2 id="mapTitle"></h2><p id="mapRewardNotice" hidden></p><div id="routes" class="toolbar"></div><div id="mapLegend" class="map-key"></div><canvas id="worldMap" width="1200" height="800" data-i18n-aria-label="index.map-select-a-point-to-move"></canvas><div id="mapInspect" class="map-inspect"><!--i18n:index.allies-are-labeled-on-the-map--></div><p><!--i18n:index.click-to-set-a-path-gold--></p></dialog>
+<dialog id="classDialog" class="class-dialog"><button id="classDialogClose" class="close" data-close>×</button><h2 id="classTitle"><!--i18n:app.who-will-you-become-in-brightwood--></h2><p id="classRebirthNote" hidden><!--i18n:index.a-new-life-begins-at-level--></p><p><!--i18n:index.your-class-determines-your-weapon-you--></p><div id="genderChoice" class="gender-choice"><button data-gender="male" data-i18n-aria-label="index.male-character"><span aria-hidden="true">♂</span><!--i18n:index.male--></button><button data-gender="female" data-i18n-aria-label="index.female-character"><span aria-hidden="true">♀</span><!--i18n:index.female--></button></div><div id="figureStep" hidden><button id="changeGender"><!--i18n:index.choose-another-gender--></button><h3 id="figureTitle"></h3></div><div id="classCards" class="class-cards" hidden></div></dialog>
+<dialog id="allianceDecisionDialog" aria-labelledby="allianceDecisionTitle">
+ <h2 id="allianceDecisionTitle"><!--i18n:index.epic-rewards--></h2>
+ <p id="allianceDecisionScore"></p>
+ <p id="allianceDecisionFaction"></p>
+ <div class="alliance-cycle-choices">
+  <button type="button" data-alliance-choice="remove"><strong><!--i18n:index.remove-the-weakest-clan--></strong><span id="allianceRemoveChoice"></span></button>
+  <button type="button" data-alliance-choice="keep" autofocus><strong><!--i18n:index.keep-current-membership--></strong></button>
+  <button type="button" data-alliance-choice="add"><strong><!--i18n:index.add-the-strongest-clan--></strong><span id="allianceAddChoice"></span></button>
+  <button type="button" data-alliance-choice="auto"><strong><!--i18n:index.automatic--></strong><span id="allianceAutoChoice"></span></button>
+ </div>
+ <p id="allianceDecisionNewcomers" hidden></p>
+</dialog>
+<dialog id="dungeonRouteDialog" aria-labelledby="dungeonRouteTitle" aria-describedby="dungeonRouteDestination">
+ <h2 id="dungeonRouteTitle"><!--i18n:index.choose-a-passage--></h2>
+ <p id="dungeonRouteDestination"></p>
+ <div id="dungeonRouteOptions" class="dungeon-route-options"></div>
+ <div class="dungeon-route-actions">
+  <button id="dungeonPartyShop" type="button" hidden><!--i18n:dungeon-ui.party-shopping--></button>
+  <button id="dungeonRouteExit" type="button" hidden><!--i18n:dungeon-ui.leave-dungeon--></button>
+ </div>
+</dialog>
+<dialog id="dungeonExitDialog" aria-labelledby="dungeonExitTitle" aria-describedby="dungeonExitPrompt">
+ <h2 id="dungeonExitTitle"><!--i18n:dungeon-ui.leave-dungeon--></h2>
+ <p id="dungeonExitPrompt"><!--i18n:dungeon-ui.exit-confirmation--></p>
+ <form id="dungeonExitForm" method="dialog" class="toolbar">
+  <button type="submit" value="no" autofocus><!--i18n:dungeon-ui.stay-in-dungeon--></button>
+  <button type="submit" value="yes"><!--i18n:dungeon-ui.leave-dungeon--></button>
+ </form>
+</dialog>
+<dialog id="leaderTravelDialog" aria-labelledby="leaderTravelTitle" aria-describedby="leaderTravelCount leaderTravelWait">
+ <h2 id="leaderTravelTitle"></h2>
+ <p id="leaderTravelCount"></p>
+ <p id="leaderTravelWait"></p>
+ <form id="leaderTravelForm" method="dialog" class="toolbar">
+  <button type="submit" value="yes"><!--i18n:index.yes--></button>
+  <button type="submit" value="no" autofocus><!--i18n:app.none--></button>
+ </form>
+</dialog>
+<dialog id="worldWelcomeDialog" aria-labelledby="worldWelcomeTitle">
+ <header class="world-welcome-heading">
+  <h1 id="worldWelcomeTitle" lang="en">Ashenford</h1>
+  <p><!--i18n:index.chronicles-of-a-living-world-0--></p>
+  <span class="world-welcome-version" data-game-version></span>
+ </header>
+ <form class="world-welcome-actions" method="dialog">
+  <button type="submit" value="new" autofocus><!--i18n:index.welcome-new-game--></button>
+  <button type="submit" value="customize"><!--i18n:index.welcome-customize-world--></button>
+ </form>
+ <div id="worldWelcomeLanguages" class="world-welcome-languages" role="group" data-i18n-aria-label="language.tab">
+  <button type="button" data-welcome-language="eng" lang="en" aria-label="English" aria-pressed="true">EN</button>
+  <button type="button" data-welcome-language="rus" lang="ru" aria-label="Русский" aria-pressed="false">RU</button>
+ </div>
+ <p id="worldWelcomeStatus" role="status"></p>
+</dialog>
+<dialog id="worldSetupDialog" aria-labelledby="worldSetupTitle">
+<button id="cancelWorldSetup" type="button" class="close" data-i18n-aria-label="index.return-to-game" hidden>×</button>
+<button id="backWorldSetup" type="button" hidden><span aria-hidden="true">←</span> <!--i18n:app.back--></button>
+<h2 id="worldSetupTitle"><!--i18n:index.new-world--></h2>
+<div id="worldSetupTabs" class="settings-tabs" role="group" data-i18n-aria-label="index.settings-section">
+ <button type="button" aria-pressed="true" aria-controls="worldSetupForm"><!--i18n:settings.world-setup--></button>
+ <button type="button" aria-pressed="false" aria-controls="worldSetupLanguage"><!--i18n:language.tab--></button>
+</div>
+<form id="worldSetupForm">
+<p id="worldSetupResetNote" hidden><!--i18n:index.the-new-world-will-replace-this--></p>
+<div class="world-setup-grid">
+<fieldset id="worldPopulationOptions" class="world-setup-fields"><legend><!--i18n:index.population--></legend>
+<label><!--i18n:index.starting-number-of-bots--> <input id="worldInitialPopulation" type="number" min="0" max="400" step="1" value="20" required></label>
+<label><!--i18n:index.maximum-bots--> <input id="worldMaxPopulation" type="number" min="50" max="800" step="1" value="400" required></label>
+<label><!--i18n:index.number-of-clans--> <input id="worldMaxClans" type="number" min="0" max="80" step="1" value="10" required></label>
+<label class="world-start-full"><input id="worldStartFull" type="checkbox"> <!--i18n:index.start-with-the-maximum-number-of--></label>
+</fieldset>
+<fieldset id="worldModeOptions"><legend><!--i18n:index.game-mode--></legend>
+<label class="world-mode-option"><input type="radio" name="worldMode" value="classic" checked><span><strong><!--i18n:index.classic--></strong><small><!--i18n:index.resurrect-and-keep-your-progress--></small></span></label>
+<label class="world-mode-option"><input type="radio" name="worldMode" value="rebirth"><span><strong><!--i18n:index.death-and-rebirth--></strong><small><!--i18n:index.begin-a-new-life-at-level--></small></span></label>
+<label class="world-mode-option"><input type="radio" name="worldMode" value="throne"><span><strong><!--i18n:index.throne-battle--></strong><small><!--i18n:index.death-is-permanent-your-hero-becomes--></small></span></label>
+<label class="world-mode-option"><input type="radio" name="worldMode" value="tournamentSimulator"><span><strong><!--i18n:app.tournaments--></strong><small><!--i18n:index.simulate-battles-with-selected-rosters-and--></small></span></label>
+</fieldset>
+<fieldset id="worldRebirthOptions" hidden><legend><!--i18n:index.bot-rebirth--></legend>
+<label for="worldRebirthTiming"><!--i18n:index.when-a-bot-spawns--><select id="worldRebirthTiming"><option value="instant"><!--i18n:index.immediately-after-death--></option><option value="delayed"><!--i18n:index.at-the-next-spawn-tick--></option></select></label>
+<label for="worldRebirthIdentity"><!--i18n:index.who-spawns--><select id="worldRebirthIdentity"><option value="same"><!--i18n:index.same-bot--></option><option value="new"><!--i18n:index.new-bot--></option></select></label>
+</fieldset>
+<fieldset id="worldOptions"><legend><!--i18n:index.additional-rules--></legend>
+<label class="world-mode-option"><input id="worldAging" type="checkbox"><span><strong><!--i18n:index.aging--></strong><small><!--i18n:index.bots-leave-the-world-when-their--></small></span></label>
+<label class="world-mode-option"><input id="worldXpCurve" type="checkbox"><span><strong><!--i18n:index.xp-curve--></strong><small><!--i18n:index.leveling-requires-more-xp-after-level--></small></span></label>
+<div id="worldAgingOptions" hidden>
+<label for="worldAgingMin"><!--i18n:index.minimum-game-hours--> <input id="worldAgingMin" type="number" min="1" step="1" value="5" required disabled></label>
+<label for="worldAgingMax"><!--i18n:index.maximum-game-hours--> <input id="worldAgingMax" type="number" min="5" step="1" value="30" required disabled></label>
+</div>
+<label class="world-mode-option"><input id="worldAlliances" type="checkbox" checked><span><strong><!--i18n:app.alliances--></strong><small><!--i18n:index.factions-form-after-the-first-tournament--></small></span></label>
+<label class="world-mode-option"><input id="worldDominantAlliances" type="checkbox"><span><strong><!--i18n:index.dominant-alliances--></strong><small><!--i18n:index.the-dominant-faction-keeps-its-role--></small></span></label>
+<label class="world-mode-option"><input id="worldDungeons" type="checkbox" checked><span><strong><!--i18n:app.dungeons--></strong><small><!--i18n:index.clan-parties-can-run-dungeons-between--></small></span></label>
+<label class="world-mode-option"><input id="worldTournamentHeroInfluence" type="checkbox"><span><strong><!--i18n:index.hero-influence-in-tournaments--></strong><small><!--i18n:index.your-hero-takes-a-spot-on--></small></span></label>
+</fieldset>
+</div><p id="worldSetupPreview"></p><div class="toolbar"><button type="submit" id="confirmWorldSetup" class="primary"><!--i18n:app.create-world--></button></div>
+</form>
+<form id="worldSetupLanguage" class="language-form" hidden>
+ <label for="setupLanguage"><!--i18n:language.interface--></label>
+ <select id="setupLanguage" name="language"></select>
+ <button type="submit" class="primary"><!--i18n:language.apply--></button>
+ <p role="status" aria-live="polite"></p>
+</form>
+</dialog>
+<dialog id="displaySettingsDialog" aria-labelledby="displaySettingsTitle">
+ <button id="displaySettingsClose" class="close" data-i18n-aria-label="index.close-settings">×</button>
+ <h2 id="displaySettingsTitle"><!--i18n:index.settings--></h2>
+ <div id="settingsTabs" class="settings-tabs" role="group" data-i18n-aria-label="index.settings-section">
+  <button id="generalSettingsTab" type="button" aria-pressed="true" aria-controls="generalSettings"><!--i18n:index.general--></button>
+  <button id="appearanceSettingsTab" type="button" aria-pressed="false" aria-controls="appearanceSettings"><!--i18n:index.appearance--></button>
+  <button id="dungeonSettingsTab" type="button" aria-pressed="false" aria-controls="dungeonSettings"><!--i18n:app.dungeons--></button>
+  <button id="languageSettingsTab" type="button" aria-pressed="false" aria-controls="languageSettings"><!--i18n:language.tab--></button>
+  <button id="aboutSettingsTab" type="button" aria-pressed="false" aria-controls="aboutSettings"><!--i18n:about.tab--></button>
+ </div>
+ <div id="generalSettings">
+ <label class="autosave-setting" for="autosaveSeconds"><!--i18n:index.autosave-interval-seconds--> <input id="autosaveSeconds" type="number" min="1" max="3600" step="1" value="60"></label>
+ <label class="autosave-setting" for="pauseBeforeEvent" data-i18n-title="index.before-the-first-beetle-hunt"><!--i18n:index.pause-one-minute-before-the-event--> <input id="pauseBeforeEvent" type="checkbox"></label>
+ <label class="autosave-setting" for="confirmFlaggedLeaderTravel"><!--i18n:index.confirm-travel-when-someone-has-a--> <input id="confirmFlaggedLeaderTravel" type="checkbox"></label>
+ <label class="autosave-setting" for="tournamentHeroInfluence" data-i18n-title="index.roster-changes-apply-to-the-next"><!--i18n:index.hero-influence-in-tournaments--> <input id="tournamentHeroInfluence" type="checkbox"></label>
+ <fieldset id="journalAlertSettings">
+  <legend><!--i18n:index.journal-alerts--></legend>
+  <div><label><input type="checkbox" name="clanDeparture"> <!--i18n:index.leaving-my-clan--></label><label><!--i18n:index.above-lv--> <input type="number" name="clanDepartureLevel" min="0" max="150" step="1" value="0" data-i18n-aria-label="index.alert-when-a-member-above-this"></label></div>
+  <div><label><input type="checkbox" name="freeRecruit"> <!--i18n:index.free-agents--></label><label data-i18n-title="index.clear-this-field-to-use-your"><!--i18n:index.from-lv--> <input type="number" name="freeRecruitLevel" min="1" max="150" step="1" data-i18n-aria-label="index.minimum-level-for-recruitment"></label></div>
+  <div><label><input type="checkbox" name="topRecruit"> <!--i18n:index.top-ranked-free-agents--></label><label><!--i18n:index.top--> <input type="number" name="topRecruitLimit" min="1" max="801" step="1" value="20" data-i18n-aria-label="index.number-of-top-ranked-recruitment-candidates"></label></div>
+  <div><label><input type="checkbox" name="pauseOnTrigger"> <!--i18n:index.pause-the-game-when-an-alert--></label></div>
+ </fieldset>
+ </div>
+ <div id="appearanceSettings" hidden>
+  <fieldset id="hudSettings"><legend><!--i18n:index.game-panels--></legend>
+   <label><input type="checkbox" name="showAssist"> <!--i18n:index.target-assist-2--></label>
+   <label><input type="checkbox" name="showParty"> <!--i18n:index.party-panel--></label>
+   <label><input type="checkbox" name="showMap"> <!--i18n:index.minimap--></label>
+   <label><input type="checkbox" name="showJournal"> <!--i18n:index.world-journal--></label>
+   <label><input type="checkbox" name="showHero"> <!--i18n:index.character-panel--></label>
+   <label class="hero-panel-mode"><!--i18n:index.panel-mode-->
+    <select id="heroPanelMode"><option value="standard"><!--i18n:index.standard--></option><option value="controls"><!--i18n:index.controls-only--></option></select>
+   </label>
+  </fieldset>
+  <fieldset id="displayLabelSettings"><legend><!--i18n:index.character-labels--></legend></fieldset>
+  <fieldset id="overheadSettings"><legend><!--i18n:index.effect-icons-above-characters--></legend>
+   <label><input type="checkbox" name="hideAllyBuffs"> <!--i18n:index.hide-on-hero-and-allies--></label>
+   <label><input type="checkbox" name="hideOtherBuffs"> <!--i18n:index.hide-on-others--></label>
+   <label><input type="checkbox" name="hideBuffsOnHover"> <!--i18n:index.hide-on-hover-too--></label>
+  </fieldset>
+ </div>
+ <div id="dungeonSettings" hidden>
+  <label class="autosave-setting"><!--i18n:dungeon-ui.automatic-floors--> <input type="checkbox" name="automaticFloors"></label>
+  <label class="autosave-setting" data-i18n-title="dungeon-ui.automatic-pause-hint"><!--i18n:dungeon-ui.pause-between-rooms--> <input type="checkbox" name="pauseBetweenRooms"></label>
+  <label class="autosave-setting" data-i18n-title="dungeon-ui.automatic-pause-hint"><!--i18n:dungeon-ui.pause-between-floors--> <input type="checkbox" name="pauseBetweenFloors"></label>
+  <label class="autosave-setting" data-i18n-title="dungeon-ui.automatically-expand-your-party-roster-during"><!--i18n:dungeon-ui.expand-rosters--> <input type="checkbox" name="expandRosters"></label>
+ </div>
+ <form id="languageSettings" class="language-form" hidden>
+  <label for="worldLanguage"><!--i18n:language.interface--></label>
+  <select id="worldLanguage" name="language"></select>
+  <p><!--i18n:language.reload--></p>
+  <button type="submit" class="primary"><!--i18n:language.apply--></button>
+  <p role="status" aria-live="polite"></p>
+ </form>
+ <div id="aboutSettings" hidden></div>
+</dialog>
+<dialog id="warpDialog" aria-labelledby="warpTitle"><div class="warp-shell"><span class="eyebrow"><!--i18n:index.test-mode--></span><h2 id="warpTitle"><!--i18n:index.world-fast-forward--></h2><div class="warp-stats"><div><span><!--i18n:app.world-time--></span><strong id="warpWorldTime">0:00:00</strong></div><div><span><!--i18n:index.characters--></span><strong id="warpPopulation">0</strong></div></div><label for="warpLiveSpeed"><!--i18n:index.requested-speed--> <b id="warpSpeedValue">×10</b></label><input id="warpLiveSpeed" type="range" min="1" max="100" value="10" data-i18n-aria-label="index.fast-forward-speed"><output id="warpAchieved"><!--i18n:app.measuring-actual-speed--></output><p class="warp-mode" id="warpPhase"></p><small><!--i18n:index.events-can-move-your-hero-out--></small><div id="warpCheckpointOptions"></div><button id="stopWorldWarp" class="primary"><!--i18n:index.stop-fast-forward--></button></div></dialog><script type="module" src="world-entry.mjs"></script></body></html>

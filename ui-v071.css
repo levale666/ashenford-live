@@ -1,0 +1,30 @@
+#backgroundAssetProgress {
+ position: absolute;
+ top: 7px;
+ left: 50%;
+ transform: translateX(-50%);
+ z-index: 6;
+ width: 76px;
+ height: 4px;
+ appearance: none;
+ overflow: hidden;
+ border: 0;
+ border-radius: 2px;
+ background: #101916cc;
+ box-shadow: 0 0 0 1px #dfc88930;
+ accent-color: #d8bd7e;
+ pointer-events: none;
+}
+#backgroundAssetProgress::-webkit-progress-bar { background: #101916cc; }
+#backgroundAssetProgress::-webkit-progress-value { background: #d8bd7e; }
+#backgroundAssetProgress::-moz-progress-bar { background: #d8bd7e; }
+#backgroundAssetProgress:indeterminate {
+ background: #101916cc linear-gradient(90deg, transparent, #d8bd7e, transparent) left / 28px 100% no-repeat;
+ animation: asset-progress-sweep 1.2s ease-in-out infinite alternate;
+}
+#backgroundAssetProgress:indeterminate::-webkit-progress-bar { background: transparent; }
+#backgroundAssetProgress:indeterminate::-moz-progress-bar { background: transparent; }
+@keyframes asset-progress-sweep { to { background-position: right; } }
+@media (prefers-reduced-motion: reduce) {
+ #backgroundAssetProgress:indeterminate { animation: none; }
+}

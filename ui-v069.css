@@ -1,0 +1,36 @@
+.loading-progress {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ width: min(350px, 80vw);
+}
+#loadProgress {
+ appearance: none;
+ width: 100%;
+ height: 9px;
+ border: 1px solid #b9a87860;
+ border-radius: 5px;
+ background: #111a15;
+ accent-color: var(--gold);
+}
+#loadProgress::-webkit-progress-bar { background: #111a15; border-radius: 4px; }
+#loadProgress::-webkit-progress-value { background: var(--gold); border-radius: 4px; }
+#loadProgress::-moz-progress-bar { background: var(--gold); border-radius: 4px; }
+#loadPercent {
+ min-width: 4ch;
+ color: var(--gold);
+ font-weight: 700;
+ font-variant-numeric: tabular-nums;
+ text-align: right;
+}
+.tile .clan-card-title > h3 { margin: 0; }
+.clan-card-title > button { margin: 0; align-self: center; }
+.town-roamer-setting {
+ display: flex;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 8px 12px;
+ margin: 14px 0;
+}
+.town-roamer-setting select { min-width: 64px; }
+.town-roamer-setting small { color: #bac3ae; }
