@@ -22,6 +22,6 @@ export const archivedClassName=actor=>Object.hasOwn(classNames,actor.classId)?
  heroName({type:actor.classId,gender:actor.gender}):legacyLabel(actor.className);
 
 export function actorDisplayName(actor){
- return actor?.id==='player'&&isCatalogText(actor.name,'engine.wanderer')?
+ return actor?.id==='player'&&!actor.customName&&isCatalogText(actor.name,'engine.wanderer')?
   localize('engine.wanderer'):actor?.name;
 }

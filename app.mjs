@@ -9,6 +9,8 @@ import{t as localize,currentLanguage,isLanguage,rememberLanguage,languageForSave
 import{mountLanguageSettings}from'./language/browser.mjs';
 import{bindSettingsTabs,mountAbout}from'./settings-ui.mjs';
 import{GAME_VERSION}from'./game-version.mjs';
+import{renamePlayer,suggestPlayerName}from'./player-customization.mjs';
+import{appearanceCacheMaintenance}from'./appearance-cache.mjs';
 import{PerformanceMonitor}from'./performance-monitor.mjs';
 import{advanceTutorial,markTutorial,updateTutorial}from'./tutorial.mjs';
 import{tutorialGuide,tutorialGuidePoint}from'./tutorial-ui.mjs';
@@ -202,6 +204,7 @@ function updateSpiderEntryStatus(){
  setProperty($('spiderEntryStatus'),'hidden',!left);
  setText($('spiderEntryStatus'),left?name+(" " + localize("app.entrance-closed-for-another") + " ")+duration(left):'');
 }
+let maintainAppearanceCache;
 let sim,renderer,ready=false,selected=null,pendingNpc=null,last=0,uiTime=0,lastAutosaveAt=0,chosen=false,panelMode='',eventKind='spiders',panelActor=null,shopKind='',shopGrade=0,shopFilter='own',shopCategory='all',bagCategory='all',skillFilter='own',ratingKind='level',toastTimer;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(label,act,data='',disabled=false,reason='')=>`<button data-do="${act}" data-value="${esc(data)}" ${disabled?'disabled':''} ${reason?'title="'+esc(reason)+'"':''}>${esc(label)}</button>`;
@@ -289,6 +292,9 @@ function syncJournalAlertFields(){
 }
 function openDisplaySettings(){
  for(const input of $('appearanceSettings').querySelectorAll('input'))input.checked=displaySettings[input.name];
+ $('customizationSettings').querySelector('[name="simplifiedCharacters"]').checked=displaySettings.simplifiedCharacters;
+ $('playerNameInput').value=actorDisplayName(sim.player);
+ $('playerNameStatus').textContent='';
  for(const input of $('dungeonSettings').querySelectorAll('input'))input.checked=displaySettings.dungeonPreferences[input.name];
  $('heroPanelMode').value=displaySettings.heroPanelMode;
  $('heroPanelMode').disabled=!displaySettings.showHero;
@@ -313,6 +319,22 @@ $('appearanceSettings').onchange=e=>{
  if(input.name==='showHero')$('heroPanelMode').disabled=!input.checked;
  storeDisplaySettings();
  if(input.name==='simplifiedCharacters'&&renderer&&$('inspectPortrait')&&panelActor)renderer.portrait($('inspectPortrait'),panelActor);
+};
+$('customizationSettings').onchange=e=>{
+ if(e.target.name==='simplifiedCharacters')$('appearanceSettings').onchange(e);
+};
+$('suggestPlayerName').onclick=()=>{
+ $('playerNameInput').value=suggestPlayerName(sim);
+ $('playerNameStatus').textContent='';
+};
+$('playerNameForm').onsubmit=e=>{
+ e.preventDefault();
+ const result=renamePlayer(sim,$('playerNameInput').value),status=$('playerNameStatus');
+ status.dataset.error=String(!!result.error);
+ status.textContent=localize(result.error||'customization.renamed');
+ if(result.error)return;
+ $('playerNameInput').value=result.name;
+ updateUI();refreshPanel();save();
 };
 $('dungeonSettings').onchange=e=>{
  const {name,checked}=e.target;
@@ -1380,17 +1402,17 @@ function help(){
 }
 function ratings(){
  if(ratingKind==='clanPain')return clanPainPanel();
- panelMode='ratings';const labels={level:localize("app.level-and-xp"),pvp:localize("app.pvp-kills"),pvpPoints:localize("app.pvp-points"),gear:localize("app.gear-score"),pain:localize("app.player-unrest"),clanPain:localize("app.clan-unrest")},metric=ratingKind!=='level';
+ panelMode='ratings';const labels={level:localize("app.level-and-xp"),pve:localize("inspection-ui.pve-kills"),pvp:localize("app.pvp-kills"),pvpPoints:localize("app.pvp-points"),gear:localize("app.gear-score"),pain:localize("app.player-unrest"),clanPain:localize("app.clan-unrest")},metric=ratingKind!=='level';
  let html='<div class="ratings-tools"><div class="category-tabs">'+Object.entries(labels).map(([id,label])=>'<button data-do="ratingKind" data-value="'+id+'" class="'+(ratingKind===id?'active':'')+'">'+label+'</button>').join('')+'</div>'+btn(localize("app.download-json"),'ratingExport','json')+("</div><div class=\"rating-table-scroll\"><table class=\"rating-table\"><thead><tr><th class=\"rank-col\" scope=\"col\">№</th><th scope=\"col\">" + localize("app.character-name") + "</th><th scope=\"col\">" + localize("app.clan") + "</th><th scope=\"col\">" + localize("app.class") + "</th><th scope=\"col\"")+(!metric?' aria-sort="descending"':'')+(">" + localize("app.level-and-xp") + "</th>")+(metric?'<th scope="col" aria-sort="descending">'+labels[ratingKind]+'</th>':'')+("<th scope=\"col\">" + localize("app.inspect-2") + "</th></tr></thead><tbody>");
  const roster=new Map(sim.clans.map(clan=>{
   const members=sim.members(clan);
   return [clan.id,{clan,mage:bestClanSupport(members,'mage'),priestess:bestClanSupport(members,'priestess'),bard:bestClanSupport(members,'bard')}];
  }));
- sim.playerRank(ratingKind).forEach((a,i)=>{const {clan,mage,priestess,bard}=roster.get(a.clanId)||{};html+='<tr data-rating-actor="'+esc(a.id)+'" class="'+(a.isPlayer?'is-player':'')+'"><td class="rank-col">'+String(i+1).padStart(2,'0')+'</td><td class="rating-name">'+esc(actorDisplayName(a))+(a.isPlayer?("<small>" + localize("app.you") + "</small>"):'')+(clan?'<span class="rating-clan-roles">'+clanMemberBadges(a,clan,mage,priestess,bard,true)+'</span>':'')+'</td><td class="rating-clan">'+(clan?'<i class="clan-swatch" style="--clan-color:'+clanChartColor(clan.id)+'"></i>'+esc(clan.name):'<span class="muted">—</span>')+'</td><td>'+esc(heroName(a))+'</td><td class="rating-level"><strong>'+a.level+(" " + localize("app.lv") + "</strong><small>")+(ratingKind==='level'&&a.level===MAX_LEVEL&&a.maxLevelAt!=null?(localize("app.reached") + " ")+worldClock(a.maxLevelAt):a.xp.toLocaleString(localeTag())+' XP')+'</small></td>'+(metric?'<td class="rating-metric">'+(ratingKind==='pvp'?(a.pvpKills||0):ratingKind==='pvpPoints'?(a.pvpPoints||0):ratingKind==='pain'?formatPain(painValue(a)):gearRatingPower(a))+'</td>':'')+'<td>'+btn(localize("app.inspect-2"),'inspect',a.id)+'</td></tr>';});
+ sim.playerRank(ratingKind).forEach((a,i)=>{const {clan,mage,priestess,bard}=roster.get(a.clanId)||{};html+='<tr data-rating-actor="'+esc(a.id)+'" class="'+(a.isPlayer?'is-player':'')+'"><td class="rank-col">'+String(i+1).padStart(2,'0')+'</td><td class="rating-name">'+esc(actorDisplayName(a))+(a.isPlayer?("<small>" + localize("app.you") + "</small>"):'')+(clan?'<span class="rating-clan-roles">'+clanMemberBadges(a,clan,mage,priestess,bard,true)+'</span>':'')+'</td><td class="rating-clan">'+(clan?'<i class="clan-swatch" style="--clan-color:'+clanChartColor(clan.id)+'"></i>'+esc(clan.name):'<span class="muted">—</span>')+'</td><td>'+esc(heroName(a))+'</td><td class="rating-level"><strong>'+a.level+(" " + localize("app.lv") + "</strong><small>")+(ratingKind==='level'&&a.level===MAX_LEVEL&&a.maxLevelAt!=null?(localize("app.reached") + " ")+worldClock(a.maxLevelAt):a.xp.toLocaleString(localeTag())+' XP')+'</small></td>'+(metric?'<td class="rating-metric">'+(ratingKind==='pve'?(a.mobKills||0):ratingKind==='pvp'?(a.pvpKills||0):ratingKind==='pvpPoints'?(a.pvpPoints||0):ratingKind==='pain'?formatPain(painValue(a)):gearRatingPower(a))+'</td>':'')+'<td>'+btn(localize("app.inspect-2"),'inspect',a.id)+'</td></tr>';});
  panel(localize("app.traveler-rankings"),localize("app.all-characters-in-the-world"),html+'</tbody></table></div>');
 }
 function clanPainPanel(){
- panelMode='ratings';const labels={level:localize("app.level-and-xp"),pvp:localize("app.pvp-kills"),pvpPoints:localize("app.pvp-points"),gear:localize("app.gear-score"),pain:localize("app.player-unrest"),clanPain:localize("app.clan-unrest")};
+ panelMode='ratings';const labels={level:localize("app.level-and-xp"),pve:localize("inspection-ui.pve-kills"),pvp:localize("app.pvp-kills"),pvpPoints:localize("app.pvp-points"),gear:localize("app.gear-score"),pain:localize("app.player-unrest"),clanPain:localize("app.clan-unrest")};
  let html='<div class="ratings-tools"><div class="category-tabs">'+Object.entries(labels).map(([id,label])=>'<button data-do="ratingKind" data-value="'+id+'" class="'+(ratingKind===id?'active':'')+'">'+label+'</button>').join('')+'</div>'+btn(localize("app.download-json"),'ratingExport','json')+("</div><p>" + localize("app.current-member-unrest-clans-are-ranked") + "</p><div class=\"rating-table-scroll\"><table class=\"rating-table\"><thead><tr><th>№</th><th>" + localize("app.clan") + "</th><th>" + localize("app.members-2") + "</th><th>" + localize("app.average") + "</th><th>" + localize("app.total") + "</th><th>" + localize("app.peak") + "</th><th>" + localize("app.inspect-2") + "</th></tr></thead><tbody>");
  clanPainRanking(sim).forEach((r,i)=>{html+='<tr data-ui-key="pain-clan-'+r.clan.id+'"><td>'+String(i+1).padStart(2,'0')+'</td><td>'+esc(r.clan.name)+'</td><td>'+r.members+'</td><td>'+formatPain(r.average)+'</td><td>'+formatPain(r.total)+'</td><td>'+formatPain(r.max)+'</td><td>'+btn(localize("app.view-clan"),'eventClan',r.clan.id)+'</td></tr>';});
  panel(localize("app.traveler-rankings"),localize("app.clan-unrest-2"),html+'</tbody></table></div>');
@@ -2244,7 +2266,7 @@ function tick(visible,now){
  if(warper?.active){
   try{
    const updateAt=performance.now();
-   warper.pump(now);
+   warper.pump(now);maintainAppearanceCache?.(sim);
    updateMs=performance.now()-updateAt;
    if(sim.paused){
     const hit=warper.checkpoint;
@@ -2275,6 +2297,7 @@ function tick(visible,now){
   if(arena)arena.heroMovement=visible&&canActInArena(arena)&&!document.querySelector('dialog[open]')?movementInput():null;
   const updateAt=performance.now();
   sim.update(dt);
+   maintainAppearanceCache?.(sim);
   updateMs=performance.now()-updateAt;
   if(wasInDungeon&&sim.player.mapId!==DUNGEON_MAP){pendingNpc=null;keys.clear();}
   if(sim.paused){keys.clear();uiTime=.21;updateWorldWakeups();save();}
@@ -2583,7 +2606,7 @@ async function start(session){
  });
  await Promise.all([common,scene]);
  if(pageLeaving)return;
- renderer=new Renderer(canvas,sim,loader.assets,loader);applyDisplaySettings();buildBar();
+ renderer=new Renderer(canvas,sim,loader.assets,loader);maintainAppearanceCache=appearanceCacheMaintenance(loader);maintainAppearanceCache(sim);applyDisplaySettings();buildBar();
  updateStartupProgress(100);
  $('autonomy').onchange=()=>{sim.setAutonomy($('autonomy').checked);save();updateUI();};$('toggleAllies').onclick=()=>{alliesCollapsed=!alliesCollapsed;try{localStorage.setItem('ashenford-allies-collapsed',String(alliesCollapsed));}catch(e){diagnose('ui-preference',e);}updateAllies();};const targetFilters=()=>{sim.setAutoTargetMode($('autoPve').checked?($('autoPvp').checked?'both':'pve'):($('autoPvp').checked?'pvp':'mixed'));selected=null;renderer.selected=null;save();updateUI();};$('autoPve').onchange=targetFilters;$('autoPvp').onchange=targetFilters;$('restoreMana').onchange=()=>{sim.setRestoreMana($('restoreMana').checked);save();updateUI();};$('safeFarm').onchange=()=>{sim.setSafeFarm($('safeFarm').checked);save();updateUI();};$('joinClanEvents').onchange=()=>{sim.setClanEvents($('joinClanEvents').checked);save();updateUI();};$('leaderModeButton').onclick=()=>{sim.setLeaderMode(!sim.player.leaderMode);save();updateUI();};ready=true;syncTournamentView();$('loading').hidden=true;last=lastAutosaveAt=performance.now();lastHidden=document.hidden;updateWorldWakeups();syncHeroOutcome(true);updateUI();if(!chosen)openHeroClass();if(document.wasDiscarded)toast(localize("app.the-browser-discarded-the-tab-the"));window.ashenford={getState:()=>({ready,version:5,map:sim.player.mapId,player:{...sim.snapshot().actors.find(a=>a.id==='player')},bots:sim.allActors.length-1,botDeaths:sim.botDeaths,gameMode:sim.worldSettings.mode,mobs:sim.mobs.map(m=>({id:m.id,x:m.x,y:m.y,hp:m.hp,alive:m.alive,level:m.level})),actors:sim.actors.map(a=>({id:a.id,name:a.name,x:a.x,y:a.y,level:a.level,mode:a.mode})),frameMs:renderer.frameMs})};}
 export async function startWorldSession(storage, session){

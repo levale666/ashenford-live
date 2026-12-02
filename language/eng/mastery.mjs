@@ -20,7 +20,7 @@ export default {
  'mastery.condition.grade':'Acquire {grade}-grade equipment or better (Alchemy counts)',
  'mastery.condition.enchant':'Enchant any item to +{rank} or higher (Alchemy counts)',
  'mastery.condition.joined':'Join or found a clan','mastery.condition.leaderMode':'Enable Leader Mode',
- 'mastery.condition.levelTop10':'Reach the top 10 of the level ranking',
+ 'mastery.condition.levelTop10':'Reach the top 10 in level, PvE kills, PvP kills, PvP points or gear on a level-up from level 40',
  'mastery.condition.pvp':'Personally earn {count} clan PvP points over your lifetime',
  'mastery.condition.tax':'Pay {count} gold in clan taxes over your lifetime',
  'mastery.condition.followers':'Gather {count} living clanmates on your map in Leader Mode (excluding yourself)',

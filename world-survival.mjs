@@ -1,4 +1,4 @@
-import{masteryClan,masteryLevelRank}from'./mastery.mjs';
+import{masteryClan}from'./mastery.mjs';
 import{t as localize}from'./language/index.mjs';
 import{claimPvpEpics}from'./epic-loot.mjs';
 import{markEpicDepartures}from'./epic-history.mjs';
@@ -93,7 +93,7 @@ export function finishWorldDeath(sim,actor,killer){
  }
  sim.botDeaths++;
  // Keep the old object dead for the rest of any fight or projectile batch.
- sim.allActors=sim.allActors.filter(a=>a!==actor);masteryLevelRank(sim);
+ sim.allActors=sim.allActors.filter(a=>a!==actor);
  if(record){
   if(sim.worldSettings.rebirthTiming==='instant')spawnRebirth(sim,record);
   else sim.pendingRebirths.push(record);

@@ -1,6 +1,5 @@
 import{MASTERY_PATHS,MASTERY_CONDITIONS,EPIC_PAIRS,WORLD_BOSSES,masteryPath,masteryAvailable}from'./mastery-catalog.mjs';
 import{itemFor,marketItem}from'./rules.mjs';
-import{compareLevelRank}from'./progression-limits.mjs';
 import{sameDungeonInstance}from'./dungeon-rules.mjs';
 
 const TALENTS=['roomHp','roomMp','clericDuration','mageDuration','floorHp','floorMp'];
@@ -87,10 +86,10 @@ export function masterySkills(sim,actor){
   talents:Math.min(...TALENTS.map(id=>actor.dungeonUpgrades?.[id]||0))});
 }
 export function masteryLevelRank(sim){
- if(!sim.mastery||sim.isTournamentArena||sim.mastery.metrics.levelTop10)return;
- let ahead=0;
- for(const actor of sim.allActors)if(actor!==sim.player&&compareLevelRank(actor,sim.player)<0&&++ahead>=10)return;
- masteryProgress(sim,{levelTop10:1});
+ if(!sim.mastery||sim.isTournamentArena||sim.player.level<40||sim.mastery.metrics.levelTop10)return;
+ // Keep the saved metric name; only eligible personal leaderboards count.
+ if(['level','pve','pvp','pvpPoints','gear'].some(kind=>sim.playerRank(kind).slice(0,10).includes(sim.player)))
+  masteryProgress(sim,{levelTop10:1});
 }
 export function masteryFollowers(sim,hero=sim.player,actors=sim.allActors){
  if(!sim.mastery||sim.isTournamentArena||hero.id!==sim.player.id||!hero.leaderMode||!hero.alive||hero.journey||!hero.clanId)return;
@@ -185,7 +184,7 @@ export function restoreMastery(sim,saved){
   return;
  }
  // One-time recovery from evidence, never from assumptions about past events.
- masteryGear(sim,sim.player);masterySkills(sim,sim.player);masteryClan(sim);masteryVisit(sim);masteryLevelRank(sim);
+ masteryGear(sim,sim.player);masterySkills(sim,sim.player);masteryClan(sim);masteryVisit(sim);
  const hero=sim.player;
  masteryProgress(sim,{leaderMode:Number(!!hero.leaderMode),clanPvp:hero.clanPvpPoints||0,
   joined:Number(hero.clanHistory?.some(e=>e.to!=null))});

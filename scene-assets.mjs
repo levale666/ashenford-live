@@ -78,6 +78,20 @@ export class SceneAssetLoader{
   this.#enqueue(key,true).catch(error=>this.onError(key,error));
  }
 
+ releaseEquipmentBelow(tier,keep=new Set()){
+  const removed=[];
+  for(const key of EQUIPMENT_ASSETS){
+   const asset=this.assets[key];
+   if(!asset||Number(key.at(-1))>=tier||keep.has(key))continue;
+   // Advanced atlases own their cropped canvases. Portraits hold copied pixels.
+   const images=new Set([...(asset.frames||[]),...(asset.rest?.frames||[])].map(f=>f.image));
+   for(const image of images)if(image?.getContext){image.width=0;image.height=0;}
+   delete this.assets[key];
+   removed.push(key);
+  }
+  return removed;
+ }
+
  #enqueue(key,background){
   const spec=sources.get(key);
   if(!spec)return Promise.reject(new Error((localize("scene-assets.unknown-resource") + " ")+key));

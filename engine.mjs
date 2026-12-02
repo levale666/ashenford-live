@@ -150,7 +150,7 @@ export class Simulation{
  setClanEvents(enabled){const a=this.player;a.joinClanEvents=!!enabled;normalizePlayerAuto(a);a.think=0;if(!enabled&&a.clash){clearOpenClash(a);if(!manualCombatTarget(this,a)){a.target=null;a.path=[];}a.think=0;}return a.joinClanEvents;}
  emit(type,data={}){this.events.push({type,...data});masteryEvent(this,type,data);}drainEvents(){return this.events.splice(0);}
  rollLevel(type,mapId){const config=MAPS[mapId],index=config?.mobTypes?.indexOf(type);const min=config?.mobLevels?.[type]?.[0]??(config?.tier===2?config.minLevel+Math.max(0,index):MOB_TYPES[type].min),max=config?.mobLevels?.[type]?.[1]??(config?.tier===2?min+3:MOB_TYPES[type].max);return min+Math.floor(this.rng()*(max-min+1));}
- playerRank(kind='level'){return [...this.allActors].sort((a,b)=>(kind==='pain'?painValue(b)-painValue(a):kind==='pvpPoints'?(b.pvpPoints||0)-(a.pvpPoints||0):kind==='pvp'?(b.pvpKills||0)-(a.pvpKills||0):kind==='gear'?gearRatingPower(b)-gearRatingPower(a):compareLevelRank(a,b))||a.id.localeCompare(b.id));}
+ playerRank(kind='level'){return [...this.allActors].sort((a,b)=>(kind==='pain'?painValue(b)-painValue(a):kind==='pvpPoints'?(b.pvpPoints||0)-(a.pvpPoints||0):kind==='pvp'?(b.pvpKills||0)-(a.pvpKills||0):kind==='pve'?(b.mobKills||0)-(a.mobKills||0):kind==='gear'?gearRatingPower(b)-gearRatingPower(a):compareLevelRank(a,b))||a.id.localeCompare(b.id));}
  restoreMaxLevelOrder(saved){
   const capped=this.playerRank().filter(a=>a.level===MAX_LEVEL);
   this.nextMaxLevelOrder=Math.max(saved.nextMaxLevelOrder||0,...capped.map(a=>a.maxLevelOrder||0));
@@ -379,7 +379,7 @@ export class Simulation{
    if(a.level===60)checkCryptParticipation(this,a,'level60');
    if(a.level===61&&this.ghostHunt.active)a.think=0;
   }
-  if(a===this.player)masteryLevelRank(this);
+  if(a===this.player&&a.level!==before)masteryLevelRank(this);
   if(a.level!==before)updateClanGoldLevel(this,a,before);
   if(a.level>=MAX_LEVEL){a.xp=0;a.think=0;a.finalFarmChoice='mines';}
   if(a.type==='necromage'&&a.clanId){
@@ -654,6 +654,7 @@ export class Simulation{
  enchant(...args){return inventoryMethods.enchant.call(this,...args);}
  freshHero(type,gender){
   const previous=this.player,a=createActor('player',type,MAPS.town.home.x,MAPS.town.home.y,true);
+  if(previous.customName){a.name=previous.name;a.customName=true;}
   if(gender==='male'||gender==='female')a.gender=gender;
   a.createdAt=this.time;a.generation=previous.generation+1;
   if(previous.clanHistory)a.clanHistory=previous.clanHistory;
@@ -1078,7 +1079,6 @@ for(const name of ['buy','buyListing','equip','enchant','learn','setClass']){
   if(actor===this.player&&result&&(name!=='enchant'||result.success)){
    if(name==='learn'||name==='setClass')masterySkills(this,actor);
    masteryGear(this,actor);
-   if(name==='setClass')masteryLevelRank(this);
   }
   return result;
  };

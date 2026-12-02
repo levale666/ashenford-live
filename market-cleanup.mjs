@@ -24,6 +24,8 @@ const persistentMarket=sim=>rebirthWorld(sim)||sim.worldSettings?.aging;
 export const commonMarketClosed=sim=>sim.marketCleanupAt===null&&!persistentMarket(sim);
 
 export function restoreMarketCleanup(sim,saved){
+ // Transient renderer hint, recomputed on load and at the existing market sweep.
+ sim.marketMinimumGrade=persistentMarket(sim)?0:(lowestBotGrade(sim.allActors)??0);
  if(persistentMarket(sim))return null;
  const deadline=saved.marketCleanupAt;
  if(deadline===null&&(saved.rulesPatch>=79||lowestBotGrade(sim.allActors)===MAX_GRADE)){
@@ -37,6 +39,7 @@ export function tickClassicMarket(sim){
  if(persistentMarket(sim)||sim.marketCleanupAt===null||sim.time<sim.marketCleanupAt)return;
  sim.marketCleanupAt=nextMarketCleanupAt(sim.time);
  const grade=lowestBotGrade(sim.allActors);
+ sim.marketMinimumGrade=grade??0;
  if(grade===MAX_GRADE){
   sim.market=[];
   sim.marketCleanupAt=null;

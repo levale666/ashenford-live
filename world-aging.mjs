@@ -1,4 +1,4 @@
-import{masteryClan,masteryLevelRank}from'./mastery.mjs';
+import{masteryClan}from'./mastery.mjs';
 import{removeLifeReferences,switchThroneSpectator}from'./world-survival.mjs';
 import{inheritEquipment}from'./clan-transfer.mjs';
 import{isClanOfficer}from'./clan-policy.mjs';
@@ -46,7 +46,7 @@ export function tickAging(sim){
  const departing=new Set(retire),offers=new Map(),heirs=new Map(),clans=new Map(sim.clans.map(clan=>[clan.id,clan]));
  for(const actor of retire)offers.set(actor.id,[]);
  for(const listing of sim.market)offers.get(listing.seller)?.push(listing);
- sim.allActors=sim.allActors.filter(actor=>!departing.has(actor));masteryLevelRank(sim);
+ sim.allActors=sim.allActors.filter(actor=>!departing.has(actor));
  removeLifeReferences(sim,retire);
  markEpicDepartures(sim,retire,'oldAge');
  for(const actor of retire){

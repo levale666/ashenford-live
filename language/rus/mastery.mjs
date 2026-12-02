@@ -20,7 +20,7 @@ export default {
  'mastery.condition.grade':'Получить снаряжение {grade}-грейда или выше (Алхимия учитывается)',
  'mastery.condition.enchant':'Заточить любой предмет минимум на +{rank} (Алхимия учитывается)',
  'mastery.condition.joined':'Вступить в клан или создать свой','mastery.condition.leaderMode':'Включить режим лидера',
- 'mastery.condition.levelTop10':'Войти в топ-10 рейтинга уровня',
+ 'mastery.condition.levelTop10':'Войти в топ-10 по уровню, PvE, PvP-убийствам, PvP-очкам или экипировке при повышении уровня с 40-го',
  'mastery.condition.pvp':'Лично заработать {count} клановых PvP-очков за всё время',
  'mastery.condition.tax':'Выплатить {count} золота налога в клан за всё время',
  'mastery.condition.followers':'Собрать {count} живых соклановцев на своей карте в режиме лидера (без самого героя)',

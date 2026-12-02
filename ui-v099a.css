@@ -1,0 +1,10 @@
+#customizationSettings fieldset{font-size:1rem;line-height:1.5}
+#customizationSettings label{font-size:1rem}
+#customizationSettings fieldset p{font-size:.875rem}
+#playerNameForm label{display:block;margin-bottom:.5rem}
+#playerNameInput{box-sizing:border-box;width:100%;max-width:32rem;font:inherit;padding:.65rem .8rem;color:var(--text,#eee4c4);background:#101d18;border:1px solid #6f7958;border-radius:3px}
+.player-name-actions{display:flex;flex-wrap:wrap;gap:.65rem}
+.player-name-actions button{font-size:1rem;padding:.6rem 1rem;border:1px solid #6f7958;background:#27382b;color:#eee4c4}
+#playerNameStatus:empty{display:none}
+#playerNameStatus[data-error="true"]{color:#ffaca2}
+#playerNameStatus[data-error="false"]{color:#c6e5a6}
