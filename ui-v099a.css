@@ -8,3 +8,5 @@
 #playerNameStatus:empty{display:none}
 #playerNameStatus[data-error="true"]{color:#ffaca2}
 #playerNameStatus[data-error="false"]{color:#c6e5a6}
+
+.clan-table td.clan-auction-leader{color:#ffe16b}

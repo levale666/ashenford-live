@@ -1,11 +1,11 @@
 import{t}from'./language/index.mjs';
-import{allianceClanOptions,canManageAllianceOptions}from'./alliances.mjs';
+import{allianceClanOptions,alliancePlayerControl,canManageAllianceOptions}from'./alliances.mjs';
 export function allianceOptionsMarkup(sim){
- const options=allianceClanOptions(sim),editable=canManageAllianceOptions(sim);
+ const options={playerControl:alliancePlayerControl(sim),...allianceClanOptions(sim)},editable=canManageAllianceOptions(sim);
  const hint=sim.worldSettings?.alliances&&sim.alliances?.clans[sim.player.clanId]?
   'alliance-options.permission':'alliance-options.unavailable';
  return '<fieldset class="alliance-options"><legend>'+t('alliance-options.title')+'</legend>'+
-  ['fieldAllies','jointDungeons'].map(key=>'<label class="alliance-option"><input type="checkbox" data-alliance-option="'+key+'" data-alliance-clan="'+(sim.player.clanId??'')+'"'+
+  Object.keys(options).map(key=>'<label class="alliance-option"><input type="checkbox" data-alliance-option="'+key+'" data-alliance-clan="'+(sim.player.clanId??'')+'"'+
    (options[key]?' checked':'')+(editable?'':' disabled')+'><span><strong>'+t('alliance-options.'+key)+'</strong><small>'+t('alliance-options.'+key+'-hint')+'</small></span></label>').join('')+
   '<p class="alliance-options-note">'+t(hint)+'</p></fieldset>';
 }

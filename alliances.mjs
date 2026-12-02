@@ -1,6 +1,6 @@
 import{t as localize}from'./language/index.mjs';
 import{isEllieMap,lateMapActive}from'./late-event-policy.mjs';
-import{isClanOfficer}from'./clan-policy.mjs';
+import{isClanOfficer,bestClanSupport}from'./clan-policy.mjs';
 import{DUNGEON_MAP,sameDungeonInstance}from'./dungeon-rules.mjs';
 
 export const ALLIANCE_LABELS={strong:localize("alliances.dominant-faction"),weak:localize("alliances.underdog-faction")};
@@ -16,7 +16,7 @@ const validClanOptions=options=>!!options&&typeof options==='object'&&!Array.isA
 function validPendingCycle(cycle){
  return Number.isFinite(cycle.at)&&cycle.at>=0&&knownWinner(cycle.faction)&&cycle.faction!==null&&
   Array.isArray(cycle.wins)&&cycle.wins.length===ALLIANCE_BOSS_ORDER.length&&cycle.wins.every(knownWinner)&&
-  Array.isArray(cycle.ranks)&&cycle.ranks.length>0&&cycle.ranks[0]===cycle.clanId&&cycle.ranks.every(validClanId)&&
+  Array.isArray(cycle.ranks)&&cycle.ranks.includes(cycle.clanId)&&cycle.ranks.every(validClanId)&&
   new Set(cycle.ranks).size===cycle.ranks.length;
 }
 
@@ -30,6 +30,7 @@ export function validAlliances(state){
   mapping.every(([id,group])=>/^[1-9]\d*$/.test(id)&&group!==null&&knownWinner(group))&&validWins&&
   (state.independent==null||Array.isArray(state.independent)&&state.independent.every(validClanId))&&
   (state.pendingCycle==null||validPendingCycle(state.pendingCycle))&&
+  (state.playerControl==null||typeof state.playerControl==='boolean')&&
   (state.clanOptions==null||typeof state.clanOptions==='object'&&!Array.isArray(state.clanOptions)&&
    Object.entries(state.clanOptions).every(([id,options])=>/^[1-9]\d*$/.test(id)&&validClanOptions(options)));
 }
@@ -91,7 +92,10 @@ export function restoreAlliances(sim,saved){
   state.independent??=ranked.filter(clan=>!state.clans[clan.id]&&clan.ledger?.startedAt<state.foundedAt).map(clan=>clan.id);
   const assigned=new Set(Object.values(state.clans));
   if(assigned.size<2)fillEmptyFaction(state,ranked);
-  if(sim.worldSettings.longAlliances)settlePendingAllianceCycle(sim);
+  if(state.pendingCycle){
+   if(pendingAlliancePlan(sim))pauseAllianceDecision(sim);
+   else settlePendingAllianceCycle(sim);
+  }
  }else foundAlliances(sim);
 }
 
@@ -100,13 +104,20 @@ export function allianceClanOptions(sim,clanId=sim.player?.clanId){
  return Object.fromEntries(OPTION_KEYS.map(key=>[key,options?.[key]===true]));
 }
 
+export const alliancePlayerControl=sim=>sim.alliances?.playerControl!==false;
+
 export function canManageAllianceOptions(sim){
  const clan=sim.clans.find(c=>c.id===sim.player?.clanId);
  return !!(sim.worldSettings?.alliances&&sim.alliances?.clans[clan?.id]&&canChooseAllianceCycle(sim,clan));
 }
 
 export function setAllianceOption(sim,key,value,clanId=sim.player?.clanId){
- if(!OPTION_KEYS.includes(key)||typeof value!=='boolean'||clanId!==sim.player?.clanId||!canManageAllianceOptions(sim))return false;
+ if((key!=='playerControl'&&!OPTION_KEYS.includes(key))||typeof value!=='boolean'||clanId!==sim.player?.clanId||!canManageAllianceOptions(sim))return false;
+ if(key==='playerControl'){
+  sim.alliances.playerControl=value;
+  if(!value)settlePendingAllianceCycle(sim);
+  return true;
+ }
  const options=allianceClanOptions(sim,clanId);
  (sim.alliances.clanOptions??={})[clanId]={...options,[key]:value};
  return true;
@@ -205,7 +216,7 @@ function planAllianceCycle(sim,ranked,{wins,faction}){
    else if(autoWins<=2&&autoWeak.length>1)autoMove={clan:autoWeak[0],to:'strong'};
   }
  }
- const opposing=!dominant&&faction&&opposingFaction(faction);
+ const opposing=faction&&opposingFaction(faction);
  const remove=opposing&&sides[faction].length>1?{clan:sides[faction].at(-1),to:opposing}:null;
  const add=opposing&&sides[opposing].length>1?{clan:sides[opposing][0],to:faction}:null;
  return {clans,independent,newcomers,strongWins,remove,add,automatic:{move:autoMove,swapOut,rolesSwapped,strongWins:autoWins}};
@@ -232,12 +243,13 @@ function commitAllianceCycle(state,ranked,cycle,plan,choice){
 function canChooseAllianceCycle(sim,clan){
  const hero=sim.player;
  return !!(clan&&hero?.clanId===clan.id&&!hero.eliminated&&!hero.awaitingClass&&
-  (clan.leader===hero.id||isClanOfficer(hero,clan)));
+  (clan.leader===hero.id||isClanOfficer(hero,clan)||
+   ['priestess','mage','bard'].includes(hero.type)&&bestClanSupport(sim.members(clan),hero.type)===hero));
 }
 
 function pendingAlliancePlan(sim){
  const state=sim.alliances,cycle=state?.pendingCycle;
- if(!cycle||state.clans[cycle.clanId]!==cycle.faction||!canChooseAllianceCycle(sim,sim.clans.find(clan=>clan.id===cycle.clanId)))return null;
+ if(!cycle||!alliancePlayerControl(sim)||state.clans[cycle.clanId]!==cycle.faction||!canChooseAllianceCycle(sim,sim.clans.find(clan=>clan.id===cycle.clanId)))return null;
  const ranked=rankedAtCycle(sim,cycle);
  return {state,cycle,ranked,plan:planAllianceCycle(sim,ranked,cycle)};
 }
@@ -256,7 +268,7 @@ export function allianceCycleDecision(sim){
 }
 
 export function pauseAllianceDecision(sim){
- const cycle=sim.alliances?.pendingCycle;
+ const cycle=pendingAlliancePlan(sim)?.cycle;
  if(!cycle||sim.paused)return false;
  cycle.autoPaused=true;
  sim.paused=true;
@@ -281,6 +293,7 @@ export function settlePendingAllianceCycle(sim){
  if(!cycle)return;
  const ranked=rankedAtCycle(sim,cycle);
  commitAllianceCycle(state,ranked,cycle,planAllianceCycle(sim,ranked,cycle),'auto');
+ if(cycle.autoPaused===true)sim.paused=false;
 }
 
 export function recordAllianceWin(sim,boss,faction){
@@ -291,10 +304,11 @@ export function recordAllianceWin(sim,boss,faction){
   recordBeforeQueen(state.wins,boss,faction??null);
   return;
  }
- const ranked=sim.clanRank(),leader=ranked[0],wins=[...state.wins,faction??null];
- const cycle={at:sim.time,wins,faction:leader&&state.clans[leader.id]};
+ const ranked=sim.clanRank(),clan=ranked.find(c=>c.id===sim.player?.clanId),wins=[...state.wins,faction??null];
+ const cycle={at:sim.time,wins,faction:clan&&state.clans[clan.id]};
  state.wins=[];
- if(!sim.worldSettings.longAlliances&&wins.length===ALLIANCE_BOSS_ORDER.length&&cycle.faction&&canChooseAllianceCycle(sim,leader)){
-  state.pendingCycle={...cycle,clanId:leader.id,ranks:ranked.map(clan=>clan.id)};
+ if(alliancePlayerControl(sim)&&wins.length===ALLIANCE_BOSS_ORDER.length&&cycle.faction&&canChooseAllianceCycle(sim,clan)){
+  state.pendingCycle={...cycle,clanId:clan.id,ranks:ranked.map(clan=>clan.id)};
+  pauseAllianceDecision(sim);
  }else commitAllianceCycle(state,ranked,cycle,planAllianceCycle(sim,ranked,cycle),'auto');
 }
