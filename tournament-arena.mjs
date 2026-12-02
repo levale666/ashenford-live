@@ -1,6 +1,6 @@
 import{t as localize}from'./language/index.mjs';
 import{compactInventory}from'./inventory-counts.mjs';
-import{CLASSES,SKILLS,stats}from'./rules.mjs';
+import{CLASSES,SKILLS,stats,beginStatReads,endStatReads}from'./rules.mjs';
 import{distance,clamp}from'./world.mjs';
 import{autoHeal,grantClanBuffs}from'./support.mjs';
 import{tickCombatResources}from'./combat-math.mjs';
@@ -10,6 +10,7 @@ import{tickProjectiles}from'./combat-projectiles.mjs';
 import{shuffleTournament}from'./tournament-rules.mjs';
 import{autoFieldAbility,availableLifeSong,reviveBySong}from'./class-abilities.mjs';
 import{bindArenaPuppets}from'./necromancy.mjs';
+import{refreshEquipmentAppearance}from'./equipment-appearance.mjs';
 
 export const ARENA_ID = 'tournamentArena';
 const heroMatch=phase=>phase==='countdown'||phase==='fighting';
@@ -127,6 +128,7 @@ export function createTournamentArena(world, match, saved=null, {standalone=fals
   if(saved){
     arena.time=saved.time;arena.rngState=saved.rngState;arena.nextShot=saved.nextShot;arena.killLog=structuredClone(saved.killLog||[]);arena.observedId=saved.observedId||null;
     arena.allActors=saved.actors.map(({navigation,unreachableTargets,...a})=>({...structuredClone({...a,...compactInventory(a)}),contributors:new Map(a.contributors||[]),target:null}));
+    for(const actor of arena.allActors)refreshEquipmentAppearance(actor);
     const byId=new Map(arena.allActors.map(a=>[a.id,a])),find=id=>byId.get(id);
     const order=Array.isArray(saved.combatOrder)?new Set(saved.combatOrder.map(find)):null;
     arena.combatOrder=order?.size===arena.allActors.length&&!order.has(undefined)?[...order]:arena.allActors.slice();
@@ -191,6 +193,8 @@ function arenaAssistTargets(arena){
 }
 
 export function tickTournamentArena(arena,dt) {
+  const statScope=beginStatReads();
+  try{
   arena.time+=dt;
   const hero=arena.player===arena.hero?arena.hero:null,movement=arena.heroMovement;
   const movingHero=hero&&movement&&(movement.dx||movement.dy)&&!hero.rooted&&!hero.stunned;
@@ -231,4 +235,5 @@ export function tickTournamentArena(arena,dt) {
     arena.move(a,dt,stats(a).speed);a.mode=localize("tournament-arena.tournament-fighting");
   }
   tickProjectiles(arena,dt);
+  }finally{endStatReads(statScope);}
 }

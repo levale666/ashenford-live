@@ -1,0 +1,42 @@
+#masteryButton.has-updates{outline:1px solid #cfad65;outline-offset:3px;border-radius:3px;color:#f3dba4}
+.mastery-recent{margin:0 0 24px;border:1px solid #8a8057;border-radius:5px;padding:18px 20px;background:#283b25}
+.mastery-recent h2{font-size:23px;margin:0 0 14px;color:#f1d079}
+.mastery-recent ul{list-style:none;padding:0;margin:0}
+.mastery-recent li{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr);gap:10px 22px;padding:12px 0;font-size:17px;line-height:1.5;overflow-wrap:anywhere}
+.mastery-recent li+li{border-top:1px solid #4b5d4a}
+.mastery-recent li>strong{color:#f1dba4}.mastery-recent li>span{color:#e1e8d5}
+@media(max-width:650px){.mastery-recent{padding:16px}.mastery-recent li{grid-template-columns:minmax(0,1fr);gap:4px}}
+.mastery-legend{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.mastery-rank{font-size:14px;border:1px solid #576450;border-radius:5px;padding:5px 9px;white-space:nowrap;color:#c4c8b9}
+.rank-1{color:#c6a887}.rank-2{color:#dbac87}.rank-3{color:#d7e2e6}.rank-4{color:#f1d079}.rank-5{color:#b3e5f4}
+.mastery-path{border:1px solid #4b5d4a;background:#14241cc9;margin:12px 0;padding:0 20px;border-radius:5px}
+.mastery-path>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:18px 0;font-size:21px;list-style:revert}
+.mastery-path>summary strong::before{content:'▸';font-size:15px;margin-right:12px;color:#bfa773}.mastery-path[open]>summary strong::before{content:'▾'}
+.mastery-path-tools{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:1px solid #45543f;padding:0 0 16px;color:#bcc7b1}
+.mastery-path-tools button{padding:9px 16px;font-size:15px;border:1px solid #8b8054;border-radius:3px;background:#30412e;color:#f1deab}
+.mastery-ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;padding:16px 0}
+.mastery-rank-section{padding:14px;background:#0e1b15a6;border:1px solid #364735;border-radius:4px}
+.mastery-rank-section h3{margin:0 0 12px;font-size:19px}.mastery-rank-section.is-earned{border-color:#779167}
+.mastery-conditions{list-style:none;padding:0;margin:0}.mastery-conditions li{display:flex;gap:9px;align-items:baseline;font-size:16px;line-height:1.5;margin:9px 0}
+.mastery-conditions li>span:nth-child(2){flex:1}.mastery-conditions .is-done>span:nth-child(2){text-decoration:line-through;color:#98ae8d}
+.mastery-conditions .is-done>span:first-child{color:#b0cd91}.mastery-count{color:#d6bd81;font-size:14px;white-space:nowrap}
+.mastery-unavailable{color:#bfaf8e;font-size:16px}.mastery-paths{max-width:1080px;margin:auto}
+#guideTabs{display:flex;gap:6px;grid-column:1/-1;grid-row:2;width:100%}#guideTabs button{flex:1;font:inherit;font-size:13px;width:auto;height:auto;min-height:28px;padding:5px 8px;white-space:normal;color:#e6d8b7;border:1px solid #7e794e;background:#24372a}
+#guideTabs button[aria-pressed=true]{background:#706039}#guideTabs[hidden]{display:none}
+#tutorialHud>header{display:grid;grid-template-columns:minmax(0,1fr) 28px 28px;gap:8px;align-items:center}#guideLabel{grid-column:1;grid-row:1}#collapseMastery{grid-column:2;grid-row:1}#dismissTutorial{grid-column:3;grid-row:1}
+#tutorialHud[data-guide=mastery] #tutorialBody{font-size:16px;line-height:1.5}
+#tutorialHud[data-guide=mastery] .mastery-conditions li{font-size:15px}
+#tutorialHud[data-guide=mastery] #tutorialDetail{font-size:15px;color:#dbc494}
+#collapseMastery{padding:2px 8px;min-width:28px}#collapseMastery[hidden]{display:none}
+.mastery-settings-hint{font-size:14px;line-height:1.5;color:#b9c5ae;margin:0 0 16px}
+#tournamentRosterDialog{width:min(1050px,94vw);max-height:92dvh;overflow:auto;padding:28px}
+#tournamentRosterDialog h2{font-size:30px;margin:5px 0 15px}#tournamentRosterDialog p{font-size:17px;line-height:1.6}
+.tournament-roster-count{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:19px;margin:16px 0}
+.tournament-roster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:8px}
+.tournament-roster-member{display:grid;grid-template-columns:24px 1fr;gap:6px 10px;align-items:center;padding:12px;border:1px solid #49583d;background:#15251c;font-size:17px;cursor:pointer}
+.tournament-roster-member input{grid-row:span 2;width:19px;height:19px;accent-color:#cfb86d}.tournament-roster-member small{font-size:15px;color:#c1c7b0}
+.tournament-roster-member:has(input:checked){border-color:#d1b46e;background:#2b3a27}
+.tournament-roster-footer{position:sticky;bottom:-28px;background:#18271f;padding:18px 0 24px;margin-top:16px}
+.tournament-roster-footer button{width:100%;font-size:19px;padding:15px;color:#1b251d;background:#dfc587;border-color:#f0d69a;font-weight:700}
+.tournament-roster-footer button:disabled{background:#344333;color:#b4bba5;border-color:#53624c}
+@media(max-width:900px){.topbar{flex-wrap:wrap}.topbar nav{flex-wrap:wrap;gap:8px}.mastery-path{padding:0 12px}.mastery-path>summary{font-size:18px;flex-wrap:wrap}#tournamentRosterDialog{padding:18px}.mastery-conditions li{flex-wrap:wrap}.mastery-count{margin-left:23px}}

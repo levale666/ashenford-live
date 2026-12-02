@@ -26,6 +26,7 @@ export function mountAbout(panel) {
    <div><dt>${label('about.author')}</dt><dd>LevAle</dd></div>
   </dl>
   <p>${label('about.credits')}</p>
+  <p class="about-community"><a class="about-discord" href="https://discord.gg/SyhdgYq3vD" target="_blank" rel="noopener noreferrer">Discord</a></p>
   <dl class="about-details about-contacts">
    <div><dt>${label('about.email')}</dt><dd><a href="mailto:levale666@gmail.com">levale666@gmail.com</a></dd></div>
    <div><dt>Telegram</dt><dd><a href="https://t.me/levale666" target="_blank" rel="noopener noreferrer">@levale666</a></dd></div>

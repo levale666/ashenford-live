@@ -1,9 +1,9 @@
-import{stats}from'./rules.mjs';
+import{stats,invalidateStats}from'./rules.mjs';
 
 // Bonus HP is an extra pool, not a proportional heal. Taking it away removes
 // the same number of current HP, preserving damage to the real health pool.
 export function changeBuffs(a,change){
- const before=stats(a).healthBonus;change();const after=stats(a);
+ const before=stats(a).healthBonus;change();invalidateStats(a);const after=stats(a);
  a.maxHp=after.maxHp;a.maxMp=after.maxMp;
  a.mp=Math.min(a.mp,a.maxMp);
  a.hp=a.alive?Math.max(1,Math.min(after.maxHp,a.hp+after.healthBonus-before)):0;

@@ -1,3 +1,5 @@
+import{masteryProgress,masteryMonster}from'./mastery.mjs';
+import{jointDungeonAllies}from'./alliances.mjs';
 import{t as localize}from'./language/index.mjs';
 import{actorById}from'./actor-lookup.mjs';
 import{processEnchantJob}from'./bot-enchant.mjs';
@@ -245,29 +247,37 @@ export function takeDungeonLeadership(sim){
  return true;
 }
 
-function canRecruit(sim,party,actor){
- if(!present(actor)||actor.isPlayer||!actor.alive||actor.clanId!==party.clanId||actor.mapId===DUNGEON_MAP)return false;
- if(!actor.dungeonPartyId)return true;
- const source=dungeonPartyOf(sim,actor);
- return source?.phase==='gathering'&&source!==party&&source.clanId===party.clanId&&source.members.includes(actor.id);
+function partyClanMember(sim,party,actor){
+ return actor.clanId===party.clanId||party.leaderId===sim.player.id&&party.clanId===sim.player.clanId&&
+  jointDungeonAllies(sim,party.clanId,actor.clanId);
 }
 
-export function dungeonRecruitPool(sim,party){
+function canRecruit(sim,party,actor){
+ if(!present(actor)||actor.isPlayer||!actor.alive||!partyClanMember(sim,party,actor)||actor.mapId===DUNGEON_MAP)return false;
+ if(!actor.dungeonPartyId)return true;
+ const source=dungeonPartyOf(sim,actor);
+ return source?.phase==='gathering'&&source!==party&&source.clanId===actor.clanId&&source.members.includes(actor.id);
+}
+
+export function dungeonRecruitPool(sim,party,{alliance=false}={}){
  const clan=currentClan(sim,party);
- return clan?sim.members(clan).filter(actor=>canRecruit(sim,party,actor)):[];
+ if(!clan)return [];
+ const pool=alliance?sim.allActors:sim.members(clan);
+ return pool.filter(actor=>(alliance?actor.clanId!==clan.id:true)&&canRecruit(sim,party,actor));
 }
 
 export function editHeroDungeon(sim,actor,add){
  const hero=sim.player,party=dungeonPartyOf(sim,hero);
  if(!dungeonWindow(sim).open||!canManageHeroDungeon(sim,party)||
-    !actor||actor.isPlayer||actor.clanId!==party.clanId)return false;
+    !actor||actor.isPlayer)return false;
  if(add){
   const clan=currentClan(sim,party);
   if(!clan||party.members.length>=DUNGEON_PARTY_SIZE||!canRecruit(sim,party,actor))return false;
   const source=dungeonPartyOf(sim,actor);
   if(source){
    unreserve(source,actor);
-   keepOrganizer(sim,source,clan);
+   const sourceClan=currentClan(sim,source);
+   if(sourceClan)keepOrganizer(sim,source,sourceClan);else closeParty(sim,source);
   }
   reserve(sim,party,actor,!!source);
  }else{
@@ -457,10 +467,11 @@ export function dungeonMobDefeated(sim,mob,killer){
  if(!alive.length)return;
  if(party.remaining===0&&party.room===DUNGEON_ROOMS.length){
   sim.dungeons.firstClears[party.floor]??=captureDungeonRecord(sim,party,alive);
+  if(alive.includes(sim.player))masteryProgress(sim,{dungeonEnter:1,dungeonFloor:party.floor});
  }
  const base=mob.dungeonStats;
  shareReward(alive,base.coins,(a,coins)=>{farmCoins(sim,a,coins);a.kills++;});
- shareReward(alive,base.xp,(a,amount)=>sim.awardXp(a,amount));
+ shareReward(alive,base.xp,(a,amount)=>{sim.awardXp(a,amount);masteryMonster(sim,a,mob,amount);});
  if(!killer.isMob){killer.totalKills++;killer.mobKills++;}
  sim.emit('kill',{mob,contributors:alive.map(a=>a.id)});
 }
@@ -553,7 +564,7 @@ function tickGathering(sim,party,beforeNewParties){
  for(const id of [...party.members]){
   const a=actorById(sim,id);
   if(!a)party.members=party.members.filter(member=>member!==id);
-  else if(!present(a)||a.clanId!==clan.id)unreserve(party,a);
+  else if(!present(a)||!partyClanMember(sim,party,a))unreserve(party,a);
  }
  if(!keepOrganizer(sim,party,clan))return;
  if(party.manual)return;

@@ -228,6 +228,7 @@
   </header>
   <div id="simSettingsTabs" class="settings-tabs" role="group" data-i18n-aria-label="index.settings-section">
    <button type="button" aria-pressed="true" aria-controls="simLanguageForm"><!--i18n:language.tab--></button>
+   <button type="button" aria-pressed="false" aria-controls="simAppearanceSettings"><!--i18n:index.appearance--></button>
    <button type="button" aria-pressed="false" aria-controls="simAboutSettings"><!--i18n:about.tab--></button>
   </div>
   <form id="simLanguageForm" class="language-form">
@@ -237,6 +238,10 @@
    <button type="submit" class="primary"><!--i18n:language.apply--></button>
    <p role="status" aria-live="polite"></p>
   </form>
+  <div id="simAppearanceSettings" hidden>
+   <label><input id="simSimplifiedCharacters" type="checkbox"> <!--i18n:appearance.simplified--></label>
+   <p><!--i18n:appearance.simplified-hint--></p>
+  </div>
   <div id="simAboutSettings" hidden></div>
  </dialog>
  <script type="module" src="tournament-entry.mjs"></script>

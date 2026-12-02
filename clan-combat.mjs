@@ -1,6 +1,6 @@
 import{t as localize}from'./language/index.mjs';
 import{leaderControls}from'./leader-mode.mjs';
-import{actorById,actorLookupScope}from'./actor-lookup.mjs';
+import{actorById,actorLookupScope,clanActorsOnMap}from'./actor-lookup.mjs';
 import{useCombatUtility,numericalAttack,attackPeriod}from'./advanced-combat.mjs';
 import{manualPvpTarget,selfDefenseTarget,endSelfDefense}from'./combat-intent.mjs';
 import{clashSummary}from'./map-presentation.mjs';
@@ -10,7 +10,7 @@ import{attackChoice,attackDamage,useSupport,tickCombatResources}from'./combat-ma
 import{advanceHiddenPve}from'./background.mjs';
 import{autoFieldAbility}from'./class-abilities.mjs';
 import{openClanMap,newOpenClash,clearOpenClash,invalidateOpenClash,managesOpenClash,openClanTurn,firstOpenEnemy}from'./open-clan-combat.mjs';
-export function clanTeam(sim,leader,group){if(!group||!leader.clanId)return[leader];return sim.allActors.filter(a=>a.alive&&!a.journey&&a.mapId===leader.mapId&&a.clanId===leader.clanId&&(!a.isPlayer||a.joinClanEvents!==false||a===leader));}
+export function clanTeam(sim,leader,group){if(!group||!leader.clanId)return[leader];return clanActorsOnMap(sim,leader.mapId,leader.clanId).filter(a=>a.alive&&!a.journey&&a.mapId===leader.mapId&&a.clanId===leader.clanId&&(!a.isPlayer||a.joinClanEvents!==false||a===leader));}
 function interruptFarm(a){a.manualTarget=null;a.target=null;a.path=[];a.queuedSkill=null;a.resting=false;a.restReason='';a.think=0;}
 const liveEnemies=(sim,a,group)=>group.enemies.map(id=>actorById(sim,id)).filter(b=>sim.canAttack(a,b));
 // Each visible map has one active field roster per clan. Battles and
@@ -21,6 +21,10 @@ function registerFieldClash(sim,a,group){
  let clans=fieldClans.get(sim);
  if(!clans){clans=new Map();fieldClans.set(sim,clans);}
  clans.set(fieldKey(a),group);
+}
+export function restoreFieldClashes(sim){
+ fieldClans.delete(sim);
+ for(const actor of sim.allActors)if(actor.clash?.field)registerFieldClash(sim,actor,actor.clash);
 }
 const isFieldMember=(member,a,group)=>member?.clash===group&&member.alive&&!member.journey&&member.mapId===a.mapId&&member.clanId===a.clanId;
 function fieldMembers(sim,a,group){

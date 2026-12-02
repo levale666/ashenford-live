@@ -9,7 +9,7 @@ export const TOURNAMENT_FORMATS = {
   bottom5:localize("tournament-rules.lowest-5"),bottom10:localize("tournament-rules.lowest-10"),bottom20:localize("tournament-rules.lowest-20")
 };
 export const tournamentFormatName = format => Object.hasOwn(TOURNAMENT_FORMATS,format)?TOURNAMENT_FORMATS[format]:'';
-export const tournamentLocked = sim => ['countdown', 'fighting', 'interval'].includes(sim.tournament?.phase);
+export const tournamentLocked = sim => ['roster', 'countdown', 'fighting', 'interval'].includes(sim.tournament?.phase);
 export const tournamentActionReason = sim => !sim.isTournamentArena && tournamentLocked(sim) ? localize("tournament-rules.tournament-you-can-spectate-and-inspect") : '';
 export function newTournament() {
   return { cycle: 0, phase: 'idle', startsAt: null, elapsed: 0, round: 0, rounds: [], squads: {}, rosters: {}, clanNames: {}, previousBye: null, history: [], rewards: [] };

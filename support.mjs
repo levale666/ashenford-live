@@ -2,9 +2,12 @@ import{t as localize}from'./language/index.mjs';
 import{SKILLS,itemFor,skillFactor,skillMatches,skillMana}from'./rules.mjs';
 import{healingMultiplier}from'./debuffs.mjs';
 import{changeBuffs}from'./actor-effects.mjs';
-import{alliedClans}from'./alliances.mjs';
+import{alliedClans,allianceEventMap}from'./alliances.mjs';
 import{DUNGEON_MAP,sameDungeonInstance}from'./dungeon-rules.mjs';
 import{dungeonUpgradeValue}from'./dungeon-upgrades.mjs';
+import{actorsOnMap,clanActorsOnMap}from'./actor-lookup.mjs';
+export const supportCandidates=(sim,actor)=>actor.mapId===DUNGEON_MAP||allianceEventMap(sim,actor.mapId)
+ ?actorsOnMap(sim,actor.mapId):clanActorsOnMap(sim,actor.mapId,actor.clanId);
 
 const fieldClanBuffs=['might','shield','windwalk','health'];
 const clanBuffs=[...fieldClanBuffs,'mentalProtection'];
@@ -37,7 +40,14 @@ export function clearDungeonBuffTime(target){
 export const healPower=(a,rank=a.skills.heal||1)=>35+16*(Math.max(1,rank)-1)+3*(itemFor(a,a.equipment.weapon)?.attack||0);
 export function healTarget(sim,a,allies=sim.allActors){
  if(!a.skills.heal||!skillMatches(a,SKILLS.heal)||a.stunned>0||a.silenced>0||a.cooldowns.heal>0||a.mp<skillMana('heal',a.skills.heal,a))return null;
- return allies.filter(b=>b.alive&&!b.journey&&b.mapId===a.mapId&&(b===a||alliedClans(sim,a,b))&&b.hp<b.maxHp*.8&&Math.hypot(a.x-b.x,a.y-b.y)<=380&&sim.canSupport(a,b)).sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp||x.id.localeCompare(y.id))[0]||null;
+ if(allies===sim.allActors)allies=supportCandidates(sim,a);
+ let target=null;
+ for(const b of allies){
+  if(!b.alive||b.journey||b.mapId!==a.mapId||!(b.hp<b.maxHp*.8)||
+     !(b===a||alliedClans(sim,a,b))||!(Math.hypot(a.x-b.x,a.y-b.y)<=380)||!sim.canSupport(a,b))continue;
+  if(!target||(b.hp/b.maxHp-target.hp/target.maxHp||b.id.localeCompare(target.id))<0)target=b;
+ }
+ return target;
 }
 export function autoHeal(sim,a,allies){const b=healTarget(sim,a,allies);if(!b)return false;const healed=sim.skill('heal',a,b);if(healed)a.mode=(localize("support.healing") + " ")+b.name;return healed;}
 

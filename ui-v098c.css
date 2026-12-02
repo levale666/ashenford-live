@@ -1,0 +1,5 @@
+.clan-alchemy{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px;margin:20px 0;border:1px solid #52634c;background:#1b2e22;border-radius:4px}
+.clan-alchemy strong{font-size:20px;color:#dec58e}.clan-alchemy p{font-size:16px;line-height:1.5;margin:8px 0}.clan-alchemy small{font-size:14px;color:#bfcaaf;line-height:1.5}
+.clan-alchemy button{flex:none;padding:13px 22px;font-size:18px;font-weight:600;min-width:160px;border:1px solid #69765a;background:#2b3b2b;color:#bdc5ae;border-radius:3px}
+.clan-alchemy.is-ready{border-color:#b5a361}.clan-alchemy.is-ready button{background:#d8c07e;color:#18241c;border-color:#f0d49a;box-shadow:0 0 8px #dfbf7133}
+@media(max-width:760px){.clan-alchemy{flex-direction:column;align-items:stretch}.clan-alchemy button{width:100%}}

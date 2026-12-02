@@ -1,0 +1,7 @@
+.alliance-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:8px 0 24px;padding:18px;border:1px solid #6b7557;border-radius:5px;background:#18291f}
+.alliance-options legend{font-size:20px;color:#e5d09a;padding:0 8px}
+.alliance-option{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:8px;font-size:17px}
+.alliance-option input{flex:none;width:20px;height:20px;margin:2px 0;accent-color:#d1bc79}
+.alliance-option span{display:grid;gap:8px}.alliance-option strong{color:#e2dbbd}.alliance-option small{font-size:15px;line-height:1.5;color:#b8c5ae}
+.alliance-option:has(input:disabled){cursor:default}.alliance-option input:disabled{opacity:.6}
+.alliance-options-note{grid-column:1/-1;font-size:14px;line-height:1.5;color:#b9c3aa;margin:0 8px}

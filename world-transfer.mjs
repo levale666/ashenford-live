@@ -1,3 +1,4 @@
+import{validMastery}from'./mastery.mjs';
 import{t as localize,isLanguage}from'./language/index.mjs';
 import{GAME_VERSION}from'./game-version.mjs';
 import{validClanHistory}from'./clan-finance.mjs';
@@ -7,7 +8,6 @@ import{validTournamentHistory}from'./tournament-history.mjs';
 import{epicCopies}from'./epic-loot.mjs';
 import{validEpicInheritance}from'./epic-history.mjs';
 import{validListingTiming,MARKET_LISTING_LIMIT}from'./market-listings.mjs';
-import{compactInventory}from'./inventory-counts.mjs';
 import{Simulation,createActor}from'./engine.mjs';
 import{MAPS,createTerrain,closestTown}from'./world.mjs';
 import{CLASSES,ITEMS,SKILLS,MOB_TYPES,stats,townStaySeconds}from'./rules.mjs';
@@ -15,20 +15,22 @@ import{newSpiderEvent}from'./spider-event.mjs';
 import{newCryptEvent,newGhostHunt}from'./endgame-event.mjs';
 import{newCastleEvent}from'./castle-event.mjs';
 import{newTournament}from'./tournament-event.mjs';
+import{ARENA_ID}from'./tournament-arena.mjs';
+import{currentTournamentMatch,tournamentLocked}from'./tournament-rules.mjs';
 import{lateEventsProgress}from'./late-events.mjs';
 import{LATE_EVENTS}from'./late-event-policy.mjs';
 import{armImmortal}from'./immortal-warrior.mjs';
 import{validWorldSettings}from'./world-settings.mjs';
 import{validWorldJournal}from'./world-journal.mjs';
 import{validDungeonAttempts,validDungeonRecord,validDungeonFirstClears}from'./dungeons.mjs';
+import{DUNGEON_PARTY_SIZE,DUNGEON_ROOMS}from'./dungeon-rules.mjs';
 import{validDungeonUpgrades}from'./dungeon-upgrades.mjs';
-import{WALLET_VERSION}from'./wallet.mjs';
+import{validTutorial}from'./tutorial.mjs';
 
-export const TRANSFER_FORMAT='ashenford-world-transfer',TRANSFER_VERSION=1;
-// Explicit progress fields: positions, monsters, buffs, casts, targets and paths
-// never enter the portable file. A download does not touch the running world.
+export const TRANSFER_FORMAT='ashenford-world-transfer',TRANSFER_VERSION=2;
+// Fields used to reconstruct worlds from progress-only exports.
 const ACTOR_PROGRESS=['id','name','type','gender','isPlayer','createdAt','level','xp','maxLevelAt','maxLevelOrder','coins','auctionBank','inventory','gearInstances','equipment','skills','proficiency','hotbar','traits','economyModel','enchantAI','townVisit','enchantLedger','lastJunkSale','clanId','clanGoldContributed','clanPvpPoints','clanEpicRewards','clanDisplacedEpics','clanTransferPending','recentlyUnequippedJewelry','clanOfficerId','pvpPoints','pvpKills','mobKills','totalKills','kills','deaths','clanDeaths','deathPain','painAt','clanAt','loyaltyAt','friendAt','joinClanEvents','autoTargetMode','safeFarm','restoreMana','awaitingClass','eliminated','clanHistory','levelReachedAt','retireAt','pendingSongDeath','puppetXpRemainder','dungeonFloor','dungeonAttempts','dungeonUpgrades'];
-const WORLD_PROGRESS=['walletVersion','time','spawnAt','nextBot','nextClan','nextListing','nextItem','clans','market','clanGoldBankOnly','marketCleanupAt','marketExpiryCheckAt','epicHistory','epicInheritance','epicHistoryStartedAt','nextEpicRecord','nextMaxLevelOrder','townRoamerLimit','worldSettings','worldJournal','botDeaths','pendingRebirths','retiredBots','agingCheckAt','alliances'];
+const WORLD_PROGRESS=['mastery','tutorial','walletVersion','time','spawnAt','nextBot','nextClan','nextListing','nextItem','clans','market','clanGoldBankOnly','marketCleanupAt','marketExpiryCheckAt','epicHistory','epicInheritance','epicHistoryStartedAt','nextEpicRecord','nextMaxLevelOrder','townRoamerLimit','worldSettings','worldJournal','botDeaths','pendingRebirths','retiredBots','agingCheckAt','alliances'];
 const pick=(value,keys)=>Object.fromEntries(keys.filter(k=>value[k]!==undefined).map(k=>[k,value[k]]));
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const number=value=>Number.isFinite(value)&&value>=0;
@@ -60,20 +62,89 @@ function validLedger(ledger){
   ['openingBank','bankIncome','recruitmentPaid','inheritance','event'].every(k=>ledger[k]==null||integer(ledger[k]))&&
   Array.isArray(ledger.entries)&&ledger.entries.every(validLedgerEntry);
 }
-export function exportWorld(sim,{chosen=true,language,now=new Date().toISOString()}={}){
- const world={...pick(sim,WORLD_PROGRESS),walletVersion:WALLET_VERSION,randomState:sim.randomSource.snapshot(),issuedBotNames:[...sim.issuedBotNames]};
- world.actors=sim.allActors.map(a=>({...pick(a,ACTOR_PROGRESS),...compactInventory(a),townId:closestTown(MAPS,a.mapId)}));
+export function exportWorld(sim,{chosen=true,language,now=new Date().toISOString(),snapshot=sim.snapshot()}={}){
+ const towns=new Map();
+ const world={...snapshot,actors:snapshot.actors.map(actor=>{
+  if(!towns.has(actor.mapId))towns.set(actor.mapId,closestTown(MAPS,actor.mapId));
+  return {...actor,townId:towns.get(actor.mapId)};
+ })};
  world.eventProgress={spiderCycle:sim.spiderEvent.cycle,cryptCycle:sim.cryptEvent.cycle,castleCycle:sim.castleEvent.cycle,ashesUnlocked:!!sim.castleEvent.ashesUnlocked,tournamentCycle:sim.tournament.cycle,tournamentHistory:sim.tournament.history||[],lateEvents:lateEventsProgress(sim),dungeonRecord:sim.dungeons?.record??null,dungeonFirstClears:sim.dungeons?.firstClears??{}};
  return structuredClone({format:TRANSFER_FORMAT,formatVersion:TRANSFER_VERSION,gameVersion:GAME_VERSION,createdAt:now,chosen:!!chosen,
   ...(isLanguage(language)&&{language}),world});
 }
+const validPoint=p=>object(p)&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+const validMap=id=>typeof id==='string'&&Object.hasOwn(MAPS,id);
+const validEntityState=a=>validPoint(a)&&typeof a.alive==='boolean'&&number(a.hp)&&number(a.maxHp)&&
+ Array.isArray(a.path)&&a.path.every(validPoint)&&Array.isArray(a.contributors)&&
+ a.contributors.every(entry=>Array.isArray(entry)&&entry.length===2);
+const validProjectiles=(shots,mapAllowed=validMap)=>Array.isArray(shots)&&shots.every(p=>validPoint(p)&&
+ typeof p.sourceId==='string'&&typeof p.targetId==='string'&&mapAllowed(p.mapId));
+function inspectLiveWorld(w,actorIds){
+ const invalid=()=>fail(localize("world-transfer.invalid-live-state"));
+ const r=w.runtime;
+ if(w.version!==5||!integer(w.rulesPatch)||!validRandomState(w.randomState)||!object(r)||
+    typeof r.background!=='boolean'||typeof r.journeys!=='boolean'||!number(r.sharedClock)||
+    !integer(r.nextShot)||!integer(r.nextClash)||!integer(r.enchantCursor)||
+    !number(r.transferCheckAt)||!number(r.vaultCheckAt)||!number(r.townCrowdsAt)||!Array.isArray(r.townCrowds)||
+    !Array.isArray(r.detailMaps)||!r.detailMaps.every(validMap)||
+    !Array.isArray(r.clashes)||!r.clashes.every(group=>object(group)&&(!group.field||
+      [group.threats,group.duels].every(entries=>Array.isArray(entries)&&entries.every(entry=>Array.isArray(entry)&&entry.length===2))))||
+    !validProjectiles(r.projectiles)||r.leaderOrder!=null&&(!validPoint(r.leaderOrder)||!validMap(r.leaderOrder.mapId)||
+      !Array.isArray(r.leaderOrder.reached)))invalid();
+ if(!w.actors.every(a=>validEntityState(a)&&validMap(a.mapId)&&number(a.mp)&&number(a.maxMp)&&
+    object(a.buffs)&&object(a.cooldowns)&&(a.clashIndex==null||integer(a.clashIndex)&&a.clashIndex<r.clashes.length)))invalid();
+ const ids=new Set(actorIds);
+ if(!Array.isArray(w.mobs))invalid();
+ for(const m of w.mobs){
+  if(!validEntityState(m)||typeof m.id!=='string'||ids.has(m.id)||!m.isMob||!Object.hasOwn(MOB_TYPES,m.type)||!validMap(m.mapId))invalid();
+  ids.add(m.id);
+ }
+ for(const [event,phases] of [
+  [w.spiderEvent,['waiting','wave','boss']],[w.cryptEvent,['waiting','wave','boss']],
+  [w.castleEvent,['empty','wave','armed','boss']],[w.tournament,['idle','preparation','roster','countdown','fighting','interval','finished']],
+ ]){
+  if(!object(event)||!integer(event.cycle)||!phases.includes(event.phase))invalid();
+ }
+ if(!number(w.spiderEvent.nextAt)||!object(w.spiderEvent.damage)||!object(w.cryptEvent.damage)||!object(w.castleEvent.damage)||
+    !object(w.ghostHunt)||typeof w.ghostHunt.active!=='boolean'||
+    !object(w.lateEvents)||!Object.hasOwn(w.lateEvents,'event'))invalid();
+ const late=w.lateEvents.event;
+ if(late!==null&&(!object(late)||!LATE_EVENTS.some(e=>e.id===late.kind)||
+    !['eggs','giantEgg','goldStag','shadowWave','lastClan','shadowKing','ellie'].includes(late.phase)))invalid();
+ const tournament=w.tournament;
+ if(!Array.isArray(tournament.rounds)||!object(tournament.rosters)||!object(tournament.squads)||!number(tournament.elapsed))invalid();
+ if(tournament.phase==='preparation'&&!number(tournament.startsAt))invalid();
+ if(tournament.phase==='roster'){
+  const ids=tournament.squads[tournament.rosterClanId],hero=w.actors.find(a=>a.isPlayer);
+  if(!hero||hero.clanId!==tournament.rosterClanId||!integer(tournament.rosterSize)||tournament.rosterSize<1||
+     !Array.isArray(ids)||ids.length<1||ids.length>tournament.rosterSize||new Set(ids).size!==ids.length||
+     !ids.includes(hero.id)||!ids.every(id=>w.actors.some(a=>a.id===id&&a.clanId===hero.clanId)))invalid();
+ }else if(tournamentLocked(w)){
+  const a=tournament.arena;
+  if(!Array.isArray(tournament.rounds.at(-1)?.matches)||!currentTournamentMatch(w)||
+     !number(tournament.phaseUntil)||!object(a)||!number(a.time)||!integer(a.rngState)||!integer(a.nextShot)||
+     !Array.isArray(a.actors)||!a.actors.every(actor=>validEntityState(actor)&&object(actor.cooldowns))||
+     !validProjectiles(a.projectiles,id=>id===ARENA_ID))invalid();
+ }
+ const d=w.dungeons;
+ if(!object(d)||!object(d.parties)||!integer(d.nextId))invalid();
+ for(const [key,party] of Object.entries(d.parties)){
+  if(!object(party)||!integer(party.id)||party.id<1||key!==String(party.id)||!['gathering','active'].includes(party.phase)||
+     !Array.isArray(party.members)||!party.members.length||party.members.length>DUNGEON_PARTY_SIZE||
+     !party.members.every(id=>typeof id==='string'&&id)||new Set(party.members).size!==party.members.length||
+     party.phase==='active'&&(!integer(party.floor)||party.floor<1||!integer(party.room)||!DUNGEON_ROOMS[party.room-1]))invalid();
+ }
+}
 export function inspectWorldTransfer(file){
- if(!object(file)||file.format!==TRANSFER_FORMAT||file.formatVersion!==TRANSFER_VERSION)fail(localize("world-transfer.a-full-world-export-from-the"));
+ if(!object(file)||file.format!==TRANSFER_FORMAT||![1,TRANSFER_VERSION].includes(file.formatVersion))fail(localize("world-transfer.a-full-world-export-from-the"));
+ const legacy=file.formatVersion===1;
  const w=file.world;if(!object(w)||!number(w.time)||!Array.isArray(w.actors)||!w.actors.length||!Array.isArray(w.clans)||!Array.isArray(w.market)||!Array.isArray(w.epicHistory))fail(localize("world-transfer.incomplete-world-data"));
- if(w.mobs!==undefined||w.projectiles!==undefined||w.spiderEvent!==undefined)fail(localize("world-transfer.this-format-transfers-progress-and-restarts"));
+ if(legacy&&(w.mobs!==undefined||w.projectiles!==undefined||w.spiderEvent!==undefined))fail(localize("world-transfer.this-format-transfers-progress-and-restarts"));
  if(w.worldSettings!=null&&!validWorldSettings(w.worldSettings))fail(localize("world-transfer.invalid-world-settings"));
  if(w.clanGoldBankOnly!=null&&typeof w.clanGoldBankOnly!=='boolean')fail(localize("world-transfer.invalid-clan-income-mode"));
  if(w.walletVersion!=null&&!integer(w.walletVersion))fail(localize("world-transfer.invalid-wallet-version"));
+ if(w.mastery!=null&&!validMastery(w.mastery))fail(localize('mastery.invalid-save'));
+ if(w.tutorial!=null&&!validTutorial(w.tutorial))fail(localize("world-transfer.invalid-tutorial-state"));
  if(w.worldJournal!=null&&!validWorldJournal(w.worldJournal))fail(localize("world-transfer.invalid-world-journal"));
  if(w.epicInheritance!=null&&!validEpicInheritance(w.epicInheritance))fail(localize("world-transfer.invalid-epic-inheritance-log"));
  if(w.marketExpiryCheckAt!=null&&!number(w.marketExpiryCheckAt))fail(localize("world-transfer.invalid-listing-check-time"));
@@ -103,7 +174,7 @@ export function inspectWorldTransfer(file){
   clans.add(c.id);
  }
  for(const a of w.actors){
-  if(!object(a)||typeof a.id!=='string'||!a.id||ids.has(a.id)||!CLASSES[a.type]||!MAPS[a.townId]?.city)fail(localize("world-transfer.invalid-character-or-town"));ids.add(a.id);
+  if(!object(a)||typeof a.id!=='string'||!a.id||ids.has(a.id)||!Object.hasOwn(CLASSES,a.type)||!MAPS[a.townId]?.city)fail(localize("world-transfer.invalid-character-or-town"));ids.add(a.id);
   if(a.dungeonFloor!=null&&(!integer(a.dungeonFloor)||a.dungeonFloor<1))fail(localize("world-transfer.invalid-dungeon-floor"));
   if(a.dungeonAttempts!=null&&!validDungeonAttempts(a.dungeonAttempts))fail(localize("world-transfer.invalid-dungeon-attempt-counts"));
   if(a.dungeonUpgrades!=null&&!validDungeonUpgrades(a.dungeonUpgrades))fail(localize("world-transfer.invalid-dungeon-upgrade-ranks"));
@@ -148,10 +219,18 @@ export function inspectWorldTransfer(file){
  }
  for(const c of w.clans)if(!ids.has(c.leader)||!w.actors.some(a=>a.id===c.leader&&a.clanId===c.id))fail((localize("world-transfer.clan-leader-not-found") + " ")+c.name);
  const listings=new Set();for(const lot of w.market){if(!object(lot)||!integer(lot.id)||listings.has(lot.id)||!ids.has(lot.seller)||!ITEMS[lot.instance?.baseId||lot.item]||!number(lot.price)||lot.price<1||!validListingTiming(lot)||lot.instance&&!integer(lot.instance.enchant))fail(localize("world-transfer.invalid-market-listing"));listings.add(lot.id);}
- return{time:w.time,actors:w.actors.length,bots:w.actors.filter(a=>!a.isPlayer).length,clans:w.clans.length,market:w.market.length,createdAt:file.createdAt,gameVersion:file.gameVersion};
+ if(!legacy)inspectLiveWorld(w,ids);
+ return{time:w.time,actors:w.actors.length,bots:w.actors.length-1,clans:w.clans.length,market:w.market.length,createdAt:file.createdAt,gameVersion:file.gameVersion,legacy};
 }
 export function importWorld(file,{clanNames=[]}={}){
- inspectWorldTransfer(file);const data=structuredClone(file),w=data.world,progress=w.eventProgress,s=new Simulation(createTerrain('town'),{bots:0,clanNames});
+ const {legacy}=inspectWorldTransfer(file),data=structuredClone(file),w=data.world;
+ if(!legacy){
+  const sim=new Simulation(createTerrain('town'),{bots:0,mobs:0,clanNames,worldSettings:w.worldSettings});
+  const actors=w.actors.map(({townId,...actor})=>actor);
+  if(!sim.restore({...w,actors,paused:true}))fail(localize("world-transfer.could-not-restore-the-world"));
+  return {sim,chosen:!sim.player.awaitingClass&&data.chosen!==false};
+ }
+ const progress=w.eventProgress,s=new Simulation(createTerrain('town'),{bots:0,clanNames});
  const actors=w.actors.map((a,index)=>{
   const base=createActor(a.id,a.type,0,0,!!a.isPlayer),town=MAPS[a.townId],p=s.terrains[a.townId].nearest(700+index%12*140,650+Math.floor(index/12)%12*65);
   const actor={...base,...pick(a,ACTOR_PROGRESS),mapId:a.townId,...p,auto:false,autonomous:false,alive:!(a.awaitingClass||a.eliminated||a.pendingSongDeath),buffs:{},contributors:[],townVisit:(a.townVisit||0)+1,enchantPreparedVisit:-1,backgroundAt:w.time,nextFarmAt:w.time+60,nextPvpAt:w.time+30,activityAt:w.time+180,friendAt:Number.isFinite(a.friendAt)?a.friendAt:w.time+60,clanAt:Number.isFinite(a.clanAt)?a.clanAt:w.time+900,loyaltyAt:Number.isFinite(a.loyaltyAt)?a.loyaltyAt:w.time+3600,painAt:Number.isFinite(a.painAt)?a.painAt:w.time+3600,townArrivedAt:w.time,townUntil:w.time+townStaySeconds(a.traits.urban||1),mode:localize("world-transfer.town-world-imported")};

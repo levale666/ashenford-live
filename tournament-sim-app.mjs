@@ -6,6 +6,9 @@ import{TournamentSimulator,TOURNAMENT_SIM_STAGES,tournamentSimStageLabel,
 import{tournamentSimSettings,generatedFighterCount,importFighterRoster,exportFighterRoster}from'./tournament-sim-roster.mjs';
 import{CLASSES,GRADES,QUALITIES}from'./rules.mjs';
 import{heroName}from'./hero-appearance.mjs';
+import{normalizeDisplaySettings}from'./display-settings.mjs';
+let characterDisplay=normalizeDisplaySettings();
+try{characterDisplay=normalizeDisplaySettings(JSON.parse(localStorage.getItem('ashenford-display-settings')));}catch{}
 import{escapeHtml}from'./ui-presentation.mjs';
 import{WARP_STEP}from'./world-warp.mjs';
 import{WorldWakeups}from'./world-loop.mjs';
@@ -191,14 +194,15 @@ async function loadGraphics(){
  if(graphics)return graphics;
  graphicsError='';
  graphics=(async()=>{
-  const [{Renderer,loadImage,buildAtlas,sceneryAtlas},{COMMON_ASSETS,SceneAssetLoader}]=await Promise.all([
+  const [{Renderer,loadImage,buildAtlas,buildCharacterAtlas,sceneryAtlas},{commonAssetKeys,SceneAssetLoader}]=await Promise.all([
    import('./renderer.mjs'),import('./scene-assets.mjs')
   ]);
   const loader=new SceneAssetLoader({loadImage,prepare(image,{kind,cols,rows}){
    if(kind==='texture')return image;
+   if(kind==='character')return buildCharacterAtlas(image);
    return kind==='scenery'?sceneryAtlas(image):buildAtlas(image,cols,rows);
   }});
-  await Promise.all(COMMON_ASSETS.map(key=>loader.load(key)));
+  await Promise.all(commonAssetKeys(characterDisplay).map(key=>loader.load(key)));
   graphicsReady=true;paintNeeded=true;
   return {Renderer,loader};
  })().catch(error=>{
@@ -218,6 +222,7 @@ async function ensureRenderer(){
   renderer=new Renderer(canvas,run.arena,loader.assets,loader);
   renderer.followCamera=false;
   renderer.names=false;
+  renderer.displaySettings=characterDisplay;
   $('arenaZoom').textContent='100%';
  }else renderer.resize();
  paintNeeded=true;
@@ -757,7 +762,13 @@ async function saveTournamentLanguage(language){
  return false;
 }
 const settingsDialog=$('simSettingsDialog');
-$('simOpenSettings').onclick=()=>settingsDialog.showModal();
+$('simOpenSettings').onclick=()=>{$('simSimplifiedCharacters').checked=characterDisplay.simplifiedCharacters;settingsDialog.showModal();};
+$('simSimplifiedCharacters').onchange=event=>{
+ let saved;try{saved=JSON.parse(localStorage.getItem('ashenford-display-settings'));}catch{}
+ characterDisplay=normalizeDisplaySettings({...saved,simplifiedCharacters:event.target.checked});
+ try{localStorage.setItem('ashenford-display-settings',JSON.stringify(characterDisplay));}catch{}
+ if(renderer)renderer.displaySettings=characterDisplay;paintNeeded=true;
+};
 $('simCloseSettings').onclick=()=>settingsDialog.close();
 bindSettingsTabs($('simSettingsTabs'));
 mountLanguageSettings($('simLanguageForm'),saveTournamentLanguage);

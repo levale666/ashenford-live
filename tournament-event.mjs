@@ -52,7 +52,39 @@ export function startTournament(sim) {
   captureTournamentRosters(sim);
   worldParticipants(sim).forEach((a,index)=>parkInCity(sim,a,index));sim.observedId=null;
   if(e.clanIds.length<2){finishTournament(sim,null,null,localize("tournament-event.at-least-two-clans-with-members"));return true;}
-  startTournamentBracket(e);nextMatch(sim);sim.emit('tournamentStart',{cycle:e.cycle});return true;
+  if(e.heroInfluence){
+   e.phase='roster';e.rosterClanId=hero.clanId;e.rosterSize=e.squads[hero.clanId].length;
+   e.rosterWasPaused=sim.paused;sim.paused=true;return true;
+  }
+  beginTournamentMatches(sim);return true;
+}
+function beginTournamentMatches(sim){
+ const e=sim.tournament;
+ startTournamentBracket(e);nextMatch(sim);sim.emit('tournamentStart',{cycle:e.cycle});
+}
+export function validTournamentRoster(sim){
+ const e=sim.tournament,ids=e?.squads?.[e.rosterClanId];
+ const members=sim.allActors.filter(a=>a.clanId===e?.rosterClanId);
+ return e?.phase==='roster'&&Number.isSafeInteger(e.rosterSize)&&e.rosterSize>0&&
+  e.rosterClanId===sim.player.clanId&&Array.isArray(ids)&&ids.length===e.rosterSize&&
+  new Set(ids).size===ids.length&&ids.includes(sim.player.id)&&ids.every(id=>members.some(a=>a.id===id));
+}
+export function selectTournamentMember(sim,id,selected){
+ const e=sim.tournament;
+ if(e?.phase!=='roster'||id===sim.player.id)return false;
+ const actor=sim.allActors.find(a=>a.id===id&&a.clanId===e.rosterClanId);
+ if(!actor)return false;
+ const squad=e.squads[e.rosterClanId],index=squad.indexOf(id);
+ if(selected&&index===-1){if(squad.length>=e.rosterSize)return false;squad.push(id);}
+ else if(!selected&&index!==-1)squad.splice(index,1);
+ return true;
+}
+export function confirmTournamentRoster(sim){
+ if(!validTournamentRoster(sim))return false;
+ captureTournamentRosters(sim);
+ sim.paused=sim.tournament.rosterWasPaused===true;
+ delete sim.tournament.rosterWasPaused;
+ beginTournamentMatches(sim);return true;
 }
 function finishMatch(sim,winner,loser,timedOut) {
   const e=sim.tournament,match=currentTournamentMatch(sim),arena=sim.tournamentArena;
@@ -96,7 +128,7 @@ function finishTournament(sim,winnerId,runnerUpId,reason='') {
 }
 export function tickTournament(sim,dt) {
   if(!tournamentLocked(sim))return;
-  const e=sim.tournament;e.elapsed+=dt;
+  const e=sim.tournament;if(e.phase==='roster')return;e.elapsed+=dt;
   if(e.phase==='countdown'){if(e.elapsed>=e.phaseUntil){e.phase='fighting';sim.emit('tournamentFight',{});}return;}
   if(e.phase==='fighting'){
     const arena=sim.tournamentArena,match=currentTournamentMatch(sim);
@@ -137,7 +169,9 @@ export function tickTournament(sim,dt) {
 export function snapshotTournament(sim){return{...structuredClone(sim.tournament),arena:snapshotTournamentArena(sim.tournamentArena)};}
 export function restoreTournament(sim,saved){
   sim.tournament=saved?{...newTournament(),...structuredClone(saved)}:newTournament();sim.tournamentArena=null;
-  if(tournamentLocked(sim)){
+  if(sim.tournament.phase==='roster'){
+    sim.paused=true;sim.spiderEvent.suspended=true;sim.observedId=null;
+  }else if(tournamentLocked(sim)){
     if(!Object.keys(sim.tournament.rosters).length)captureTournamentRosters(sim);
     const match=currentTournamentMatch(sim);if(!match)throw Error(localize("tournament-event.the-current-pairing-is-missing-from"));
     sim.tournamentArena=createTournamentArena(sim,match,sim.tournament.arena);sim.observedId='__tournament__';sim.spiderEvent.suspended=true;

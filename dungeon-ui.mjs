@@ -5,6 +5,7 @@ import{escapeHtml as esc}from'./ui-presentation.mjs';
 import{icon}from'./icons.mjs';
 import{historicalActor,worldTimestamp}from'./epic-history-ui.mjs';
 import{MOB_TYPES}from'./rules.mjs';
+import{allianceClanOptions}from'./alliances.mjs';
 import{DUNGEON_MAP,DUNGEON_PARTY_SIZE,DUNGEON_ROOMS,DUNGEON_ROOM_TYPES,dungeonFloorOf}from'./dungeon-rules.mjs';
 import{DUNGEON_UPGRADES,dungeonTrainingReason,dungeonUpgradeOffer,dungeonUpgradeRank}from'./dungeon-upgrades.mjs';
 import{
@@ -20,8 +21,8 @@ const duration=seconds=>{
 };
 const floorFor=(sim,party)=>party.floor??dungeonFloorOf(sim.allActors.find(a=>a.id===party.leaderId));
 const canPlay=hero=>hero.alive&&!hero.eliminated&&!hero.awaitingClass;
-const availableRecruits=(sim,party,window)=>window.open&&canManageHeroDungeon(sim,party)&&party.members.length<DUNGEON_PARTY_SIZE?
- dungeonRecruitPool(sim,party).sort(compareLevelRank):[];
+const availableRecruits=(sim,party,window,alliance=false)=>window.open&&canManageHeroDungeon(sim,party)&&party.members.length<DUNGEON_PARTY_SIZE?
+ dungeonRecruitPool(sim,party,{alliance}).sort(compareLevelRank):[];
 const actorLabel=a=>actorDisplayName(a)+' · '+a.level+(" " + localize("app.lv"));
 const leaders=sim=>sim.allActors.filter(a=>dungeonFloorOf(a)>1)
  .sort((a,b)=>dungeonFloorOf(b)-dungeonFloorOf(a)||compareLevelRank(a,b));
@@ -36,16 +37,19 @@ export function dungeonPanelState(sim,tab='own'){
  const parties=groups.map(party=>[party.id,party.phase,party.manual,party.room,party.remaining,party.leaderId,party.leaderName,floorFor(sim,party),party.startFloor,party.attempt,
   party.startsAt===null?null:Math.ceil(party.startsAt-sim.time),
   dungeonMembers(sim,party).map(a=>[a.id,a.name,a.type,a.gender,a.level,a.alive,a.mapId,!!a.journey,atDungeonEntrance(a)])]);
- const applicants=tab==='own'?availableRecruits(sim,own,window).map(a=>[a.id,a.name,a.type,a.gender,a.level,a.dungeonPartyId,dungeonPartyOf(sim,a)?.leaderName,atDungeonEntrance(a)]):null;
+ const applicants=tab==='own'?[...availableRecruits(sim,own,window),...availableRecruits(sim,own,window,true)]
+  .map(a=>[a.id,a.name,a.type,a.gender,a.level,a.clanId,a.dungeonPartyId,dungeonPartyOf(sim,a)?.leaderName,atDungeonEntrance(a)]):null;
  return JSON.stringify([tab,window.open,window.closing,Math.ceil(window.remaining),hero.clanId,hero.alive,
-  hero.level,hero.mapId,hero.dungeonAutoTravel,hero.dungeonPartyId,atDungeonEntrance(hero),dungeonFloorOf(hero),parties,applicants]);
+  hero.level,hero.mapId,hero.dungeonAutoTravel,hero.dungeonPartyId,atDungeonEntrance(hero),dungeonFloorOf(hero),parties,applicants,
+  tab==='own'?sim.alliances:null]);
 }
 
 function rosterTable(rows,button){
  const actions=rows.some(row=>row.control);
- const body=rows.map(({actor,organizer,status,ready,origin,control})=>
+ const body=rows.map(({actor,organizer,status,ready,origin,control,clanName})=>
   '<tr data-ui-key="dungeon-member-'+esc(actor.id)+'"><td class="dungeon-character">'+button(actorLabel(actor),'inspect',actor.id)+
-  (organizer?("<small class=\"dungeon-member-note\">" + localize("dungeon-ui.organizer") + "</small>"):'')+'</td><td>'+esc(heroName(actor))+'</td>'+
+  (organizer?("<small class=\"dungeon-member-note\">" + localize("dungeon-ui.organizer") + "</small>"):'')+
+  (clanName?'<small class="dungeon-member-note">'+esc(clanName)+'</small>':'')+'</td><td>'+esc(heroName(actor))+'</td>'+
   '<td class="dungeon-member-status'+(ready?' is-ready':'')+'">'+esc(status)+
   (origin?'<small class="dungeon-member-note">'+esc(origin)+'</small>':'')+'</td>'+
   (actions?'<td class="dungeon-member-action">'+(control||'')+'</td>':'')+'</tr>').join('');
@@ -115,6 +119,17 @@ function ownPartyMarkup(sim,button,expandOwn){
  });
  if(rows.length)html+=("<details class=\"dungeon-party\" data-disclosure=\"dungeon-recruits\" open><summary><strong>" + localize("dungeon-ui.available-clanmates") + "</strong></summary>")+
   rosterTable(rows,button)+'</details>';
+ if(allianceClanOptions(sim).jointDungeons&&canManageHeroDungeon(sim,own)&&window.open){
+  const allied=availableRecruits(sim,own,window,true).map(a=>{
+   const source=dungeonPartyOf(sim,a),ready=atDungeonEntrance(a);
+   return {actor:a,ready,clanName:sim.clans.find(c=>c.id===a.clanId)?.name,
+    status:ready?localize('dungeon-ui.at-entrance'):localize('dungeon-ui.available'),
+    origin:source?localize('dungeon-ui.from-party')+' '+actorDisplayName({id:source.leaderId,name:source.leaderName}):'',
+    control:button(source?localize('dungeon-ui.move-over'):localize('dungeon-ui.add'),'dungeonAdd',a.id)};
+  });
+  html+='<details class="dungeon-party dungeon-alliance-recruits" data-disclosure="dungeon-alliance-recruits" open><summary><strong>'+localize('alliance-options.recruits')+'</strong></summary>'+
+   (allied.length?rosterTable(allied,button):'<p>'+localize('alliance-options.no-recruits')+'</p>')+'</details>';
+ }
  if(own.phase==='gathering'&&own.manual&&own.leaderId===hero.id){
   const ready=canLaunchDungeon(sim,own);
   html+='<div class="dungeon-launch" data-ui-key="dungeon-launch">'+

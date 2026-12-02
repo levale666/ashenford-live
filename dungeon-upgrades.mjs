@@ -1,3 +1,4 @@
+import{masterySkills}from'./mastery.mjs';
 import{t as localize}from'./language/index.mjs';
 import{DUNGEON_MENTOR,DUNGEON_MENTOR_RADIUS,DUNGEON_TOWN}from'./dungeon-rules.mjs';
 import{MAX_ENCHANT,MAX_LEVEL}from'./progression-limits.mjs';
@@ -62,7 +63,8 @@ function payForRank(a,{id,rank,cost}){
 export function learnDungeonUpgrade(sim,a,id){
  if(!Object.hasOwn(DUNGEON_UPGRADES,id))return {ok:false,reason:localize("dungeon-upgrades.unknown-upgrade")};
  const offer=dungeonUpgradeOffer(a,id),reason=dungeonTrainingReason(sim,a)||offer.reason;
- return reason?{ok:false,reason}:payForRank(a,offer);
+ if(reason)return {ok:false,reason};
+ const result=payForRank(a,offer);masterySkills(sim,a);return result;
 }
 
 export function trainBotDungeonUpgrades(sim,a){

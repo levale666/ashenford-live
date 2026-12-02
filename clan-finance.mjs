@@ -1,4 +1,6 @@
+import{masteryTax,masteryClan,masteryFollowers}from'./mastery.mjs';
 import{t as localize}from'./language/index.mjs';
+import{invalidateActorMaps}from'./actor-lookup.mjs';
 import{clanLedger,recordClanDividend,recordClanRecruitment}from'./clan-ledger.mjs';
 import{clearPuppetRole,refreshPuppetClan}from'./necromancy.mjs';
 import{compareLevelRank}from'./progression-limits.mjs';
@@ -80,6 +82,7 @@ export function validClanHistory(history){
 }
 export function setClanMembership(actor,id,sim,reason){
  if(actor.clanId===id)return;
+ invalidateActorMaps(sim);
  const previous=actor.clanId,from=sim?membershipClan(sim,previous):null;
  if(sim){
   const to=membershipClan(sim,id);
@@ -97,6 +100,7 @@ export function setClanMembership(actor,id,sim,reason){
   refreshPuppetClan(sim,id);
  }
  if(from&&reason!=='death'&&reason!=='retirement')recordClanAlert(sim,actor,from);
+ if(sim){if(actor===sim.player)masteryClan(sim);else if(actor.clanId===sim.player.clanId)masteryFollowers(sim);}
 }
 export function contributeClanGold(sim,clan,actor,amount,source){
  const n=Math.max(0,Math.floor(amount)),ledger=clanLedger(clan,sim.time),bankShare=sendsGoldToAuction(sim,clan)?n:Math.floor(n/2);
@@ -120,7 +124,7 @@ export function payClanRecruit(clan,actor,at,replaced,recruiter,payment){
 }
 export function farmCoins(sim,actor,gross){
  const clan=sim.clans.find(c=>c.id===actor.clanId),tax=clan?.level>=2?Math.floor(gross/10):0;
- if(tax)contributeClanGold(sim,clan,actor,tax,'tax');
+ if(tax){contributeClanGold(sim,clan,actor,tax,'tax');masteryTax(sim,actor,tax);}
  creditCoins(actor,gross-tax);
  return{gross,tax,net:gross-tax};
 }

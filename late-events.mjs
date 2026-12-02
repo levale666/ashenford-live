@@ -1,3 +1,4 @@
+import{masteryBoss}from'./mastery.mjs';
 import{closestTown,MAPS,distance}from'./world.mjs';
 import{bossPoint}from'./spawn-policy.mjs';
 import{participationChance}from'./event-participation.mjs';
@@ -31,14 +32,14 @@ export function lateEventsProgress(sim){
  return {completedTournaments,lastTournament,nextEvent,run,lastResult};
 }
 
-export function restoreLateEvents(sim,saved){
+export function restoreLateEvents(sim,saved,{keepIntent=false}={}){
  sim.lateEvents={...newLateEvents(),...structuredClone(saved||{})};
  const event=lateEvent(sim),active=isEllieMap(sim,'exiles');
  setExilesPvP(sim,active);
  for(const a of sim.allActors){
   if(!active){delete a.ellieLockUntil;delete a.ellieWoundUntil;}
   if(!event)delete a.lateParticipation;
-  else prioritizeLateGather(sim,a);
+  else if(!keepIntent)prioritizeLateGather(sim,a);
  }
  if(event?.phase==='giantEgg'){
   const spider=sim.spiderEvent;
@@ -307,6 +308,7 @@ export function finishLateEvent(sim,reason){
   const {recipient}=giveEpic(sim,clan,spec.reward,{allianceId:factionResult?.winner?.faction});
   result.recipientId=recipient?.id??null;result.recipientName=recipient?.name??null;
  }
+ if(clan)masteryBoss(sim,{gold:'goldStag',shadow:'shadowKing',ellie:'ellieSue'}[e.kind],map,clan.id,factionResult?.winner?.faction);
  sim.lateEvents.lastResult=result;
  removeEventMobs(sim,map);
  if(e.kind==='ellie'){

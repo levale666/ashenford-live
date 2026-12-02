@@ -1,9 +1,12 @@
 import{t as localize}from'./language/index.mjs';
 import {MOB_TYPES} from './rules.mjs';
 import {HERO_VARIANTS,LEGACY_REST_CLASSES,NEW_HERO_ASSETS,heroAsset} from './hero-appearance.mjs';
+import {EQUIPMENT_ASSETS,equipmentAsset} from './equipment-appearance.mjs';
 
 const heroes=LEGACY_REST_CLASSES,variants=heroes.map(type=>HERO_VARIANTS[type]);
 export const COMMON_ASSETS=['ground','road','scenery',...heroes,...variants,'rest','rest_alternate'];
+const ADVANCED_COMMON=['ground','road','scenery','warrior','greatsword','crossbow','mage','priestess'];
+export const commonAssetKeys=settings=>settings?.simplifiedCharacters===false?ADVANCED_COMMON:COMMON_ASSETS;
 
 const sources=new Map();
 function register(keys,version,kind='atlas',cols=6,rows=4){
@@ -16,6 +19,7 @@ register([...variants,'rest_alternate'],'v6');
 register(['wolf','goblin','orc','fungus','rest'],'v3');
 register(NEW_HERO_ASSETS,'v12');
 register(['rest_new'],'v12','atlas',4,4);
+register(EQUIPMENT_ASSETS,'v13','character',6,5);
 register(['village'],'v3','atlas',3,2);
 register(['marbleVillage'],'v7','atlas',3,2);
 for(const [key,mob] of Object.entries(MOB_TYPES)){
@@ -31,11 +35,12 @@ export function buildingAssetKey(biome,kind){
  if(biome==='fortress')return 'building_traden_'+kind;
  return biome==='marble'?'marbleVillage':'village';
 }
-export function sceneAssetKeys(scene){
+export function sceneAssetKeys(scene,settings){
  const {terrain,mobs}=scene;
  const keys=new Set(terrain.buildings.map(b=>buildingAssetKey(terrain.biome,b.kind)));
  for(const mob of mobs)if(mob.alive||mob.dead>12)keys.add(mobAssetKey(mob.type));
  for(const actor of scene.actors||[]){
+  if(settings?.simplifiedCharacters===false){keys.add(equipmentAsset(actor));continue;}
   if(actor.type!=='bard'&&actor.type!=='necromage')continue;
   keys.add(heroAsset(actor));
   if(actor.resting)keys.add('rest_new');

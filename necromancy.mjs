@@ -1,3 +1,7 @@
+import{MAPS}from'./world.mjs';
+import{refreshEquipmentAppearance}from'./equipment-appearance.mjs';
+import{tournamentActionReason}from'./tournament-rules.mjs';
+import{masteryGear}from'./mastery.mjs';
 import{t as localize}from'./language/index.mjs';
 import{ITEMS,GRADES,QUALITIES,itemFor,itemBaseId,gradeForLevel}from'./rules.mjs';
 import{MAX_ENCHANT,compareLevelRank}from'./progression-limits.mjs';
@@ -54,6 +58,8 @@ export function upgradeAlchemyGear(sim,actor,{learnedRank=false}={}){
   }
  });
  actor.farmProfile=null;
+ refreshEquipmentAppearance(actor);
+ masteryGear(sim,actor);
  return true;
 }
 
@@ -77,28 +83,75 @@ function enchantInventoryCopies(sim,actor,id,count,enchant){
  removeInventoryCopies(actor,id,count);
 }
 
+const clanAlchemyEnchant=rank=>rank>=30?5:rank===29?3:0;
+
+export function clanAlchemyBonus(sim,actor=sim.player){
+ if(sim.isTournamentArena||!actor?.clanId||!sim.clans.some(c=>c.id===actor.clanId))return null;
+ let learner=null;
+ for(const member of sim.allActors){
+  if(member.clanId!==actor.clanId||member.type!=='necromage'||member.retiredLife||member.eliminated||member.awaitingClass)continue;
+  if(clanAlchemyEnchant(member.skills?.alchemy)&&(!learner||member.skills.alchemy>learner.skills.alchemy))learner=member;
+ }
+ return learner?{learner,enchant:clanAlchemyEnchant(learner.skills.alchemy)}:null;
+}
+
+function alchemyItems(actor,enchant,ids){
+ const entries=ids?[...new Set(ids)].map(id=>[id,actor.inventory[id]||0]):Object.entries(actor.inventory);
+ return entries.filter(([id,count])=>{
+  const item=itemFor(actor,id);
+  return count>0&&item?.slot&&!item.starter&&(item.enchant||0)<enchant;
+ });
+}
+
+function enchantAlchemyItems(sim,actor,enchant,ids){
+ const upgrades=alchemyItems(actor,enchant,ids);
+ if(!upgrades.length)return 0;
+ let count=0;
+ changeBuffs(actor,()=>{
+  for(const [id,copies]of upgrades){
+   const record=actor.gearInstances?.[id];
+   if(record)record.enchant=enchant;
+   else enchantInventoryCopies(sim,actor,id,copies,enchant);
+   count+=copies;
+  }
+ });
+ actor.farmProfile=null;masteryGear(sim,actor);
+ return count;
+}
+
+export function heroClanAlchemyOffer(sim){
+ const actor=sim.player,bonus=clanAlchemyBonus(sim,actor);
+ const reason=tournamentActionReason(sim)||(!actor.alive||actor.retiredLife||actor.eliminated||actor.awaitingClass?localize('clan-transfer.character-is-unconscious'):
+  !MAPS[actor.mapId]?.city?localize('inventory.visit-a-blacksmith-in-town'):
+  !actor.clanId?localize('clan-alchemy.no-clan'):!bonus?localize('clan-alchemy.no-alchemist'):
+  !alchemyItems(actor,bonus.enchant).length?localize('clan-alchemy.complete'):'');
+ return {...bonus,reason};
+}
+
+export function applyHeroClanAlchemy(sim){
+ const offer=heroClanAlchemyOffer(sim);
+ if(offer.reason)return {ok:false,reason:offer.reason};
+ const count=enchantAlchemyItems(sim,sim.player,offer.enchant);
+ if(count)recordClanAlchemy(sim,offer.learner,offer.enchant,count);
+ return {ok:true,enchant:offer.enchant,count};
+}
+
+export function applyBotClanAlchemy(sim,actor,id){
+ if(actor.isPlayer||sim.isTournamentArena)return 0;
+ const item=itemFor(actor,id);
+ if(!item?.slot||item.starter||(!item.epic&&(item.grade!==5||item.tier!==3))||(item.enchant||0)>=5)return 0;
+ const bonus=clanAlchemyBonus(sim,actor);
+ return bonus?enchantAlchemyItems(sim,actor,bonus.enchant,[id]):0;
+}
+
 export function enchantClanWithAlchemy(sim,learner,rank){
  const enchant=rank===29?3:rank===30?5:0;
  if(learner.type!=='necromage'||!enchant||!learner.clanId)return;
  const clan=sim.clans.find(c=>c.id===learner.clanId);
  if(!clan)return;
  for(const actor of sim.members(clan)){
-  const upgrades=Object.entries(actor.inventory).filter(([id,count])=>{
-   const item=itemFor(actor,id);
-   return count>0&&item?.slot&&!item.starter&&(item.enchant||0)<enchant;
-  });
-  if(!upgrades.length)continue;
-  let count=0;
-  changeBuffs(actor,()=>{
-   for(const [id,copies]of upgrades){
-    const record=actor.gearInstances?.[id];
-    if(record)record.enchant=enchant;
-    else enchantInventoryCopies(sim,actor,id,copies,enchant);
-    count+=copies;
-   }
-  });
-  actor.farmProfile=null;
-  if(actor.isPlayer)recordClanAlchemy(sim,learner,enchant,count);
+  const count=enchantAlchemyItems(sim,actor,enchant);
+  if(count&&actor.isPlayer)recordClanAlchemy(sim,learner,enchant,count);
  }
 }
 

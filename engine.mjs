@@ -1,11 +1,14 @@
+import{newMastery,restoreMastery,masteryEvent,masteryGear,masterySkills,masteryLevelRank,masteryHire,masteryProgress,masteryLeadership}from'./mastery.mjs';
 import{restingFor,restingForMana,restLabel,restCode}from'./rest-state.mjs';
 import{t as localize,canonicalText}from'./language/index.mjs';
 import{rebirthWorld,reservedBotNames,spawnWorldBot,switchThroneSpectator,finishWorldDeath}from'./world-survival.mjs';
 import{worldRandom,validRandomState}from'./world-random.mjs';
+import{snapshotWorldRuntime,restoreWorldRuntime}from'./world-runtime-state.mjs';
 import{agingDeadline,restoreAging,tickAging}from'./world-aging.mjs';
 import{alliedClans,restoreAlliances}from'./alliances.mjs';
 import{leaderControls,setLeaderControl,issueLeaderOrder,followLeaderTravel,returnCastDuration,beginLeaderReturn,tickLeaderReturn,leaderBotTurn}from'./leader-mode.mjs';
 import{compactInventory,removeInventoryCopies}from'./inventory-counts.mjs';
+import{restoreTutorial,tutorialMobKilled,tutorialTravel,tutorialDeath}from'./tutorial.mjs';
 import{migrateOldSEnchants}from'./enchant-migration.mjs';
 import{attemptClanApplication,clanKickReason,playerRecruitmentPlan}from'./clan-recruitment.mjs';
 import{manaRestTurn}from'./mana-rest.mjs';
@@ -13,7 +16,8 @@ import{restoreClosedBeetlePit}from'./beetle-pit.mjs';
 import{painValue}from'./pain-ranking.mjs';
 import{clanTransferReason,transferToClan,tickClanTransfers,restoreClanTransfers,cascadeEpicReplacement,displacedJewelry,transferCityEpicDuplicates}from'./clan-transfer.mjs';
 import{MAX_LEVEL,XP_REQUIRED,compareLevelRank}from'./progression-limits.mjs';
-import{beginActorLookups,endActorLookups,actorById}from'./actor-lookup.mjs';
+import{beginActorLookups,endActorLookups,actorById,invalidateActorMaps}from'./actor-lookup.mjs';
+import{beginStatReads,endStatReads}from'./rules.mjs';
 import{newTournament,tournamentLocked,startTournament,tickTournament,snapshotTournament,restoreTournament}from'./tournament-event.mjs';
 import{tournamentActionReason}from'./tournament-rules.mjs';
 import{tickProjectiles}from'./combat-projectiles.mjs';
@@ -43,6 +47,7 @@ import{isEllieMap,lateEvent,lateEventMap,lateDetailedMap,lateEntryReason,lateGat
 import{newLateEvents,restoreLateEvents,tickLateEvents,lateArenaEnemy,recordLateDamage,awardEggCoins,onLateMobDeath,onLateActorDeath,lateMobTurn}from'./late-events.mjs';
 import{TOWN_ROAMERS,townRoamerLimit,updateTownCrowds,townIdle}from'./town-idle.mjs';
 import{DEFAULT_GENDER}from'./hero-appearance.mjs';
+import{APPEARANCE_SLOTS,refreshEquipmentAppearance}from'./equipment-appearance.mjs';
 import{controlImmune,effectiveMobLevel,attackPeriod,rollAttack,applyControl,tickMobEffects,aggroTarget,clearMobAggro,withinMobLeash,useCombatUtility,resetOnKill,attackIds,hostileSkill,absoluteDefenseDamage,banishTarget,castBanish}from'./advanced-combat.mjs';
 import{tickBuffs,changeBuffs}from'./actor-effects.mjs';
 import{manualCombatTarget,autoTargetAllowed,preferredCombatTarget,selfDefenseTarget,noteIncomingAttack,endSelfDefense}from'./combat-intent.mjs';
@@ -65,9 +70,9 @@ import{nextMarketExpiryCheck,restoreMarketListings,tickMarketListings}from'./mar
 import{chooseHuntMap,shopPriorities,startJourney,travelSeconds,ECONOMY_MODELS}from'./bot-policy.mjs';
 import{advanceHiddenPve,syncDetailedMap,BACKGROUND_PVE}from'./background.mjs';
 import{prepareVisibleClash,visibleClanTurn,syncPlayerClanClash,maybeHiddenPvp,interruptRally,syncClashVisibility,syncOpenClanMember}from'./clan-combat.mjs';
-import{managesOpenClash,reactOpenClanHit,reconsiderOpenClanKill,clearOpenClash,isOpenClanRest,openClanMap}from'./open-clan-combat.mjs';
+import{managesOpenClash,reactOpenClanHit,reconsiderOpenClanKill,clearOpenClash,openClanMap}from'./open-clan-combat.mjs';
 import{createTerrain,MAPS,random,distance,clamp,routeMaps,closestTown}from'./world.mjs';
-import{CLASSES,ITEMS,SKILLS,MOB_TYPES,TRAITS,GRADE_LEVELS,stats,fieldEffect,ghostFormActive,itemFor,itemBaseId,marketItem,maxSkillRank,mitigated,skillFactor,skillLevel,skillPrice,isAttackSkill,skillMatches,freeCount,purchaseLimit,skillMana,gearRatingPower,junkSummary,REVIVE_FRACTION,townStaySeconds,bestEquipSlot}from'./rules.mjs';
+import{CLASSES,ITEMS,SKILLS,MOB_TYPES,TRAITS,GRADE_LEVELS,stats,fieldEffect,ghostFormActive,itemFor,itemBaseId,marketItem,maxSkillRank,mitigated,skillFactor,skillLevel,skillPrice,skillCooldown,isAttackSkill,skillMatches,freeCount,purchaseLimit,skillMana,gearRatingPower,junkSummary,REVIVE_FRACTION,townStaySeconds,bestEquipSlot}from'./rules.mjs';
 import{clanLedger,restoreClanLedgers}from'./clan-ledger.mjs';
 import{DUNGEON_MAP,sameDungeonInstance}from'./dungeon-rules.mjs';
 import{newDungeons,restoreDungeons,tickDungeons,dungeonPartyOf,dungeonTravelWanted,dungeonTravelTurn,dungeonActorTurn,dungeonMobTarget,dungeonMobDefeated,dungeonActorDefeated}from'./dungeons.mjs';
@@ -89,7 +94,7 @@ function tickInactiveCombatEffects(actor,dt){
 export{XP_REQUIRED};
 export const MOB_XP=level=>10*level;
 export const facing=(dx,dy)=>dy>=0?(dx>=0?0:1):(dx>=0?2:3);
-export function createActor(id,type,x,y,isPlayer=false){return{...actorV4State(),id,type,gender:DEFAULT_GENDER[type],joinClanEvents:true,autoTargetMode:'mixed',safeFarm:false,needsRecovery:false,immortalReady:false,wounded:0,woundRank:null,stunned:0,name:isPlayer?canonicalText('engine.wanderer'):id,isPlayer,createdAt:0,levelReachedAt:0,townArrivedAt:0,mapId:'town',x,y,level:1,xp:0,kills:0,pvpKills:0,coins:0,hp:CLASSES[type].hp,maxHp:CLASSES[type].hp,mp:100,maxMp:100,returnCast:null,alive:true,dead:0,generation:0,dir:0,phase:0,moving:false,target:null,manualTarget:null,path:[],cooldown:0,attackTime:0,attackDuration:.65,attackSerial:0,hitFlash:0,combat:0,resting:false,restReason:'',queuedSkill:null,auto:false,think:0,repath:0,rooted:0,cocooned:0,portalCD:0,mode:localize("beetle-pit.town"),inventory:{['starter_'+type]:1,linen:1},gearInstances:{},equipment:{weapon:'starter_'+type,body:'linen'},skills:{returnTown:1,basic_sword:1,basic_bow:1,basic_magic:1,['basic_'+CLASSES[type].family]:1},proficiency:{weapon:0,armor:0},hotbar:['attack','power_'+CLASSES[type].family,null,null,null,null],cooldowns:{},buffs:{},traits:Object.fromEntries(Object.keys(TRAITS).map(k=>[k,5])),clanId:null,townUntil:0,activityAt:180,friendAt:60,clanAt:CLAN_JOIN_INTERVAL,loyaltyAt:CLAN_LOYALTY_INTERVAL,contributors:new Map(),pendingListings:[],lastHelp:{}};}
+export function createActor(id,type,x,y,isPlayer=false){return{...actorV4State(),id,type,gender:DEFAULT_GENDER[type],appearanceTier:0,joinClanEvents:true,autoTargetMode:'mixed',safeFarm:false,needsRecovery:false,immortalReady:false,wounded:0,woundRank:null,stunned:0,name:isPlayer?canonicalText('engine.wanderer'):id,isPlayer,createdAt:0,levelReachedAt:0,townArrivedAt:0,mapId:'town',x,y,level:1,xp:0,kills:0,pvpKills:0,coins:0,hp:CLASSES[type].hp,maxHp:CLASSES[type].hp,mp:100,maxMp:100,returnCast:null,alive:true,dead:0,generation:0,dir:0,phase:0,moving:false,target:null,manualTarget:null,path:[],cooldown:0,attackTime:0,attackDuration:.65,attackSerial:0,hitFlash:0,combat:0,resting:false,restReason:'',queuedSkill:null,auto:false,think:0,repath:0,rooted:0,cocooned:0,portalCD:0,mode:localize("beetle-pit.town"),inventory:{['starter_'+type]:1,linen:1},gearInstances:{},equipment:{weapon:'starter_'+type,body:'linen'},skills:{returnTown:1,basic_sword:1,basic_bow:1,basic_magic:1,['basic_'+CLASSES[type].family]:1},proficiency:{weapon:0,armor:0},hotbar:['attack','power_'+CLASSES[type].family,null,null,null,null],cooldowns:{},buffs:{},traits:Object.fromEntries(Object.keys(TRAITS).map(k=>[k,5])),clanId:null,townUntil:0,activityAt:180,friendAt:60,clanAt:CLAN_JOIN_INTERVAL,loyaltyAt:CLAN_LOYALTY_INTERVAL,contributors:new Map(),pendingListings:[],lastHelp:{}};}
 export function makeMob(id,level,x,y,type='keltir',mapId='starter'){const maxHp=mobHealth(MOB_TYPES[type],level);return{id,type,isMob:true,mapId,level,name:MOB_TYPES[type].name,x,y,spawn:{x,y},hp:maxHp,maxHp,alive:true,dead:0,generation:0,boundLevel:false,contributors:new Map(),target:null,taunt:null,returningHome:false,dir:0,phase:0,moving:false,path:[],cooldown:0,attackTime:0,attackDuration:.55,hitFlash:0,repath:0,rooted:0,wander:2};}
 export function splitReward(total,entries){const sum=entries.reduce((s,e)=>s+e[1],0);if(!sum)return[];const rows=entries.map(([id,n])=>({id,raw:total*n/sum,value:Math.floor(total*n/sum)}));let left=total-rows.reduce((s,e)=>s+e.value,0);for(const r of [...rows].sort((a,b)=>(b.raw-b.value)-(a.raw-a.value)||a.id.localeCompare(b.id))){if(left--<=0)break;r.value++;}return rows.map(r=>[r.id,r.value]);}
 export class Simulation{
@@ -101,6 +106,8 @@ export class Simulation{
   const startingBots=bots??initialWorldPopulation(this.worldSettings),usedNames=new Set([actorNameKey(this.player.name)]);
   for(let i=0;i<startingBots;i++)this.addBot(usedNames);
   this.dungeons=newDungeons();
+  this.tutorial=restoreTutorial();
+  this.mastery=newMastery();
   this.clanGoldBankOnly=false;
   for(const mapId of Object.keys(MAPS).filter(k=>!MAPS[k].city&&k!==DUNGEON_MAP))this.populateMap(mapId,mobs);
  }
@@ -127,7 +134,7 @@ export class Simulation{
  isDetailed(mapId){return !!(!this.background||mapId===DUNGEON_MAP||mapId===lateDetailedMap(this)||MAPS[mapId]?.shared||mapId==='crypt'&&cryptActive(this)||mapId==='castle'&&castleActive(this)||mapId===this.player.mapId||this.observedId&&mapId===this.viewMapId);}
  observe(id){if(this.scene!==this){const a=this.scene.allActors.find(a=>a.id===id);if(!a)return false;this.scene.observedId=a.id;return true;}const a=this.allActors.find(a=>a.id===id);if(!a||a.journey||this.player.eliminated&&(a.isPlayer||!a.alive))return false;if(!this.isDetailed(a.mapId))syncDetailedMap(this,a.mapId);this.observedId=a.isPlayer?null:a.id;return true;}
  stopObserving(){if(this.scene!==this){this.scene.observedId=null;return;}if(this.player.eliminated){switchThroneSpectator(this);return;}this.observedId=null;}
- setLeaderMode(enabled){return setLeaderControl(this,enabled);}
+ setLeaderMode(enabled){const result=setLeaderControl(this,enabled);if(result&&enabled)masteryLeadership(this);return result;}
  rallyAt(x,y){return issueLeaderOrder(this,x,y);}
  togglePause(){this.paused=!this.paused;return this.paused;}
  setTownRoamerLimit(value){
@@ -141,7 +148,7 @@ export class Simulation{
  setRestoreMana(enabled){const a=this.player;a.restoreMana=!!enabled;if(!enabled&&a.manaRestGoal===.8){a.manaRestGoal=null;if(restingForMana(a)){a.resting=false;a.restReason='';}}a.think=0;return a.restoreMana;}
  setSafeFarm(enabled){const a=this.player;a.safeFarm=!!enabled;a.needsRecovery=a.safeFarm;if(!a.safeFarm&&restingFor(a,'safeFarm')){a.resting=false;a.restReason='';}a.think=0;return a.safeFarm;}
  setClanEvents(enabled){const a=this.player;a.joinClanEvents=!!enabled;normalizePlayerAuto(a);a.think=0;if(!enabled&&a.clash){clearOpenClash(a);if(!manualCombatTarget(this,a)){a.target=null;a.path=[];}a.think=0;}return a.joinClanEvents;}
- emit(type,data={}){this.events.push({type,...data});}drainEvents(){return this.events.splice(0);}
+ emit(type,data={}){this.events.push({type,...data});masteryEvent(this,type,data);}drainEvents(){return this.events.splice(0);}
  rollLevel(type,mapId){const config=MAPS[mapId],index=config?.mobTypes?.indexOf(type);const min=config?.mobLevels?.[type]?.[0]??(config?.tier===2?config.minLevel+Math.max(0,index):MOB_TYPES[type].min),max=config?.mobLevels?.[type]?.[1]??(config?.tier===2?min+3:MOB_TYPES[type].max);return min+Math.floor(this.rng()*(max-min+1));}
  playerRank(kind='level'){return [...this.allActors].sort((a,b)=>(kind==='pain'?painValue(b)-painValue(a):kind==='pvpPoints'?(b.pvpPoints||0)-(a.pvpPoints||0):kind==='pvp'?(b.pvpKills||0)-(a.pvpKills||0):kind==='gear'?gearRatingPower(b)-gearRatingPower(a):compareLevelRank(a,b))||a.id.localeCompare(b.id));}
  restoreMaxLevelOrder(saved){
@@ -300,6 +307,7 @@ export class Simulation{
   const point=edgeEntry
    ?(randomEdge?eventEntryPoint(terrain,this.rng):entryPoint(terrain,anchor,this.rng))
    :terrain.nearest(anchor.x,anchor.y);
+  invalidateActorMaps(this);
   Object.assign(a,{mapId:to,...point,townSeat:null,manaRestGoal:null,needsRecovery:false,selfDefense:null,target:null,manualTarget:null,path:[],resting:false,restReason:'',queuedSkill:null,returnCast:null,combat:0,portalCD:3,repath:0,journey:null,clash:null,hiddenFarm:null,backgroundAt:this.time,nextFarmAt:this.time+60,nextPvpAt:this.time+30});
   if(a.clanCall?.mapId===to)delete a.clanCall;
   if(a.isPlayer&&from===DUNGEON_MAP&&to!==DUNGEON_MAP){
@@ -328,6 +336,7 @@ export class Simulation{
     a.townArrivedAt=this.time;a.townUntil=this.time+townStaySeconds(a.traits.urban);
    }
   }
+  if(a.isPlayer)tutorialTravel(this,a,from,to,eventTransfer);
   this.emit('travel',{actor:a});
   if(a.isPlayer&&leaderTravel&&a.leaderMode&&from!==to)followLeaderTravel(this,from,to,leaderTravel);
   if(!a.isPlayer&&this.player.eliminated&&!this.observedId&&a.alive)switchThroneSpectator(this);
@@ -370,6 +379,7 @@ export class Simulation{
    if(a.level===60)checkCryptParticipation(this,a,'level60');
    if(a.level===61&&this.ghostHunt.active)a.think=0;
   }
+  if(a===this.player)masteryLevelRank(this);
   if(a.level!==before)updateClanGoldLevel(this,a,before);
   if(a.level>=MAX_LEVEL){a.xp=0;a.think=0;a.finalFarmChoice='mines';}
   if(a.type==='necromage'&&a.clanId){
@@ -447,7 +457,10 @@ export class Simulation{
   return true;
  }
  #finishKill(target,killer,deathMap=target.mapId){resetOnKill(killer);target.hp=0;target.alive=false;target.selfDefense=null;target.manualTarget=null;target.lastSimAt=this.time;target.dead=target.isMob?45+this.rng()*30:target.isPlayer?60:0;target.diedAt=this.time;if(target.isPlayer&&target.autonomous)target.autonomyReviveAt=this.time+30;target.path=[];target.target=null;target.moving=false;target.returnCast=null;target.queuedSkill=null;target.destination=null;target.resting=false;target.journey=null;target.clash=null;target.hiddenFarm=null;target.manaRestGoal=null;if(target.isPlayer)target.auto=false;target.rooted=0;target.cocooned=0;target.stunned=0;target.silenced=0;target.silenceRank=null;target.wounded=0;target.woundRank=null;target.rootDuration=0;if(!target.isMob&&target.mapId==='spiders')target.spiderLockUntil=eventActive(this)?this.time+(this.spiderEvent.phase==='boss'?SPIDER_EVENT.bossReentry:SPIDER_EVENT.reentry):0;
- if(target.isMob){clearMobAggro(target);target.returningHome=false;}
+ if(target.isMob){
+  clearMobAggro(target);target.returningHome=false;
+  if(killer===this.player)tutorialMobKilled(this,killer);
+ }
  else{delete target.buffs?.absoluteDefense;delete target.buffs?.ghostForm;delete target.buffs?.songLife;}
  if(target.isMob&&deathMap===DUNGEON_MAP){dungeonMobDefeated(this,target,killer);return true;}
  if(!target.isMob&&target.mapId==='crypt')target.cryptLockUntil=cryptActive(this)?this.time+(this.cryptEvent.phase==='boss'?CRYPT_EVENT.bossReentry:CRYPT_EVENT.reentry):0;
@@ -457,7 +470,7 @@ export class Simulation{
  const map=this.terrains[deathMap],pvp=!!map?.pvp,entries=[...target.contributors].filter(([id])=>this.allActors.some(a=>a.id===id&&a.mapId===deathMap));
  if(!killer.isMob){killer.totalKills++;if(target.isMob)killer.mobKills++;}
  const rates=new Map(entries.map(([id])=>{const a=this.allActors.find(a=>a.id===id);return[id,rewardRates(a,map,target)];}));
- for(const[id,base]of splitReward(MOB_XP(target.level),entries)){const a=this.allActors.find(a=>a.id===id);this.awardXp(a,Math.floor(base*rates.get(id).xp*(target.isMob?(MOB_TYPES[target.type].xpFactor||1):1)));a.kills++;}
+ for(const[id,base]of splitReward(MOB_XP(target.level),entries)){const a=this.allActors.find(a=>a.id===id);const xp=Math.floor(base*rates.get(id).xp*(target.isMob?(MOB_TYPES[target.type].xpFactor||1):1));this.awardXp(a,xp);if(target.isMob&&a===this.player)masteryProgress(this,xp>0?{monsterLevel:target.level}:{});a.kills++;}
  if(target.isMob){
   const egg=target.type==='goldEgg';
   const gold=egg?target.level*4*(lateEvent(this)?.kills||0):mobGoldReward(target,this.rng);
@@ -476,6 +489,7 @@ export class Simulation{
  }
  else{onLateActorDeath(this,target);delete target.ellieWoundUntil;target.deaths++;if(!killer.isMob&&killer.clanId&&killer.clanId!==target.clanId){target.clanDeaths++;target.deathPain++;}if(pvp&&!killer.isMob){killer.pvpKills=(killer.pvpKills||0)+1;killer.pvpPoints=(killer.pvpPoints||0)+target.level;this.emit('pvpKill',{actor:killer,victim:target,...recordClanPvp(this,killer,target,killerLevel)}); }
   if(target.isPlayer&&target.leaderMode)setLeaderControl(this,false);
+  if(target.isPlayer)tutorialDeath(this,target,deathMap);
   this.emit('death',{actor:target});
   if(deathMap===DUNGEON_MAP)dungeonActorDefeated(this,target);
   if(pvp)finishWorldDeath(this,target,killer);
@@ -562,19 +576,26 @@ export class Simulation{
   if(!a.alive)return localize("clan-transfer.character-is-unconscious");
   const id=a.equipment[slot];
   if(!id)return localize("engine.this-slot-is-empty");
-  return a.type==='necromage'&&!itemFor(a,id)?.epic?localize("engine.necromages-can-only-replace-regular-gear"):'';
+  const item=itemFor(a,id);
+  if(a.isPlayer&&slot==='weapon'&&item?.starter)return localize("engine.training-weapon-can-only-be-replaced");
+  return a.type==='necromage'&&!item?.epic?localize("engine.necromages-can-only-replace-regular-gear"):'';
  }
  unequip(a,slot){
   const reason=this.unequipReason(a,slot);
   if(reason){a.actionError=reason;return false;}
   const id=a.equipment[slot];
   if(a.isPlayer&&/^(ring[12]|ear[12]|amulet)$/.test(slot))(a.recentlyUnequippedJewelry??={})[slot]=id;
-  changeBuffs(a,()=>{delete a.equipment[slot];if(slot==='weapon'){a.target=null;a.path=[];a.queuedSkill=null;}});
+  changeBuffs(a,()=>{
+   delete a.equipment[slot];
+   if(itemFor(a,id)?.starter)removeInventoryCopies(a,id,a.inventory[id]);
+   if(slot==='weapon'){a.target=null;a.path=[];a.queuedSkill=null;}
+  });
+  if(APPEARANCE_SLOTS.includes(slot))refreshEquipmentAppearance(a);
   return true;
  }
  skill(id,a=this.player,target=a.target){if(id==='returnTown'&&a.isPlayer&&!a.alive)return this.reviveActor(a);if(!a.alive)return false;if(a.stunned>0&&!['auto','stop'].includes(id)){a.actionError=this.skillReason(id,a,target);return false;}if(id==='auto'){a.auto=!a.auto;if(!a.auto){a.autonomous=false;endSelfDefense(a,{resume:false});if(a.clash?.field)clearOpenClash(a);}a.think=0;return true;}if(id==='returnTown')return this.returnTown(a);if(id==='stop'){delete a.dungeonAutoTravel;a.autonomous=false;endSelfDefense(a,{resume:false});a.manualTarget=null;a.returnCast=null;a.auto=false;a.target=null;a.path=[];a.resting=false;a.restReason='';a.queuedSkill=null;a.destination=null;return true;}if(id==='rest'){a.autonomous=false;if(!canRest(a,this.time)){a.actionError=this.skillReason('rest',a);return false;}a.manualTarget=null;a.returnCast=null;a.auto=false;a.target=null;a.path=[];a.queuedSkill=null;a.destination=null;a.resting=!a.resting;a.restReason=a.resting?'manual':'';return true;}if(id==='attack')return this.requestSkill(id,a,target);const s=SKILLS[id],rank=a.skills[id];if(this.skillReason(id,a,target))return false;if(s.fieldAbility)return castFieldAbility(this,a,id);const factor=skillFactor(rank);
   if(id==='banish')return castBanish(this,a,target);
-  if(isAttackSkill(id)){if(!this.basicAttack(a,id))return false;}else if(DIRECT_COMBAT_SKILLS.includes(id)){if(!this.canAttack(a,target)||distance(a,target)>CLASSES[a.type].range||!applyControl(this,a,target,id))return false;target.target=target.isMob?aggroTarget(this,target,a):target.target;a.mp-=skillMana(id,rank,a);}else if(id==='shieldBlock'){a.buffs.shieldBlock={rank,value:1,left:8*factor};a.mp-=skillMana(id,rank,a);}else if(id==='rapidFire'){a.buffs.rapidFire={rank,value:.5,left:5+rank};a.mp-=skillMana(id,rank,a);}else if(id==='fortress'){a.buffs.fortress={rank,value:factor,left:SKILLS.fortress.duration};a.mp-=skillMana(id,rank,a);}else if(s.buff||id==='heal'){const b=target&&!target.isMob?target:a;if(!this.canSupport(a,b)||distance(a,b)>380)return false;if(s.buff){if(!buffEffect(this,a,b,id))return false;}else if(!healEffect(this,a,b,healPower(a,rank)))return false;a.mp-=skillMana(id,rank,a);this.emit('heal',{actor:b});}else return false;a.cooldowns[id]=s.cd;a.resting=false;return true;}
+  if(isAttackSkill(id)){if(!this.basicAttack(a,id))return false;}else if(DIRECT_COMBAT_SKILLS.includes(id)){if(!this.canAttack(a,target)||distance(a,target)>CLASSES[a.type].range||!applyControl(this,a,target,id))return false;target.target=target.isMob?aggroTarget(this,target,a):target.target;a.mp-=skillMana(id,rank,a);}else if(id==='shieldBlock'){a.buffs.shieldBlock={rank,value:1,left:8*factor};a.mp-=skillMana(id,rank,a);}else if(id==='rapidFire'){a.buffs.rapidFire={rank,value:.5,left:5+rank};a.mp-=skillMana(id,rank,a);}else if(id==='fortress'){a.buffs.fortress={rank,value:factor,left:SKILLS.fortress.duration};a.mp-=skillMana(id,rank,a);}else if(s.buff||id==='heal'){const b=target&&!target.isMob?target:a;if(!this.canSupport(a,b)||distance(a,b)>380)return false;if(s.buff){if(!buffEffect(this,a,b,id))return false;}else if(!healEffect(this,a,b,healPower(a,rank)))return false;a.mp-=skillMana(id,rank,a);this.emit('heal',{actor:b});}else return false;a.cooldowns[id]=skillCooldown(id,rank);a.resting=false;return true;}
  learn(a,id){
   const rank=(a.skills[id]||0)+1;
   if(this.learnReason(a,id))return false;
@@ -675,7 +696,10 @@ export class Simulation{
    quote.clan!==plan.clan||quote.bank!==plan.bank||quote.cash!==plan.cash||
    quote.total!==plan.total||quote.minimum!==plan.minimum||quote.replace!==plan.replace?localize("engine.recruitment-conditions-changed-review-the-new"):'');
   if(reason){this.player.actionError=reason;return false;}
-  return this.#admitClanMember(member,plan.clan,plan.replace,true,this.player,plan.payment);
+  const rank=this.allActors.reduce((n,a)=>n+Number(a!==member&&compareLevelRank(a,member)<0),1);
+  const admitted=this.#admitClanMember(member,plan.clan,plan.replace,true,this.player,plan.payment);
+  if(admitted)masteryHire(this,member,rank);
+  return admitted;
  }
  joinClan(a,id,{recruitment=false,epicPriority=false}={}){
   const clan=this.clans.find(c=>c.id===id);
@@ -781,7 +805,7 @@ export class Simulation{
  }
  update(dt){
   if(this.paused)return;
-  const lookupScope=beginActorLookups(this);try{
+  const lookupScope=beginActorLookups(this),statScope=beginStatReads();try{
   dt=Math.max(0,Math.min(dt,.1));
   if(tournamentLocked(this)){tickTournament(this,dt);return;}
   const previousTime=this.time;
@@ -977,13 +1001,14 @@ export class Simulation{
    tickProjectiles(this,p=>p.mapId==='spiders'||p.mapId==='crypt'&&cryptActive(this)||p.mapId==='castle'&&castleActive(this)?sharedDt:frameStep);delete this.botFarmMaps;
    if(this.player.eliminated&&this.observedId&&actorById(this,this.observedId)?.journey)switchThroneSpectator(this);
    tickWorldJournal(this);
-  }finally{endActorLookups(this,lookupScope);}
+  }finally{endStatReads(statScope);endActorLookups(this,lookupScope);}
  }
- snapshot(){const clean=({navigation,unreachableTargets,taunt,...a})=>({...a,...(isOpenClanRest(a)?{resting:false,restReason:''}:{}),selfDefense:null,target:null,path:[],clash:null,manualTarget:null,farmProfile:null,hiddenFarm:a.hiddenFarm?{...a.hiddenFarm,mob:a.hiddenFarm.mob?clean(a.hiddenFarm.mob):null}:a.hiddenFarm,contributors:[...a.contributors]});return{version:5,rulesPatch:93,walletVersion:WALLET_VERSION,lateEvents:this.lateEvents,dungeons:this.dungeons,rulesHotfix:0,randomState:this.randomSource.snapshot(),issuedBotNames:[...this.issuedBotNames],alliances:this.alliances,agingCheckAt:this.agingCheckAt,retiredBots:this.retiredBots,botDeaths:this.botDeaths,pendingRebirths:this.pendingRebirths,clanGoldBankOnly:this.clanGoldBankOnly,marketCleanupAt:this.marketCleanupAt,marketExpiryCheckAt:this.marketExpiryCheckAt,worldSettings:this.worldSettings,worldJournal:this.worldJournal,townRoamerLimit:this.townRoamerLimit,tournament:snapshotTournament(this),epicHistory:this.epicHistory.map(e=>({...e})),epicInheritance:this.epicInheritance.map(e=>({...e})),epicHistoryStartedAt:this.epicHistoryStartedAt,nextEpicRecord:this.nextEpicRecord,nextMaxLevelOrder:this.nextMaxLevelOrder,castleEvent:this.castleEvent,spiderEvent:this.spiderEvent,cryptEvent:this.cryptEvent,ghostHunt:this.ghostHunt,nextItem:this.nextItem,paused:this.paused,time:this.time,spawnAt:this.spawnAt,nextBot:this.nextBot,nextClan:this.nextClan,nextListing:this.nextListing,actors:this.allActors.map(a=>({...clean(a),...compactInventory(a)})),mobs:this.allMobs.map(clean),clans:this.clans,market:this.market};}
+ snapshot(){return{version:5,rulesPatch:93,walletVersion:WALLET_VERSION,lateEvents:this.lateEvents,dungeons:this.dungeons,tutorial:this.tutorial,mastery:structuredClone(this.mastery),rulesHotfix:0,randomState:this.randomSource.snapshot(),issuedBotNames:[...this.issuedBotNames],alliances:this.alliances,agingCheckAt:this.agingCheckAt,retiredBots:this.retiredBots,botDeaths:this.botDeaths,pendingRebirths:this.pendingRebirths,clanGoldBankOnly:this.clanGoldBankOnly,marketCleanupAt:this.marketCleanupAt,marketExpiryCheckAt:this.marketExpiryCheckAt,worldSettings:this.worldSettings,worldJournal:this.worldJournal,townRoamerLimit:this.townRoamerLimit,tournament:snapshotTournament(this),epicHistory:this.epicHistory.map(e=>({...e})),epicInheritance:this.epicInheritance.map(e=>({...e})),epicHistoryStartedAt:this.epicHistoryStartedAt,nextEpicRecord:this.nextEpicRecord,nextMaxLevelOrder:this.nextMaxLevelOrder,castleEvent:this.castleEvent,spiderEvent:this.spiderEvent,cryptEvent:this.cryptEvent,ghostHunt:this.ghostHunt,nextItem:this.nextItem,paused:this.paused,time:this.time,spawnAt:this.spawnAt,nextBot:this.nextBot,nextClan:this.nextClan,nextListing:this.nextListing,...snapshotWorldRuntime(this),clans:this.clans,market:this.market};}
  restore(s){if(!s||![3,4,5].includes(s.version)||!Array.isArray(s.actors)||!s.actors.some(a=>a.id==='player'))return false;const defaults=this.allMobs;
  if(validRandomState(s.randomState))this.rng=this.randomSource=worldRandom(s.randomState);
- const hydrate=({navigation,unreachableTargets,enchantTargets,...a})=>{const base=actorV4State(),r=random([...a.id].reduce((n,c)=>n*31+c.charCodeAt(0),40)),traits={...Object.fromEntries(Object.keys(TRAITS).map(k=>[k,1+Math.floor(r()*10)])),...a.traits};return{...base,...a,gender:['male','female'].includes(a.gender)?a.gender:DEFAULT_GENDER[a.type],joinClanEvents:a.joinClanEvents!==false,autoTargetMode:['pve','pvp','both'].includes(a.autoTargetMode)?a.autoTargetMode:'mixed',safeFarm:!!a.safeFarm,needsRecovery:!!a.needsRecovery,resting:a.cocooned>0||a.stunned>0?false:a.resting,restReason:a.cocooned>0||a.stunned>0?'':restCode(a.restReason),...compactInventory(a),traits,createdAt:Number.isFinite(a.createdAt)?a.createdAt:null,economyModel:a.economyModel||Object.keys(ECONOMY_MODELS)[Math.floor(r()*4)],totalKills:a.totalKills??a.kills??0,auto:a.isPlayer&&!a.alive?false:a.auto,returnCast:null,skills:a.awaitingClass?{}:{returnTown:1,...a.skills},selfDefense:null,queuedSkill:null,target:null,manualTarget:null,path:[],clash:null,farmProfile:null,contributors:new Map(a.contributors||[])};};
- this.allActors=s.actors.map(hydrate);this.player=this.allActors.find(a=>a.id==='player');normalizePlayerAuto(this.player);for(const a of this.allActors){restoreAuctionReserve(a,s.walletVersion);a.clanGoldContributed=a.clanId?Math.max(0,a.clanGoldContributed||0):0;a.clanPvpPoints=a.clanId?Math.max(0,a.clanPvpPoints||0):0;const seed=[...a.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,53);a.enchantAI=[1,2,3].includes(a.enchantAI)&&s.rulesPatch>=53?a.enchantAI:1+seed%3;a.autonomous=!!a.isPlayer&&!!a.autonomous;if(a.autonomous&&!a.alive&&!Number.isFinite(a.autonomyReviveAt))a.autonomyReviveAt=(s.time||0)+30;}this.allMobs=(s.mobs||[]).map(({navigation,unreachableTargets,taunt,...a})=>({...a,name:MOB_TYPES[a.type]?.name??a.name,target:null,taunt:null,path:[],contributors:new Map(a.contributors||[])}));for(const mapId of Object.keys(MAPS).filter(k=>!MAPS[k].city))if(!this.allMobs.some(m=>m.mapId===mapId))this.allMobs.push(...defaults.filter(m=>m.mapId===mapId));
+ this.tutorial=restoreTutorial(s.tutorial);this.mastery=null;
+ const hydrate=({navigation,unreachableTargets,enchantTargets,targetId,clashIndex,...a})=>{const base=actorV4State(),r=random([...a.id].reduce((n,c)=>n*31+c.charCodeAt(0),40)),traits={...Object.fromEntries(Object.keys(TRAITS).map(k=>[k,1+Math.floor(r()*10)])),...a.traits};return{...base,...a,gender:['male','female'].includes(a.gender)?a.gender:DEFAULT_GENDER[a.type],joinClanEvents:a.joinClanEvents!==false,autoTargetMode:['pve','pvp','both'].includes(a.autoTargetMode)?a.autoTargetMode:'mixed',safeFarm:!!a.safeFarm,needsRecovery:!!a.needsRecovery,resting:a.cocooned>0||a.stunned>0?false:a.resting,restReason:a.cocooned>0||a.stunned>0?'':restCode(a.restReason),...compactInventory(a),traits,createdAt:Number.isFinite(a.createdAt)?a.createdAt:null,economyModel:a.economyModel||Object.keys(ECONOMY_MODELS)[Math.floor(r()*4)],totalKills:a.totalKills??a.kills??0,auto:a.isPlayer&&!a.alive?false:a.auto,returnCast:null,skills:a.awaitingClass?{}:{returnTown:1,...a.skills},selfDefense:null,queuedSkill:null,target:null,manualTarget:null,path:[],clash:null,farmProfile:null,contributors:new Map(a.contributors||[])};};
+ this.allActors=s.actors.map(hydrate);this.player=this.allActors.find(a=>a.id==='player');normalizePlayerAuto(this.player);for(const a of this.allActors){restoreAuctionReserve(a,s.walletVersion);a.clanGoldContributed=a.clanId?Math.max(0,a.clanGoldContributed||0):0;a.clanPvpPoints=a.clanId?Math.max(0,a.clanPvpPoints||0):0;const seed=[...a.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,53);a.enchantAI=[1,2,3].includes(a.enchantAI)&&s.rulesPatch>=53?a.enchantAI:1+seed%3;a.autonomous=!!a.isPlayer&&!!a.autonomous;if(a.autonomous&&!a.alive&&!Number.isFinite(a.autonomyReviveAt))a.autonomyReviveAt=(s.time||0)+30;}this.allMobs=(s.mobs||[]).map(({navigation,unreachableTargets,taunt,targetId,clashIndex,...a})=>({...a,name:MOB_TYPES[a.type]?.name??a.name,target:null,taunt:null,path:[],contributors:new Map(a.contributors||[])}));if(!s.runtime)for(const mapId of Object.keys(MAPS).filter(k=>!MAPS[k].city))if(!this.allMobs.some(m=>m.mapId===mapId))this.allMobs.push(...defaults.filter(m=>m.mapId===mapId));
  for(const k of ['time','spawnAt','nextBot','nextClan','nextListing','nextItem','clans','market'])if(s[k]!==undefined)this[k]=s[k];
  this.worldSettings=normalizeWorldSettings(s.worldSettings);this.botDeaths=Number.isSafeInteger(s.botDeaths)&&s.botDeaths>=0?s.botDeaths:0;this.pendingRebirths=rebirthWorld(this)&&Array.isArray(s.pendingRebirths)?structuredClone(s.pendingRebirths):[];this.leaderOrder=null;
  this.worldJournal=restoreWorldJournal(s.worldJournal,this.allActors,this.time);
@@ -1022,9 +1047,13 @@ export class Simulation{
    delete a.cooldowns?.absoluteDefense;
   }
  }
- restoreLateEvents(this,s.lateEvents);if(lateEvent(this)?.kind!=='gold')restoreClosedBeetlePit(this);
+ restoreLateEvents(this,s.lateEvents,{keepIntent:!!s.runtime});if(lateEvent(this)?.kind!=='gold')restoreClosedBeetlePit(this);
  restoreDungeons(this,s.dungeons);
- this.detailMaps=new Set([this.player.mapId]);if(this.player.eliminated&&!tournamentLocked(this))switchThroneSpectator(this);return true;}
+ restoreWorldRuntime(this,s);
+ restoreMastery(this,s.mastery);
+ for(const actor of [...this.allActors,...(this.tournamentArena?.allActors||[])])refreshEquipmentAppearance(actor);
+ if(this.player.eliminated&&!tournamentLocked(this)&&!this.observedId)switchThroneSpectator(this);
+ return true;}
 }
 
 // All ordinary mutations stop during mandatory spectating; arena clones keep
@@ -1040,3 +1069,17 @@ const admission=Simulation.prototype.clanJoinPlan;
 Simulation.prototype.clanJoinPlan=function(...args){const reason=tournamentActionReason(this);return reason?{reason,replace:null}:admission.apply(this,args);};
 const enchant=Simulation.prototype.enchant;
 Simulation.prototype.enchant=function(...args){const reason=tournamentActionReason(this);return reason?{ok:false,reason}:enchant.apply(this,args);};
+
+for(const name of ['buy','buyListing','equip','enchant','learn','setClass']){
+ const original=Simulation.prototype[name];
+ Simulation.prototype[name]=function(...args){
+  const result=original.apply(this,args);
+  const actor=name==='learn'?args[0]:name==='setClass'?this.player:args[0];
+  if(actor===this.player&&result&&(name!=='enchant'||result.success)){
+   if(name==='learn'||name==='setClass')masterySkills(this,actor);
+   masteryGear(this,actor);
+   if(name==='setClass')masteryLevelRank(this);
+  }
+  return result;
+ };
+}

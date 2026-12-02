@@ -67,7 +67,8 @@ export const skillFactor=rank=>1+.1*(rank-1);
 SKILLS.returnTown={name:localize("app.return-to-town"),mp:0,cd:0,level:1,cast:8,universal:true};
 export const skillLevel=(id,rank)=>['mentalProtection','immortalWarrior','banish','songHeroes','puppets'].includes(id)?rank*50-5:rank<=1?1:(rank-1)*5;
 export const skillPrice=(id,rank)=>10*skillLevel(id,rank)*(SKILLS[id]?.priceMultiplier??1);
-export const skillCooldown=(id,rank=1)=>id==='songRecovery'?91-rank:SKILLS[id]?.cd||0;
+export const disablingShotDuration=(rank=1)=>Math.min(10,4+Math.floor(rank/5));
+export const skillCooldown=(id,rank=1)=>id==='disablingShot'?Math.max(15,30-rank*.5):id==='songRecovery'?91-rank:SKILLS[id]?.cd||0;
 export const skillMana=(id,rank=1,a=null)=>SKILLS[id]?.mpPercent?Math.ceil((a?stats(a).maxMp:100)*SKILLS[id].mpPercent):Math.ceil((SKILLS[id]?.mp||0)*(1+.03*Math.max(0,rank-1)));
 export function gearPower(a,epicBonus=0){
  let power=0;
@@ -175,26 +176,32 @@ const songEffectText={
  songHeroes:buff=>`${localize("app.attack")}${Math.round(buff.value*100)}${localize("rules.percent-defense")}${Math.round(buff.value*100)}%`,
  songLife:buff=>`${localize("rules.resurrects-with")} ${buff.rank*2}${localize("rules.percent-hp-and-mp")}`
 };
-export function activeEffects(a){
+const timedEffectInfo={mentalProtection:b=>['◇',localize("rules.mental-protection"),`${localize("rules.debuff-absorption")} ${b.charges??b.rank} ${localize("app.of")} ${b.rank} ${localize("rules.charges-left")}`],absoluteDefense:b=>['⬡',localize("rules.absolute-defense"),localize("rules.damage-from-other-characters-is-halved")],health:b=>['✚',localize("inspection-ui.health"),`${localize("rules.maximum-hp")}${Math.round(b.value*100)}%`],windwalk:b=>['➤',localize("rules.quick-step"),`${localize("rules.speed")}${Math.round(b.value*100)}%`],rapidFire:b=>['↟',localize("rules.rapid-fire"),localize("rules.attack-speed-50-percent")],shieldBlock:b=>['▣',localize("rules.shield-block"),localize("rules.fully-absorbs-the-next-hit")],might:b=>['⚔',localize("rules.might"),`${localize("app.attack")}${Math.round(b.value*100)}%`],shield:b=>['◇',localize("rules.ward"),`${localize("app.defense")}${Math.round(b.value*100)}%`],fortress:b=>['▣',localize("rules.fortitude"),`${localize("app.defense")}${Math.round(b.value*100)}`]};
+// Icons share the full effect list's eligibility and order, without tooltip formatting.
+const timedEffectIcons={mentalProtection:'◇',absoluteDefense:'⬡',health:'✚',windwalk:'➤',rapidFire:'↟',shieldBlock:'▣',might:'⚔',shield:'◇',fortress:'▣'};
+export function activeEffects(a){return effectRows(a,false);}
+export function activeEffectIcons(a){return effectRows(a,true);}
+function effectRows(a,iconsOnly){
   const rows=[];
   if(a.type==='necromage'&&a.puppetMasterId){
     const master=a.puppetMasterId===a.id;
-    rows.push({id:master?'puppetMaster':'puppet',icon:master?'♛':'◇',name:master?localize("rules.puppet-master"):localize("rules.puppet"),rank:master?a.skills.puppets:null,left:null,permanent:true,mapIcon:master,description:master?localize("rules.incoming-damage-is-split-among-clan"):localize("rules.takes-damage-for-the-master-on")});
+    rows.push(iconsOnly?(master?'♛':'◇'):{id:master?'puppetMaster':'puppet',icon:master?'♛':'◇',name:master?localize("rules.puppet-master"):localize("rules.puppet"),rank:master?a.skills.puppets:null,left:null,permanent:true,mapIcon:master,description:master?localize("rules.incoming-damage-is-split-among-clan"):localize("rules.takes-damage-for-the-master-on")});
   }
-  if(a.type==='bard'&&a.songLifeSpent)rows.push({id:'songLifeSpent',icon:'♪',name:SKILLS.songLife.name,left:null,permanent:true,ready:false,mapIcon:false,description:localize("rules.recharges-in-town")});
-  if(!a.isMob&&a.type==='warrior'&&a.skills?.immortalWarrior)rows.push({id:'immortalWarrior',icon:'♜',name:localize("rules.immortal-warrior"),rank:a.skills.immortalWarrior,left:null,permanent:true,ready:!!a.immortalReady,description:(localize("rules.prevents-death-and-restores") + " ")+(30*a.skills.immortalWarrior)+(localize("rules.percent-of-maximum-hp") + " ")+(a.immortalReady?localize("rules.charge-ready-dispel-cannot-remove-it"):localize("rules.charge-spent-replenishes-in-town"))});
+  if(a.type==='bard'&&a.songLifeSpent)rows.push(iconsOnly?'♪':{id:'songLifeSpent',icon:'♪',name:SKILLS.songLife.name,left:null,permanent:true,ready:false,mapIcon:false,description:localize("rules.recharges-in-town")});
+  if(!a.isMob&&a.type==='warrior'&&a.skills?.immortalWarrior)rows.push(iconsOnly?'♜':{id:'immortalWarrior',icon:'♜',name:localize("rules.immortal-warrior"),rank:a.skills.immortalWarrior,left:null,permanent:true,ready:!!a.immortalReady,description:(localize("rules.prevents-death-and-restores") + " ")+(30*a.skills.immortalWarrior)+(localize("rules.percent-of-maximum-hp") + " ")+(a.immortalReady?localize("rules.charge-ready-dispel-cannot-remove-it"):localize("rules.charge-spent-replenishes-in-town"))});
   for(const[id,b]of Object.entries(a.buffs||{})){
-    if(b.left>0&&Object.hasOwn(songEffectText,id))rows.push({id,icon:'♪',name:SKILLS[id].name,description:songEffectText[id](b),rank:b.rank,left:b.left});
-    if(b.left>0&&id==='ghostForm')rows.push({id,icon:'◈',name:SKILLS[id].name,description:SKILLS[id].description,rank:b.rank,left:b.left});
-    const info={mentalProtection:['◇',localize("rules.mental-protection"),`${localize("rules.debuff-absorption")} ${b.charges??b.rank} ${localize("app.of")} ${b.rank} ${localize("rules.charges-left")}`],absoluteDefense:['⬡',localize("rules.absolute-defense"),localize("rules.damage-from-other-characters-is-halved")],health:['✚',localize("inspection-ui.health"),`${localize("rules.maximum-hp")}${Math.round(b.value*100)}%`],windwalk:['➤',localize("rules.quick-step"),`${localize("rules.speed")}${Math.round(b.value*100)}%`],rapidFire:['↟',localize("rules.rapid-fire"),localize("rules.attack-speed-50-percent")],shieldBlock:['▣',localize("rules.shield-block"),localize("rules.fully-absorbs-the-next-hit")],might:['⚔',localize("rules.might"),`${localize("app.attack")}${Math.round(b.value*100)}%`],shield:['◇',localize("rules.ward"),`${localize("app.defense")}${Math.round(b.value*100)}%`],fortress:['▣',localize("rules.fortitude"),`${localize("app.defense")}${Math.round(b.value*100)}`]}[id];
-    if(info&&b.left>0)rows.push({id,icon:info[0],name:info[1],description:info[2],rank:(id==='mentalProtection'?b.charges??b.rank:b.rank)||(id==='fortress'?Math.round((b.value-1)*10)+1:1),left:b.left});
+    if(b.left>0&&Object.hasOwn(songEffectText,id))rows.push(iconsOnly?'♪':{id,icon:'♪',name:SKILLS[id].name,description:songEffectText[id](b),rank:b.rank,left:b.left});
+    if(b.left>0&&id==='ghostForm')rows.push(iconsOnly?'◈':{id,icon:'◈',name:SKILLS[id].name,description:SKILLS[id].description,rank:b.rank,left:b.left});
+    const icon=timedEffectIcons[id];
+    const info=b.left>0&&typeof icon==='string'?(iconsOnly?icon:timedEffectInfo[id](b)):null;
+    if(info&&b.left>0)rows.push(iconsOnly?info:{id,icon:info[0],name:info[1],description:info[2],rank:(id==='mentalProtection'?b.charges??b.rank:b.rank)||(id==='fortress'?Math.round((b.value-1)*10)+1:1),left:b.left});
   }
-  if(a.cocooned>0)rows.push({id:'cocoon',icon:'◉',name:localize("app.spider-cocoon"),description:localize("rules.prevents-movement-and-resting-attacks-and"),left:a.cocooned});
-  const rootLeft=a.rootDuration??(a.cocooned>0?0:a.rooted);if(rootLeft>0)rows.push({id:'root',icon:'⌁',name:localize("rules.roots"),description:localize("rules.prevents-movement-attacks-and-skills-can"),rank:a.rootRank||null,left:rootLeft});
-  if(a.stunned>0)rows.push({id:'stun',icon:'✹',name:localize("rules.stun"),description:localize("rules.prevents-movement-attacks-and-skills"),left:a.stunned});
-  if(a.wounded>0)rows.push({id:'wound',icon:'✚',name:localize("rules.wound"),description:localize("rules.healing-from-skills-potions-and-hp"),rank:a.woundRank||null,left:a.wounded});
-  if(a.silenced>0)rows.push({id:'silence',icon:'⊘',name:localize("rules.silence"),description:localize("rules.active-skills-disabled-basic-attacks-and"),rank:a.silenceRank||null,left:a.silenced});
-  if(a.weaken?.left>0)rows.push({id:'weaken',icon:'↓',name:localize("rules.weakening"),description:localize("rules.combat-level")+a.weaken.rank+localize("rules.rewards-use-true-level"),rank:a.weaken.rank,left:a.weaken.left});
+  if(a.cocooned>0)rows.push(iconsOnly?'◉':{id:'cocoon',icon:'◉',name:localize("app.spider-cocoon"),description:localize("rules.prevents-movement-and-resting-attacks-and"),left:a.cocooned});
+  const rootLeft=a.rootDuration??(a.cocooned>0?0:a.rooted);if(rootLeft>0)rows.push(iconsOnly?'⌁':{id:'root',icon:'⌁',name:localize("rules.roots"),description:localize("rules.prevents-movement-attacks-and-skills-can"),rank:a.rootRank||null,left:rootLeft});
+  if(a.stunned>0)rows.push(iconsOnly?'✹':{id:'stun',icon:'✹',name:localize("rules.stun"),description:localize("rules.prevents-movement-attacks-and-skills"),left:a.stunned});
+  if(a.wounded>0)rows.push(iconsOnly?'✚':{id:'wound',icon:'✚',name:localize("rules.wound"),description:localize("rules.healing-from-skills-potions-and-hp"),rank:a.woundRank||null,left:a.wounded});
+  if(a.silenced>0)rows.push(iconsOnly?'⊘':{id:'silence',icon:'⊘',name:localize("rules.silence"),description:localize("rules.active-skills-disabled-basic-attacks-and"),rank:a.silenceRank||null,left:a.silenced});
+  if(a.weaken?.left>0)rows.push(iconsOnly?'↓':{id:'weaken',icon:'↓',name:localize("rules.weakening"),description:localize("rules.combat-level")+a.weaken.rank+localize("rules.rewards-use-true-level"),rank:a.weaken.rank,left:a.weaken.left});
   return rows;
 }
 export function setBonuses(type,tier,count){const quality=+tier===3?1:.3;return{defense:count>=2?(.12+(count>=5&&type==='heavy'?.2:0))*quality:0,hp:count>=4?.15*quality:0,attack:count>=5&&type==='cloth'?.18*quality:0,speed:count>=5&&type==='light'?.12*quality:0,attackSpeed:count>=5&&type==='light'?.10:0};}
@@ -202,6 +209,14 @@ export function bonusDescription(b){return Object.entries({defense:localize("app
 export function setDescription(s){const[type,grade,tier]=s.key.split('_');return({cloth:localize("rules.cloth-2"),light:localize("rules.leather-2"),heavy:localize("rules.steel-2")}[type]||'')+(" " + localize("rules.set") + " ")+GRADES[+grade]+'-'+QUALITIES[+tier]+' · '+s.count+'/5: '+bonusDescription(setBonuses(type,+tier,s.count));}
 export function itemSetDescription(i){if(!i.armor||i.tier<2)return'';return(localize("rules.set-2") + " ")+[2,4,5].map(count=>count+(" " + localize("rules.pieces") + " ")+bonusDescription(setBonuses(i.armor,i.tier,count))).join('; ');}
 const statsCache=new WeakMap();
+let validatedGear=null;
+export function beginStatReads(){
+ const previous=validatedGear;
+ validatedGear=new WeakSet();
+ return previous;
+}
+export function endStatReads(previous){validatedGear=previous;}
+export function invalidateStats(actor){statsCache.delete(actor);}
 export function stats(a,at){
  const {type,level,equipment,gearInstances,buffs,skills}=a;
  const heroicHealth=type==='warrior'?skills?.heroicHealth||0:0;
@@ -214,13 +229,14 @@ export function stats(a,at){
  if(cached&&cached.type===type&&cached.level===level&&cached.heroicHealth===heroicHealth&&
     cached.health===health&&cached.might===might&&cached.shield===shield&&
     cached.windwalk===windwalk&&cached.fortress===fortress){
+  if(validatedGear?.has(cached.gear)&&cached.equipment===equipment&&cached.gearInstances===gearInstances)return cached.value;
   let index=0,matches=true;
   for(const slot in equipment){
    if(!Object.hasOwn(equipment,slot))continue;
    const id=equipment[slot],instance=gearInstances?.[id],entry=cached.gear[index++];
    if(!entry||entry.slot!==slot||entry.id!==id||entry.baseId!==instance?.baseId||entry.enchant!==instance?.enchant){matches=false;break;}
   }
-  if(matches&&index===cached.gear.length)return cached.value;
+  if(matches&&index===cached.gear.length){validatedGear?.add(cached.gear);return cached.value;}
  }
  const gear=Object.entries(equipment).map(([slot,id])=>{
   const instance=gearInstances?.[id];
@@ -229,7 +245,8 @@ export function stats(a,at){
  const value=calculateStats(a,{might,shield,windwalk});
  for(const set of value.sets)Object.freeze(set);
  Object.freeze(value.sets);Object.freeze(value);
- statsCache.set(a,{type,level,heroicHealth,health,might,shield,windwalk,fortress,gear,value});
+ statsCache.set(a,{type,level,heroicHealth,health,might,shield,windwalk,fortress,gear,equipment,gearInstances,value});
+ validatedGear?.add(gear);
  return value;
 }
 function calculateStats(a,{might,shield,windwalk}){const c=CLASSES[a.type];let hpPercent=0,mpBonus=0,mpPercent=0,gearAttackSpeed=0,attackBonus=0,defenseBonus=0,defense=0,attack=c.damage+(a.level-1)*1.3+(itemFor(a,a.equipment.weapon)?.attack||0),hp=c.hp+(a.level-1)*18,groups={};for(const [slot,id] of Object.entries(a.equipment)){const item=itemFor(a,id);if(!item||slot==='weapon')continue;hp+=item.hpBonus||0;hpPercent+=item.hpPercent||0;mpBonus+=item.mpBonus||0;mpPercent+=item.mpPercent||0;gearAttackSpeed+=item.attackSpeedBonus||0;attackBonus+=item.attackBonus||0;defenseBonus+=item.defenseBonus||0;defense+=(item.defense||0)*(item.armor&&item.armor!==c.armor?.75:1);if(item.armor&&item.tier>=2){const key=[item.armor,item.grade,item.tier].join('_');groups[key]=(groups[key]||0)+1;}}

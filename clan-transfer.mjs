@@ -1,3 +1,5 @@
+import{applyBotClanAlchemy}from'./necromancy.mjs';
+import{masteryClan,masteryGear}from'./mastery.mjs';
 import{t as localize}from'./language/index.mjs';
 import{MAPS}from'./world.mjs';
 import{deathWorld}from'./world-survival.mjs';
@@ -58,7 +60,7 @@ function deliverEpic(sim,clan,record,result,fromVault=false){
  contributeClanGold(sim,clan,a,result.selection.paid,'auction');
  a.coins=0;if(!a.isPlayer)a.auctionBank=0;a.clanPvpPoints=0;
  addCopy(a,record);
- a.clanOfficerId=clan.id;
+ a.clanOfficerId=clan.id;if(a===sim.player)masteryClan(sim);
  const entry={...itemEntry(sim,record,i),actorId:a.id,actorName:a.name,...result.selection};
  recordClanAuction(clan,entry,{fromVault});
  clan.lastAuction={...entry,transfer:true};
@@ -68,8 +70,9 @@ function deliverEpic(sim,clan,record,result,fromVault=false){
  if(!a.isPlayer){
   const slot=bestEquipSlot(a,i);
   if(compareEquipment(i,itemFor(a,a.equipment[slot]))>0)sim.equip(a,record.item,slot);
-  equipOwnedEpics(sim,a);a.clanTransferPending=true;
+  equipOwnedEpics(sim,a);applyBotClanAlchemy(sim,a,record.item);a.clanTransferPending=true;
  }
+ if(a===sim.player)masteryGear(sim,a);
  sim.emit('clanTransfer',{actor:a,donor:record.fromActorId,clan:clan.id,item:record.item,paid:result.selection.paid});
 }
 
@@ -175,9 +178,9 @@ export function inheritEquipment(sim,clan,owner,members,listings){
     transfers.push({...entry,actorId:actor.id,actorName:actor.name});
     if(item.epic){
      const promoted=!isClanOfficer(actor,clan);
-     actor.clanOfficerId=clan.id;
+     actor.clanOfficerId=clan.id;if(actor===sim.player)masteryClan(sim);
      recordEpicInheritance(sim,clan,entry,actor,1,promoted);
-     if(!actor.isPlayer)actor.clanTransferPending=true;
+     if(!actor.isPlayer){applyBotClanAlchemy(sim,actor,record.item);actor.clanTransferPending=true;}
      cascadeEpicReplacement(sim,clan,actor,replaced,base);
     }
     transferred=true;break;

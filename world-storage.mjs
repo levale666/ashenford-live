@@ -28,11 +28,15 @@ export function createWorldStorage({idb=globalThis.indexedDB,local=()=>globalThi
  return{
   async flush(){return Promise.allSettled([...pending]);},
   async load(){
-   let legacy=null,current=null,readError;
+   let legacy=null,current=null,readError,databaseError;
    try{const raw=local().getItem(key);if(raw)legacy=JSON.parse(raw);}catch(e){readError=e;}
-   try{current=await readDb();}catch(e){if(idb)throw e;}
+   try{current=await readDb();}catch(e){if(idb)databaseError=e;}
    const state=current&&(!legacy||(current.savedAt||0)>=(legacy.savedAt||0))?current:legacy;
-   lastStamp=state?.savedAt||0;if(!state&&readError&&idb)throw readError;return state;
+   if(!state){
+    if(databaseError)throw databaseError;
+    if(readError&&idb)throw readError;
+   }
+   lastStamp=state?.savedAt||0;return state;
   },
   save(state){
    const value=structuredClone({...state,savedAt:lastStamp=Math.max(Date.now(),lastStamp+1)});

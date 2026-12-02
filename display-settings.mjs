@@ -6,9 +6,12 @@ import{WORLD_POPULATION_MAX}from'./world-settings.mjs';
 export const DISPLAY_DEFAULTS=Object.freeze({
  allyClan:false,enemyClan:true,allyName:true,enemyName:true,enemyLevelsOnly:false,
  compactHero:false,compactMap:false,compactAssist:false,pauseBeforeEvent:false,confirmFlaggedLeaderTravel:false,
- showAssist:false,showParty:true,showMap:true,showJournal:true,showHero:true,
- hideAllyBuffs:false,hideOtherBuffs:false,hideBuffsOnHover:false
+ showMastery:true,showMasteryTracker:true,showAssist:false,showParty:true,showMap:true,showJournal:true,showHero:true,showPerformance:false,
+ hideAllyBuffs:true,hideOtherBuffs:true,hideBuffsOnHover:true,
+ hideShieldAura:true,hideWindwalkAura:true,simplifiedCharacters:false
 });
+export const BUFF_DISPLAY_VERSION=1;
+const BUFF_DISPLAY_FLAGS=['hideAllyBuffs','hideOtherBuffs','hideBuffsOnHover','hideShieldAura','hideWindwalkAura'];
 export const DISPLAY_LABELS={allyClan:localize("display-settings.ally-clan"),enemyClan:localize("display-settings.enemy-clan"),allyName:localize("display-settings.ally-name"),enemyName:localize("display-settings.enemy-name"),enemyLevelsOnly:localize("display-settings.enemy-levels-only")};
 export const DEFAULT_AUTOSAVE_SECONDS=60;
 export const MAX_AUTOSAVE_SECONDS=3600;
@@ -35,10 +38,12 @@ export function normalizeJournalAlerts(saved){
 
 export function normalizeDisplaySettings(saved){
  const flags=Object.fromEntries(Object.entries(DISPLAY_DEFAULTS).map(([key,value])=>[key,typeof saved?.[key]==='boolean'?saved[key]:value]));
+ // Reset old visual preferences once; subsequent manual choices remain intact.
+ if(saved?.buffDisplayVersion!==BUFF_DISPLAY_VERSION)for(const key of BUFF_DISPLAY_FLAGS)flags[key]=true;
  const heroPanelMode=saved?.heroPanelMode==='controls'?'controls':'standard';
  const dungeonPreferences=Object.fromEntries(['automaticFloors','pauseBetweenRooms','pauseBetweenFloors','expandRosters'].map(key=>
   [key,saved?.dungeonPreferences?.[key]===true]));
- return {...flags,heroPanelMode,autosaveSeconds:normalizeAutosaveSeconds(saved?.autosaveSeconds),journalAlerts:normalizeJournalAlerts(saved?.journalAlerts),dungeonPreferences};
+ return {...flags,buffDisplayVersion:BUFF_DISPLAY_VERSION,heroPanelMode,autosaveSeconds:normalizeAutosaveSeconds(saved?.autosaveSeconds),journalAlerts:normalizeJournalAlerts(saved?.journalAlerts),dungeonPreferences};
 }
 
 export function showActorLabels(viewer,actor,settings=DISPLAY_DEFAULTS,terrain,names,hovered=false,sim=null){

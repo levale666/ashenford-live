@@ -1,3 +1,5 @@
+import{applyBotClanAlchemy}from'./necromancy.mjs';
+import{masteryClan}from'./mastery.mjs';
 import{removeInventoryCopies}from'./inventory-counts.mjs';
 import{recordEpicAward}from'./epic-history.mjs';
 import{ITEMS,itemFor,itemStat,compareEquipment,itemBaseId,compatibleItem,freeCount,bestEquipSlot,epicFamily,gearPower}from'./rules.mjs';
@@ -58,6 +60,7 @@ export function claimPvpEpics(sim,killer,victim){
  }
  if(received.length){
   equipOwnedEpics(sim,killer);
+  for(const entry of received)applyBotClanAlchemy(sim,killer,entry.item);
   sim.emit('pvpEpicLoot',{actor:killer,victimId:victim.id,victimName:victim.name,items:received});
  }
  return received;
@@ -71,11 +74,11 @@ export function giveEpic(sim,clan,baseId,{store=true,journalAwards=null,tourname
   contributeClanGold(sim,clan,a,result.selection.paid,'auction');
   a.coins=0;if(!a.isPlayer)a.auctionBank=0;a.clanPvpPoints=0;
   a.inventory[baseId]=(a.inventory[baseId]||0)+1;
-  a.clanOfficerId=clan.id;
+  a.clanOfficerId=clan.id;if(a===sim.player)masteryClan(sim);
   (a.clanEpicRewards??={})[baseId]=clan.id;
   clan.lastAuction={at:sim.time,item:baseId,actorId:a.id,actorName:a.name,...result.selection,...tournament};
   recordClanAuction(clan,clan.lastAuction,{fromVault:!store});
-  equipOwnedEpics(sim,a);a.clanTransferPending=true;
+  equipOwnedEpics(sim,a);applyBotClanAlchemy(sim,a,baseId);a.clanTransferPending=true;
   sim.emit('epicAuction',{actor:a,clan:clan.id,item:baseId,paid:result.selection.paid});
  }else if(clan&&store){
   clan.epicVault??={};clan.epicVault[baseId]=(clan.epicVault[baseId]||0)+1;

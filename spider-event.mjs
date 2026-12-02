@@ -80,8 +80,9 @@ export function tickSpiderEvent(sim){
  const e=sim.spiderEvent;
  if(e.phase==='waiting'&&!e.suspended){
   if(sim.time>=e.nextAt)startSpiderEvent(sim);
-  else if(sim.pauseBeforeEvent&&e.cycle===0&&!e.pausedBeforeStart&&e.nextAt-sim.time<=60){
-   e.pausedBeforeStart=true;
+  else if(sim.pauseBeforeEvent&&e.pausedBeforeCycle!==e.cycle+1&&
+          !(e.cycle===0&&e.pausedBeforeStart)&&e.nextAt-sim.time<=60){
+   e.pausedBeforeCycle=e.cycle+1;
    sim.paused=true;
   }
  }

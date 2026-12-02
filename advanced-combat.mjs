@@ -1,5 +1,5 @@
 import{bindDoppelganger}from'./final-mobs.mjs';
-import{CLASSES,SKILLS,MOB_TYPES,stats,skillFactor,skillMana,skillMatches}from'./rules.mjs';
+import{CLASSES,SKILLS,MOB_TYPES,stats,skillFactor,skillMana,skillMatches,skillCooldown,disablingShotDuration}from'./rules.mjs';
 import{mobHealth}from'./mob-rules.mjs';
 import{markPvp}from'./rest-policy.mjs';
 import{changeBuffs}from'./actor-effects.mjs';
@@ -60,7 +60,7 @@ export function applyControl(sim,a,b,id,at=sim.time){
  // A resisted or absorbed cast still counts as a valid, paid use.
  if(!rollDebuff(sim,a,b,id,rank,at))return true;
  if(id==='disablingShot'){
-  b.stunned=5;b.path=[];b.moving=false;b.returnCast=null;b.queuedSkill=null;
+  b.stunned=disablingShotDuration(rank);b.path=[];b.moving=false;b.returnCast=null;b.queuedSkill=null;
  }else if(id==='root'){
   b.rootDuration=SKILLS.root.base*skillFactor(rank);b.rootRank=rank;b.rooted=Math.max(b.rootDuration,b.cocooned||0);
  }else if(id==='cocoon'){
@@ -138,7 +138,7 @@ export function resetOnKill(a){if(a?.type==='archer'&&a.skills?.killReset)for(co
 export function numericalAttack(sim,a,b,id=null,at=sim.time){
  if(a.stunned>0||id&&!canUse(a,id))return 0;
  const roll=rollAttack(sim,a,b,id,at);
- if(id){a.mp-=skillMana(id,a.skills[id],a);a.cooldowns[id]=SKILLS[id].cd;}
+ if(id){a.mp-=skillMana(id,a.skills[id],a);a.cooldowns[id]=skillCooldown(id,a.skills[id]);}
  a.attackSerial++;a.cooldown=attackPeriod(a);
  return sim.hit(a,b,roll.damage,b.generation,roll.pierce,false,at,roll);
 }

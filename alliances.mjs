@@ -1,5 +1,5 @@
 import{t as localize}from'./language/index.mjs';
-import{isEllieMap}from'./late-event-policy.mjs';
+import{isEllieMap,lateMapActive}from'./late-event-policy.mjs';
 import{isClanOfficer}from'./clan-policy.mjs';
 import{DUNGEON_MAP,sameDungeonInstance}from'./dungeon-rules.mjs';
 
@@ -9,6 +9,9 @@ const pairFights=ALLIANCE_BOSS_ORDER.length-1;
 const knownWinner=id=>id===null||Object.hasOwn(ALLIANCE_LABELS,id);
 const opposingFaction=faction=>faction==='strong'?'weak':'strong';
 const validClanId=id=>Number.isSafeInteger(id)&&id>0;
+const OPTION_KEYS=['fieldAllies','jointDungeons'];
+const validClanOptions=options=>!!options&&typeof options==='object'&&!Array.isArray(options)&&
+ Object.entries(options).every(([key,value])=>OPTION_KEYS.includes(key)&&typeof value==='boolean');
 
 function validPendingCycle(cycle){
  return Number.isFinite(cycle.at)&&cycle.at>=0&&knownWinner(cycle.faction)&&cycle.faction!==null&&
@@ -26,7 +29,9 @@ export function validAlliances(state){
  return !!mapping&&!Array.isArray(state.clans)&&typeof state.clans==='object'&&
   mapping.every(([id,group])=>/^[1-9]\d*$/.test(id)&&group!==null&&knownWinner(group))&&validWins&&
   (state.independent==null||Array.isArray(state.independent)&&state.independent.every(validClanId))&&
-  (state.pendingCycle==null||validPendingCycle(state.pendingCycle));
+  (state.pendingCycle==null||validPendingCycle(state.pendingCycle))&&
+  (state.clanOptions==null||typeof state.clanOptions==='object'&&!Array.isArray(state.clanOptions)&&
+   Object.entries(state.clanOptions).every(([id,options])=>/^[1-9]\d*$/.test(id)&&validClanOptions(options)));
 }
 
 export function foundAlliances(sim){
@@ -90,6 +95,41 @@ export function restoreAlliances(sim,saved){
  }else foundAlliances(sim);
 }
 
+export function allianceClanOptions(sim,clanId=sim.player?.clanId){
+ const options=sim.alliances?.clanOptions?.[clanId];
+ return Object.fromEntries(OPTION_KEYS.map(key=>[key,options?.[key]===true]));
+}
+
+export function canManageAllianceOptions(sim){
+ const clan=sim.clans.find(c=>c.id===sim.player?.clanId);
+ return !!(sim.worldSettings?.alliances&&sim.alliances?.clans[clan?.id]&&canChooseAllianceCycle(sim,clan));
+}
+
+export function setAllianceOption(sim,key,value,clanId=sim.player?.clanId){
+ if(!OPTION_KEYS.includes(key)||typeof value!=='boolean'||clanId!==sim.player?.clanId||!canManageAllianceOptions(sim))return false;
+ const options=allianceClanOptions(sim,clanId);
+ (sim.alliances.clanOptions??={})[clanId]={...options,[key]:value};
+ return true;
+}
+
+export function sameAlliance(sim,first,second){
+ const clans=sim.worldSettings?.alliances&&sim.alliances?.clans;
+ return !!(first&&second&&clans?.[first]&&clans[first]===clans[second]);
+}
+
+export function jointDungeonAllies(sim,clanId,otherClanId){
+ return !!(clanId!==otherClanId&&sim.alliances?.clanOptions?.[clanId]?.jointDungeons&&sameAlliance(sim,clanId,otherClanId));
+}
+
+function ordinaryAllianceMap(sim,mapId){
+ if(sim.isTournamentArena||mapId==='tournamentArena'||mapId===DUNGEON_MAP||
+    ['shadowArena','shadowApproach','beetlePit'].includes(mapId)||lateMapActive(sim,mapId))return false;
+ if(mapId==='spiders')return sim.spiderEvent?.phase==='waiting';
+ if(mapId==='crypt')return sim.cryptEvent?.phase==='waiting';
+ if(mapId==='castle')return sim.castleEvent?.phase==='empty';
+ return true;
+}
+
 export function allianceEventMap(sim,mapId){
  if(!sim.worldSettings?.alliances||!sim.alliances)return false;
  if(isEllieMap(sim,mapId))return true;
@@ -98,9 +138,10 @@ export function allianceEventMap(sim,mapId){
 }
 
 export function allianceAllies(sim,a,b){
- if(!a?.clanId||!b?.clanId||a.clanId===b.clanId||a.mapId!==b.mapId||!allianceEventMap(sim,a.mapId))return false;
- const faction=sim.alliances.clans[a.clanId];
- return !!faction&&faction===sim.alliances.clans[b.clanId];
+ if(!a?.clanId||!b?.clanId||a.clanId===b.clanId||a.mapId!==b.mapId||!sameAlliance(sim,a.clanId,b.clanId))return false;
+ if(allianceEventMap(sim,a.mapId))return true;
+ const options=sim.alliances.clanOptions;
+ return !!((options?.[a.clanId]?.fieldAllies||options?.[b.clanId]?.fieldAllies)&&ordinaryAllianceMap(sim,a.mapId));
 }
 
 export const alliedClans=(sim,a,b)=>a?.mapId===DUNGEON_MAP&&b?.mapId===DUNGEON_MAP

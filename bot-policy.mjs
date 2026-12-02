@@ -1,3 +1,4 @@
+import{applyBotClanAlchemy}from'./necromancy.mjs';
 import{t as localize}from'./language/index.mjs';
 import{transferBotSurplus}from'./clan-transfer.mjs';
 import{armImmortal}from'./immortal-warrior.mjs';
@@ -119,9 +120,10 @@ export function shopPriorities(sim,a){
   choices.sort((x,y)=>y.score-x.score||x.cost-y.cost);const pick=choices[0];if(!pick||pick.score<=0)break;let done=false;
   if(pick.kind==='skill')done=sim.learn(a,pick.id);
   else{
-   const old=a.equipment[pick.slot];
-   done=freeCount(a,pick.id)>0||!!(pick.offer?sim.buyListing(a,pick.offer):sim.buy(a,pick.id));
+   const old=a.equipment[pick.slot],owned=freeCount(a,pick.id)>0;
+   done=owned||!!(pick.offer?sim.buyListing(a,pick.offer):sim.buy(a,pick.id));
    if(done)done=sim.equip(a,pick.id,pick.slot);
+   if(done&&!owned)applyBotClanAlchemy(sim,a,a.equipment[pick.slot]);
    if(done&&old&&!itemFor(a,old)?.starter&&!a.pendingListings.includes(old))a.pendingListings.push(old);
   }
   if(!done)break;a.economyDecision={model:a.economyModel,kind:pick.kind,id:pick.id,at:sim.time};

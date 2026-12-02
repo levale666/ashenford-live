@@ -3,6 +3,28 @@ import{actorDisplayName}from'./hero-appearance.mjs';
 import{tournamentFormatName}from'./tournament-rules.mjs';
 import{ITEMS,MOB_TYPES,GRADES,QUALITIES}from'./rules.mjs';import{itemIcon}from'./icons.mjs';import{escapeHtml as esc}from'./ui-presentation.mjs';
 import{ALLIANCE_LABELS}from'./alliances.mjs';
+import{epicHistoryRevision}from'./epic-history.mjs';
+const orderedHistory=new WeakMap();
+export function epicHistoryPage(sim,kind='awards',page=0){
+ const source=(kind==='inheritance'?sim.epicInheritance:sim.epicHistory)||[];
+ const revision=epicHistoryRevision(sim);
+ let cached=orderedHistory.get(source);
+ if(!cached||cached.revision!==revision||cached.length!==source.length){
+  const records=kind==='inheritance'?[...source].reverse().sort((a,b)=>b.at-a.at):[...source].sort((a,b)=>b.at-a.at||b.id-a.id);
+  cached={revision,length:source.length,records,vault:records.filter(e=>e.status==='vault').length};
+  orderedHistory.set(source,cached);
+ }
+ const pageSize=40,pages=Math.max(1,Math.ceil(source.length/pageSize));
+ page=Math.max(0,Math.min(pages-1,Math.floor(page)||0));
+ return {...cached,records:cached.records.slice(page*pageSize,(page+1)*pageSize),page,pages};
+}
+function historyPaging(view){
+ if(view.pages===1)return'';
+ const button=(label,page,disabled)=>'<button data-do="epicPage" data-value="'+page+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
+ return '<div class="toolbar">'+button(localize("app.newer"),view.page-1,view.page===0)+
+  '<span>'+localize("app.page")+' '+(view.page+1)+' / '+view.pages+'</span>'+
+  button(localize("app.older"),view.page+1,view.page===view.pages-1)+'</div>';
+}
 export function worldTimestamp(time){const n=Math.max(0,Math.floor(time||0));return[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':');}
 const departureLabels={oldAge:localize("epic-history-ui.died-of-old-age"),pvp:localize("epic-history-ui.killed-in-pvp")};
 const historyLink=(name,action,id,born)=>'<button class="history-link" data-do="'+action+'" data-value="'+esc(id)+'"'+
@@ -32,12 +54,12 @@ function historicalClan(clan,id,name){
  return id==null?localize("app.no-clan"):unavailable(name||localize("app.clan"),localize("epic-history-ui.clan-dissolved"));
 }
 
-export function epicHistoryMarkup(sim){
- const records=[...(sim.epicHistory||[])].sort((a,b)=>b.at-a.at||b.id-a.id);
+export function epicHistoryMarkup(sim,page=0){
+ const view=epicHistoryPage(sim,'awards',page),records=view.records;
  const note=("<p class=\"epic-history-note\">" + localize("epic-history-ui.drop-and-recipient-history-times-are") + "</p>");
  if(!records.length)return note+("<p class=\"notification\">" + localize("epic-history-ui.no-epic-drops-yet") + "</p>");
  const cycles=new Set(sim.tournament?.history?.map(result=>result.cycle));
- return note+'<p>'+records.length+(" " + localize("epic-history-ui.entries-in-storage") + " ")+records.filter(e=>e.status==='vault').length+'</p>'+epicAwardTable(sim,records,cycles);
+ return note+'<p>'+view.length+(" " + localize("epic-history-ui.entries-in-storage") + " ")+view.vault+'</p>'+historyPaging(view)+epicAwardTable(sim,records,cycles);
 }
 export function epicAwardTable(sim,records,tournamentLinks=new Set()){
  const actors=new Map(sim.allActors.map(actor=>[actor.id,actor])),clans=new Map(sim.clans.map(clan=>[clan.id,clan]));
@@ -56,10 +78,10 @@ export function epicAwardTable(sim,records,tournamentLinks=new Set()){
  return html+'</tbody></table></div>';
 }
 
-export function epicInheritanceMarkup(sim){
+export function epicInheritanceMarkup(sim,page=0){
  if(!sim.epicInheritance.length)return ("<p class=\"notification\">" + localize("epic-history-ui.no-epic-inheritance-records-yet") + "</p>");
  const actors=new Map(sim.allActors.map(actor=>[actor.id,actor])),clans=new Map(sim.clans.map(clan=>[clan.id,clan]));
- const records=[...sim.epicInheritance].reverse().sort((a,b)=>b.at-a.at);
+ const view=epicHistoryPage(sim,'inheritance',page),records=view.records;
  const rows=records.map(e=>{
   const item=esc(historicalItemName(e.baseId,e.name,e.enchant))+(e.count>1?' ×'+e.count:'');
   const recipient=e.actorId?historicalActor(actors.get(e.actorId),e.actorName,e.actorDeparture,e.at,e.actorId):("<span class=\"muted\">" + localize("epic-history-ui.item-lost") + "</span>");
@@ -67,5 +89,5 @@ export function epicInheritanceMarkup(sim){
    historicalClan(clans.get(e.clanId),e.clanId,e.clanName)+'</td><td>'+unavailable(actorDisplayName({id:e.fromActorId,name:e.fromActorName}),departureLabels.oldAge)+'</td><td>'+
    recipient+(e.officerPromoted?("<small>" + localize("epic-history-ui.promoted-to-officer") + "</small>"):'')+'</td></tr>';
  }).join('');
- return ("<div class=\"rating-table-scroll\"><table class=\"rating-table epic-history-table\"><thead><tr><th>" + localize("app.world-time") + "</th><th>" + localize("epic-history-ui.item") + "</th><th>" + localize("app.clan") + "</th><th>" + localize("epic-history-ui.from") + "</th><th>" + localize("epic-history-ui.recipient") + "</th></tr></thead><tbody>")+rows+'</tbody></table></div>';
+ return historyPaging(view)+("<div class=\"rating-table-scroll\"><table class=\"rating-table epic-history-table\"><thead><tr><th>" + localize("app.world-time") + "</th><th>" + localize("epic-history-ui.item") + "</th><th>" + localize("app.clan") + "</th><th>" + localize("epic-history-ui.from") + "</th><th>" + localize("epic-history-ui.recipient") + "</th></tr></thead><tbody>")+rows+'</tbody></table></div>';
 }

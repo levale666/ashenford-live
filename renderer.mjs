@@ -7,12 +7,13 @@ import{DUNGEON_MAP,DUNGEON_MENTOR,DUNGEON_TOWN,sameDungeonInstance}from'./dungeo
 import{dungeonWindow,dungeonsEnabled}from'./dungeons.mjs';
 import{portalAvailable}from'./maps-v050.mjs';
 import{heroAsset,DEFAULT_GENDER,genderFor,LEGACY_REST_CLASSES,NEW_HERO_ASSETS}from'./hero-appearance.mjs';
+import{equipmentAsset}from'./equipment-appearance.mjs';
 import{buildingAssetKey,mobAssetKey,sceneAssetKeys}from'./scene-assets.mjs';
 import{clamp,distance,random}from'./world.mjs';
 import{CLASSES}from'./engine.mjs';
 import{MAP_COLORS,mapRelation,clanColor,actorNameColor,actorHealthColor,inSquad,mapActors}from'./map-presentation.mjs';
 import{DISPLAY_DEFAULTS,showActorLabels,showOverheadEffects}from'./display-settings.mjs';
-import{MOB_TYPES,SHOPS,activeEffects}from'./rules.mjs';
+import{MOB_TYPES,SHOPS,activeEffectIcons}from'./rules.mjs';
 export async function loadImage(src){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error(`${localize("renderer.failed-to-load")} ${src}`));i.src=src;});}
 // Identify complete silhouettes instead of clipping long weapons at grid boundaries.
 export function buildAtlas(image,cols=6,rows=4){
@@ -53,6 +54,15 @@ export function buildAtlas(image,cols=6,rows=4){
   const walkHeights=frames.filter((_,i)=>i%cols<3).map(f=>f.h).sort((a,b)=>a-b);
   return{image,frames,baseHeight:walkHeights[(walkHeights.length/2)|0],cols};
 }
+export function buildCharacterAtlas(image){
+ const atlas=buildAtlas(image,6,5),frames=atlas.frames.slice(24,28),heights=frames.map(f=>f.h).sort((a,b)=>a-b);
+ const walking=atlas.frames.slice(0,24).filter((_,i)=>i%6<3).map(f=>f.h).sort((a,b)=>a-b);
+ // All usable frames have their own cropped canvases; discard the two empty
+ // cells and avoid retaining the full decoded sheet solely for those cells.
+ return{frames:atlas.frames.slice(0,28),baseHeight:walking[6],cols:6,
+  rest:{frames,cols:4,baseHeight:heights[2]}};
+}
+const characterAsset=(actor,settings)=>settings?.simplifiedCharacters===false?equipmentAsset(actor):heroAsset(actor);
 export function sceneryAtlas(image){
   const cuts=[0,.42,.655,1],temp=document.createElement('canvas');temp.width=image.width;temp.height=image.height;
   const c=temp.getContext('2d',{willReadFrequently:true});c.drawImage(image,0,0);const d=c.getImageData(0,0,temp.width,temp.height).data,frames=[];
@@ -230,19 +240,21 @@ export class Renderer{
     this.label(SHOPS[n.shop],n.x,n.y-(flight?148:115),flight?'#a3ffff':mentor?'#e0c2ff':'#f0dd98',flight?18:mentor?15:12);
     if(!mentor)this.label(flight?localize("renderer.free-travel-between-towns"):localize("renderer.trade"),n.x,n.y+22,flight?'#f7e6a3':'#d0dbba',flight?14:10);}
   frameFor(a,mob=false){
-    const key=mob?mobAssetKey(a.type):heroAsset(a),loaded=this.assets[key];
+    const baseKey=mob?mobAssetKey(a.type):heroAsset(a),key=mob?baseKey:characterAsset(a,this.displaySettings);
+    const advanced=!mob&&key!==baseKey,loaded=this.assets[key]||(advanced?this.assets[baseKey]:null);
+    if(!this.assets[key])this.assetLoader?.request(key);
     if(!mob&&a.resting){
-      const newer=NEW_HERO_ASSETS.indexOf(key);
+      if(advanced&&this.assets[key]?.rest){const rest=this.assets[key].rest;return{atlas:rest,frame:rest.frames[a.dir||0],flip:false};}
+      const newer=NEW_HERO_ASSETS.indexOf(baseKey);
       const restKey=newer>=0?'rest_new':genderFor(a)===DEFAULT_GENDER[a.type]?'rest':'rest_alternate';
       const rest=this.assets[restKey],col=newer>=0?newer:LEGACY_REST_CLASSES.indexOf(a.type);
       if(rest&&col>=0)return{atlas:rest,frame:rest.frames[(a.dir||0)*(newer>=0?4:6)+col],flip:false};
       if(!rest)this.assetLoader?.request(restKey);
     }
-    if(!loaded)this.assetLoader?.request(key);
     const atlas=loaded||(mob?this.assets.keltir:null);
     if(!atlas)return null;
     if(atlas.frames.length===1)return {atlas,frame:atlas.frames[0],flip:a.dir===1||a.dir===3};
-    const alternate=!mob&&key!==a.type;
+    const alternate=!mob&&baseKey!==a.type;
     let row=a.dir||0,col=a.moving?Math.floor(a.phase)%3:1,flip=false;
     if(a.attackTime>0){const p=1-a.attackTime/a.attackDuration;col=p<.38?3:p<.75?4:5;
       if(!mob&&!alternate&&['archer','mage'].includes(a.type)&&row>=2&&col!==5)row=row===2?3:2;
@@ -287,14 +299,14 @@ export class Renderer{
     }
     if(allied){c.fillStyle='#0c1712bb';c.fillRect(a.x-24,top+11,48,3);c.fillStyle='#74a7bd';c.fillRect(a.x-24,top+11,48*Math.max(0,a.mp/a.maxMp),3);}
     if(a.buffs?.shieldBlock)this.ellipse(a.x,a.y-40,42,65,null,'#83e6ff',3);
-    if(a.buffs?.windwalk)this.ellipse(a.x,a.y+2,32,10,null,'#ace4c980',2);
-    if(a.buffs?.shield)this.ellipse(a.x,a.y-45,37,60,null,'#b5d8ee90',2);
+    if(a.buffs?.windwalk&&!this.displaySettings.hideWindwalkAura)this.ellipse(a.x,a.y+2,32,10,null,'#ace4c980',2);
+    if(a.buffs?.shield&&!this.displaySettings.hideShieldAura)this.ellipse(a.x,a.y-45,37,60,null,'#b5d8ee90',2);
     if(a.buffs?.fortress)this.ellipse(a.x,a.y-8,32,15,null,'#edc875b0',3);
     if(a.rooted>0)this.ellipse(a.x,a.y-3,30,12,null,'#91b96fb0',3);
     if(mob||showOverheadEffects(this.displaySettings,relation,a===this.hoveredActor)){
       if(a.stunned>0)this.label('✹ ✹ ✹',a.x,a.y-145,'#f5dc78',20);
-      const effects=activeEffects(a);
-      if(effects.length)this.label(effects.map(e=>e.icon).join(' '),a.x,top+22,'#e7d899',14);
+      const effects=activeEffectIcons(a);
+      if(effects.length)this.label(effects.join(' '),a.x,top+22,'#e7d899',14);
     }
     if(a.resting){this.label(localize("renderer.rest"),a.x,a.y+20,'#a6c5ab',9);}
   }
@@ -343,7 +355,7 @@ export class Renderer{
       this.clearRasterCaches();this.mapId=p.mapId;this.dungeonInstance=dungeonInstance;this.camera={x:p.x,y:p.y};this.texts=[];this.effects=[];this.selected=null;this.roadPath=new Path2D();
       for(const road of frameTerrain(this).roads)road.forEach((p,i)=>i?this.roadPath.lineTo(...p):this.roadPath.moveTo(...p));
       this.miniCache=this.makeMap();
-      if(this.assetLoader)for(const key of sceneAssetKeys(this.sim))this.assetLoader.request(key);
+      if(this.assetLoader)for(const key of sceneAssetKeys(this.sim,this.displaySettings))this.assetLoader.request(key);
     }
     if(this.followCamera!==false){
       this.camera.x+=(p.x-this.camera.x)*Math.min(1,dt*7);
@@ -391,9 +403,9 @@ export class Renderer{
     c.restore();this.frameMs=this.frameMs*.95+(performance.now()-before)*.05;
     }finally{this.renderView=previousView;}
   }
-  hudPortrait(canvas,who){const key=JSON.stringify([heroAsset(who),canvas.width,canvas.height]);if(this.hudPortraitCanvas!==canvas||this.hudPortraitKey!==key){this.portrait(canvas,who);this.hudPortraitCanvas=canvas;this.hudPortraitKey=key;}}
+  hudPortrait(canvas,who){const key=JSON.stringify([characterAsset(who,this.displaySettings),canvas.width,canvas.height]);if(this.hudPortraitCanvas!==canvas||this.hudPortraitKey!==key){this.portrait(canvas,who);this.hudPortraitCanvas=canvas;this.hudPortraitKey=key;}}
   portrait(canvas,who,dir=0,col=1){
-    const type=typeof who==='string'?who:heroAsset(who),atlas=this.assets[type],c=canvas.getContext('2d');
+    const type=typeof who==='string'?who:characterAsset(who,this.displaySettings),atlas=this.assets[type],c=canvas.getContext('2d');
     this.portraitRequests??=new WeakMap();
     const request={};this.portraitRequests.set(canvas,request);
     c.clearRect(0,0,canvas.width,canvas.height);
@@ -403,7 +415,7 @@ export class Renderer{
       }).catch(error=>this.assetLoader.onError(type,error));
       return;
     }
-    const f=atlas.frames[dir*6+col],s=Math.min(canvas.width/(f.w+20),canvas.height/(atlas.baseHeight+12));
+    const f=atlas.frames[dir*6+col],s=Math.min(canvas.width/(f.w+20),canvas.height/(Math.max(atlas.baseHeight,f.h)+12));
     c.drawImage(f.image,f.x,f.y,f.w,f.h,canvas.width/2-f.ax*s,canvas.height-8-f.ay*s,f.w*s,f.h*s);
   }
 }

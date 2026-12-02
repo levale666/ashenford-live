@@ -4,6 +4,7 @@ import{CLASSES,GRADES,ITEMS,SKILLS,SLOTS,itemFor,skillLevel,skillMatches}from'./
 import{MAX_ENCHANT,MAX_LEVEL}from'./progression-limits.mjs';
 import{actorNameKey,generateBotName}from'./names.mjs';
 import{genderFor}from'./hero-appearance.mjs';
+import{refreshEquipmentAppearance}from'./equipment-appearance.mjs';
 
 export const FIGHTER_ROSTER_FORMAT='ashenford-tournament-fighters';
 export const MAX_FIGHTERS=1600;
@@ -146,5 +147,6 @@ export function makeTournamentFighter(profile,ordinal){
   actor.inventory[id]=1;
   actor.equipment[slot]=id;
  }
+ refreshEquipmentAppearance(actor);
  return actor;
 }

@@ -56,6 +56,21 @@
   color: #f0d297;
 }
 
+.about-community { margin: 1.1rem 0; }
+.about-discord {
+  display: inline-flex;
+  align-items: center;
+  padding: .7rem 1.2rem;
+  border: 1px solid #c8ac6c;
+  border-radius: 4px;
+  background: #645332;
+  color: #fff0bd;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.about-discord:is(:hover, :focus-visible) { background: #806b40; color: #fff7db; }
+
 #simSettingsDialog {
   box-sizing: border-box;
   width: min(37rem, calc(100vw - 1.5rem));

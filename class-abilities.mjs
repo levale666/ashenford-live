@@ -2,8 +2,9 @@ import{t as localize}from'./language/index.mjs';
 import{SKILLS,SONG_RANGE,MANA_TRANSFER_RANGE,skillCooldown,skillMana,stats,fieldEffect}from'./rules.mjs';
 import{canUse}from'./advanced-combat.mjs';
 import{alliedClans}from'./alliances.mjs';
-import{healEffect}from'./support.mjs';
+import{healEffect,supportCandidates}from'./support.mjs';
 import{DUNGEON_MAP}from'./dungeon-rules.mjs';
+import{actorsOnMap}from'./actor-lookup.mjs';
 
 export {SONG_RANGE};
 const bardSongs=['songLife','songHeroes','songStone','songWind','songRecovery'];
@@ -56,6 +57,7 @@ function manaRecipient(sim,a,candidates){
 export function castFieldAbility(sim,a,id,at=sim.time,candidates=sim.allActors){
  if(!SKILLS[id]?.fieldAbility||!a.alive||!a.equipment.weapon||a.returnCast||!canUse(a,id)||fieldAbilityReason(sim,a,id,at))return false;
  const rank=a.skills[id],cost=skillMana(id,rank,a);
+ if(candidates===sim.allActors)candidates=id==='manaTransfer'?actorsOnMap(sim,a.mapId):supportCandidates(sim,a);
  if(id==='ghostForm'){
   a.hp-=ghostCost(a);
   const left=rank/2;
@@ -118,7 +120,7 @@ export function autoFieldAbility(sim,a,at=sim.time,{candidates=sim.allActors}={}
 export function availableLifeSong(sim,target,at=sim.time){
  if(target.isMob||(!target.clanId&&target.mapId!==DUNGEON_MAP)||target.retiredLife||target.journey)return null;
  let best=null;
- for(const bard of sim.allActors){
+ for(const bard of supportCandidates(sim,target)){
   if(bard.type!=='bard'||bard===target||!bard.alive||bard.songLifeSpent||!activeRank(bard,'songLife',at)||!nearby(sim,bard,target,SONG_RANGE))continue;
   if(!best||bard.buffs.songLife.rank>best.buffs.songLife.rank)best=bard;
  }
