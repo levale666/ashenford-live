@@ -50,12 +50,12 @@ export function showActorLabels(viewer,actor,settings=DISPLAY_DEFAULTS,terrain,n
  if(hovered)return LABELS[actor.clanId?3:1];
  if(sim?.isTournamentArena&&names&&settings.enemyLevelsOnly)return LEVEL_ONLY;
  const relation=mapRelation(viewer,actor,terrain.pvp,sim);
- if(relation==='self')return LABELS[1];
+ if(relation==='self')return LABELS[1+(names&&actor.clanId&&settings.allyClan?2:0)];
  if(!names)return LABELS[0];
  if(settings.enemyLevelsOnly&&(relation==='clanEnemy'||relation==='other'))return LEVEL_ONLY;
  const allied=relation==='ally'||relation==='alliance';
  const name=allied?settings.allyName:settings.enemyName;
- const clan=!!actor.clanId&&terrain.biome!=='arena'&&(allied?settings.allyClan:settings.enemyClan);
+ const clan=!!actor.clanId&&(allied?settings.allyClan:settings.enemyClan);
  return LABELS[(name?1:0)+(clan?2:0)];
 }
 

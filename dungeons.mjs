@@ -23,7 +23,7 @@ import{recordDungeonGathering}from'./world-journal.mjs';
 import{restoreDungeonResources,trainBotDungeonUpgrades,validDungeonUpgrades}from'./dungeon-upgrades.mjs';
 import{
  DUNGEON_MAP,DUNGEON_TOWN,DUNGEON_ENTRANCE,DUNGEON_ENTRANCE_RADIUS,DUNGEON_PARTY_SIZE,
- DUNGEON_MIN_LEVEL,DUNGEON_GATHER_SECONDS,DUNGEON_GATHER_MARKS,DUNGEON_CLOSE_LEAD,DUNGEON_CLOSE_SECONDS,
+ DUNGEON_MIN_LEVEL,DUNGEON_GATHER_SECONDS,DUNGEON_GATHER_MARKS,DUNGEON_CLOSE_LEAD,DUNGEON_CLOSE_SECONDS,DUNGEON_EXIT_LEAD,
  DUNGEON_ROOMS,DUNGEON_ROOM_TYPES,DUNGEON_BOSS,dungeonFloorOf,dungeonMobStats
 }from'./dungeon-rules.mjs';
 
@@ -93,7 +93,8 @@ export function dungeonWindow(sim){
  const remaining=dungeonsEnabled(sim)?secondsUntilSpider(sim):null;
  const open=remaining!==null&&remaining>DUNGEON_CLOSE_LEAD;
  const closing=remaining!==null&&remaining<=DUNGEON_CLOSE_LEAD&&remaining>DUNGEON_CLOSE_LEAD-DUNGEON_CLOSE_SECONDS;
- return {open,closing,remaining:open?remaining-DUNGEON_CLOSE_LEAD:closing?remaining-DUNGEON_CLOSE_LEAD+DUNGEON_CLOSE_SECONDS:0};
+ return {open,closing,remaining:open?remaining-DUNGEON_CLOSE_LEAD:closing?remaining-DUNGEON_CLOSE_LEAD+DUNGEON_CLOSE_SECONDS:0,
+  exitRemaining:remaining===null?0:Math.max(0,remaining-DUNGEON_EXIT_LEAD)};
 }
 
 function shuffle(sim,actors){

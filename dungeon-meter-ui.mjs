@@ -5,12 +5,14 @@ import{escapeHtml}from'./ui-presentation.mjs';
 import{actorById}from'./actor-lookup.mjs';
 import{actorDisplayName}from'./hero-appearance.mjs';
 import{setText,setHTML,setProperty,setAttribute}from'./ui-diff.mjs';
+import{bindListResize}from'./hud-resize.mjs';
 
 export function bindDungeonMeter(hud,game,assist){
  const find=id=>hud.querySelector('#'+id),handle=find('dungeonMeterHandle'),body=find('dungeonMeterBody');
  const number=new Intl.NumberFormat(localeTag(),{maximumFractionDigits:0});
  const rate=new Intl.NumberFormat(localeTag(),{maximumFractionDigits:1});
  const key='ashenford-dungeon-meter';
+ bindListResize(find('resizeDungeonMeter'),find('dungeonMeterRows'),'ashenford-dungeon-meter-height');
  let kind='damage',position=null,collapsed=false,drag=null;
  try{
   const saved=JSON.parse(localStorage.getItem(key));
@@ -23,6 +25,14 @@ export function bindDungeonMeter(hud,game,assist){
   const point={x:Math.max(0,Math.min(x,game.clientWidth-hud.offsetWidth)),
    y:Math.max(0,Math.min(y,game.clientHeight-hud.offsetHeight-8))};
   hud.style.left=Math.round(point.x)+'px';hud.style.top=Math.round(point.y)+'px';
+  hud.style.setProperty('--meter-top',Math.round(point.y)+'px');
+  const gameBottom=game.getBoundingClientRect().bottom;
+  let clearance=8;
+  for(const control of game.querySelectorAll('.bottom-center,.world-controls')){
+   const box=control.getBoundingClientRect(),left=game.getBoundingClientRect().left+point.x;
+   if(box.height&&box.left<left+hud.offsetWidth&&box.right>left)clearance=Math.max(clearance,gameBottom-box.top+8);
+  }
+  hud.style.setProperty('--meter-bottom',Math.round(clearance)+'px');
   return point;
  };
  const fit=()=>{

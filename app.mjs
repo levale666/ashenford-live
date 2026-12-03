@@ -22,9 +22,10 @@ import{actorHealthColor,mapRelation}from'./map-presentation.mjs';
 import{ALLIANCE_BOSS_ORDER,ALLIANCE_LABELS,bossDamageGroups,allianceCycleDecision,pauseAllianceDecision,chooseAllianceCycle,setAllianceOption}from'./alliances.mjs';
 import{worldBossHpPerLevel}from'./mob-rules.mjs';
 import{lateEventMarkup,lateAlert,lateEventPanelState}from'./late-event-ui.mjs';
-import{DUNGEON_TABS,dungeonPanelMarkup,dungeonPanelState,dungeonHud,dungeonTrainingMarkup,dungeonRoomChoiceMarkup,dungeonProfileUpgradesMarkup}from'./dungeon-ui.mjs';
+import{DUNGEON_TABS,dungeonPanelMarkup,dungeonPanelState,dungeonHud,dungeonExitCountdown,dungeonTrainingMarkup,dungeonRoomChoiceMarkup,dungeonProfileUpgradesMarkup}from'./dungeon-ui.mjs';
 import{dungeonGateHit}from'./dungeon-art.mjs';
 import{bindDungeonMeter}from'./dungeon-meter-ui.mjs';
+import{bindTargetEffectTooltips,targetResourceText}from'./target-hud-ui.mjs';
 import{DUNGEON_BOSS,DUNGEON_MAP,DUNGEON_MENTOR,DUNGEON_TOWN,sameDungeonInstance}from'./dungeon-rules.mjs';
 import{DUNGEON_UPGRADES,learnDungeonUpgrade}from'./dungeon-upgrades.mjs';
 import{dungeonWindow,dungeonsEnabled,dungeonPartyOf,dungeonRoomChoice,chooseDungeonRoom,createHeroDungeon,joinHeroDungeon,editHeroDungeon,leaveHeroDungeon,launchHeroDungeon,requestDungeonTravel,canExitHeroDungeon,exitHeroDungeon,takeDungeonLeadership,shopDungeonParty}from'./dungeons.mjs';
@@ -198,6 +199,7 @@ bindListResize($('resizeAllies'),$('alliesList'),'ashenford-allies-height');
 bindListResize($('resizeAssist'),$('assistRows'),'ashenford-assist-height');
 fitHudDocks($('game'));
 const updateDungeonMeter=bindDungeonMeter($('dungeonMeter'),$('game'),$('assistHud'));
+const targetEffects=bindTargetEffectTooltips($('targetBuffs'));
 let targetHudClosed=false;
 function updateClashStatus(){const label=tournamentLocked(sim)?'':leaderStatus(sim,sim.viewActor)||clashSummary(sim,sim.viewActor);setProperty($('clashStatus'),'hidden',!label);setText($('clashStatus'),label);}
 function updateSpiderEntryStatus(){
@@ -315,10 +317,14 @@ bindSettingsTabs($('settingsTabs'));
 mountLanguageSettings($('languageSettings'),saveWorldLanguage);
 mountAbout($('aboutSettings'));
 $('displayLabelSettings').insertAdjacentHTML('beforeend',Object.entries(DISPLAY_LABELS).map(([key,label])=>'<label><input type="checkbox" name="'+key+'"> '+label+'</label>').join(''));
+$('displayLabelSettings').insertAdjacentHTML('beforeend','<p class="muted">'+localize('display-settings.tournament-levels-only-hint')+'</p>');
 $('appearanceSettings').onchange=e=>{
  const input=e.target;
  if(input.id==='heroPanelMode')displaySettings.heroPanelMode=input.value;
  else if(input.type==='checkbox')displaySettings[input.name]=input.checked;
+ if(Object.hasOwn(DISPLAY_LABELS,input.name)&&input.checked&&renderer){
+  renderer.names=true;setAttribute($('namesButton'),'aria-pressed','true');
+ }
  if(input.name==='showHero')$('heroPanelMode').disabled=!input.checked;
  storeDisplaySettings();
  if(input.name==='simplifiedCharacters'&&renderer&&$('inspectPortrait')&&panelActor)renderer.portrait($('inspectPortrait'),panelActor);
@@ -883,7 +889,7 @@ function syncDungeonRoomChoice(locked){
  setText(shop,choice.shoppingUsed?localize("dungeon-ui.shopping-complete"):localize("dungeon-ui.party-shopping"));
  if(dialog.open)return;
  setText($('dungeonRouteTitle'),choice.options===null?localize("dungeon-ui.next-room"):localize("index.choose-a-passage"));
- setText($('dungeonRouteDestination'),(localize("app.floor") + " ")+choice.floor+(" " + localize("app.room") + " ")+choice.room);
+ setText($('dungeonRouteDestination'),(localize("app.floor") + " ")+choice.floor+(" " + localize("app.room") + " ")+choice.room+' · '+dungeonExitCountdown(sim));
  setHTML($('dungeonRouteOptions'),dungeonRoomChoiceMarkup(choice));
  open('dungeonRouteDialog');
 }
@@ -1919,7 +1925,7 @@ function updateTargetHud(viewer,locked){
  const hud=$('target'),dock=locked?$('fieldHud'):$('topCenterHud');
  if(hud.parentElement!==dock)dock.append(hud);
  setProperty(hud,'hidden',!target||targetHudClosed);
- if(!target||targetHudClosed)return;
+ if(!target||targetHudClosed){targetEffects.hide();return;}
  const relation=mapRelation(viewer,target,sim.terrain.pvp,sim);
  const role=target.isMob?localize("app.enemy"):relation==='alliance'?localize("app.alliance-ally"):'';
  const clan=sim.clans.find(c=>c.id===target.clanId);
@@ -1931,17 +1937,18 @@ function updateTargetHud(viewer,locked){
  setText($('targetClan'),clan?.name||'');
  setStyle($('targetHealth'),'width',target.hp/target.maxHp*100+'%');
  setStyle($('targetHealth'),'background',actorHealthColor(viewer,target,sim.terrain.pvp,sim));
- setText($('targetHealthValue'),Math.ceil(Math.max(0,target.hp))+' / '+target.maxHp+' HP');
+ setText($('targetHealthValue'),targetResourceText(target.hp,target.maxHp));
  setProperty($('targetManaBar'),'hidden',!!target.isMob);
  if(!target.isMob){
   setStyle($('targetMana'),'width',Math.max(0,Math.min(100,target.mp/Math.max(1,target.maxMp)*100))+'%');
-  setText($('targetManaValue'),Math.floor(Math.max(0,target.mp))+' / '+target.maxMp+' MP');
+  setText($('targetManaValue'),targetResourceText(target.mp,target.maxMp,'MP'));
  }
  setText($('targetDetail'),targetDetail(target));
  setText($('targetAction'),hostile?localize("app.attack-3"):target.isMob?localize("app.unavailable"):localize("app.inspect-2"));
  setProperty($('targetAction'),'disabled',target.isMob&&!hostile);
  setProperty($('supportAction'),'hidden',target.isMob||!hostile);
  setHTML($('targetBuffs'),effectMarkup(target));
+ targetEffects.refresh();
 }
 
 const tutorialCard=$('tutorialHud'),tutorialActions=$('tutorialActions'),tutorialArrow=$('tutorialArrow');
@@ -2433,7 +2440,7 @@ function closeWorldSession(){
  return worldStorage.flush();
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
-$('mapButton').onclick=map;$('portraitButton').onclick=()=>inspect(sim.viewActor);$('ratingsButton').onclick=ratings;$('clansButton').onclick=clans;$('atlasButton').onclick=atlas;$('panelBack').onclick=returnFromInspection;$('serverButton').onclick=server;$('helpButton').onclick=help;$('resetButton').onclick=resetWorld;$('soundButton').onclick=async()=>{const on=await sound.toggle();$('soundButton').textContent=on?'♫':'♪';$('soundButton').setAttribute('aria-label',on?localize("app.mute-music-and-sound"):localize("app.enable-music-and-sound"));};$('zoomIn').onclick=()=>zoom(renderer.zoom+.1);$('zoomOut').onclick=()=>zoom(renderer.zoom-.1);$('namesButton').onclick=()=>renderer.names=!renderer.names;$('dayButton').onclick=()=>renderer.night=!renderer.night;
+$('mapButton').onclick=map;$('portraitButton').onclick=()=>inspect(sim.viewActor);$('ratingsButton').onclick=ratings;$('clansButton').onclick=clans;$('atlasButton').onclick=atlas;$('panelBack').onclick=returnFromInspection;$('serverButton').onclick=server;$('helpButton').onclick=help;$('resetButton').onclick=resetWorld;$('soundButton').onclick=async()=>{const on=await sound.toggle();$('soundButton').textContent=on?'♫':'♪';$('soundButton').setAttribute('aria-label',on?localize("app.mute-music-and-sound"):localize("app.enable-music-and-sound"));};$('zoomIn').onclick=()=>zoom(renderer.zoom+.1);$('zoomOut').onclick=()=>zoom(renderer.zoom-.1);$('namesButton').onclick=()=>{renderer.names=!renderer.names;setAttribute($('namesButton'),'aria-pressed',String(renderer.names));};$('dayButton').onclick=()=>renderer.night=!renderer.night;
 
 $('pauseButton').onclick=()=>{
  if(!ready||worldBusy||warper?.active||dungeonRoomChoice(sim))return;

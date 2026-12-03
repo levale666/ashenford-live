@@ -1,0 +1,21 @@
+#target { box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; overflow: hidden; max-height: calc(100dvh - 220px); }
+#target .target-heading { display: grid; grid-template-columns: minmax(0,1fr) 32px; grid-template-areas: 'name close' 'role close'; gap: 3px 12px; flex: none; align-items: start; }
+#target .target-heading #targetName { grid-area: name; width: auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+#target .target-heading #targetRole { grid-area: role; }
+#target .target-heading #targetClose { grid-area: close; justify-self: end; width: 32px; height: 32px; min-height: 32px; padding: 0; margin: 0; text-align: center; line-height: 30px; }
+#target > p, #target .target-actions { flex: none; overflow-wrap: anywhere; }
+#target .target-bar { flex: none; min-width: 0; width: 100%; height: 20px; overflow: hidden; margin: 8px 0 2px; }
+#target .target-bar em { display: flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; white-space: nowrap; }
+#target #targetBuffs { flex: 0 1 auto; min-height: 0; max-height: min(45dvh,480px); align-content: flex-start; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; padding: 3px 2px 5px; }
+#target #targetBuffs .effect-tile { min-width: 0; max-width: 100%; }
+#target #targetBuffs .effect-tooltip { display: none !important; }
+#target .target-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#target .target-actions button { margin: 0; max-width: 100%; }
+.target-effect-tooltip { position: fixed; z-index: 150; box-sizing: border-box; width: max-content; max-width: min(340px,calc(100vw - 16px)); padding: 12px 14px; color: #eee7cf; background: #14231ffa; border: 1px solid #c6b07b; border-radius: 3px; box-shadow: 0 4px 16px #0009; font: 15px/1.5 Manrope,Arial,sans-serif; overflow-wrap: anywhere; pointer-events: none; }
+.target-effect-tooltip strong { display: block; margin-bottom: 5px; color: #f1da9d; font-size: 16px; }
+.target-effect-tooltip[hidden] { display: none; }
+.dungeon-meter { display: flex; flex-direction: column; overflow: hidden; max-height: calc(100% - var(--meter-top,0px) - var(--meter-bottom,8px)); }
+.dungeon-meter header, .dungeon-meter-tabs, .dungeon-meter-summary { flex: none; }
+#dungeonMeterBody { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+#dungeonMeterRows { flex: 1 1 auto; min-height: 36px; height: var(--hud-list-height,360px); max-height: none; }
+#resizeDungeonMeter { flex: 0 0 16px; min-height: 16px; border-radius: 0; }

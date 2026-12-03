@@ -319,7 +319,8 @@ export class Renderer{
     if(showName||visibility.level)this.label(showName?actorDisplayName(actor)+' ['+actor.level+']':String(actor.level),actor.x,detailsTop,actorNameColor(viewer,actor,terrain.pvp,this.sim),hovered?13:11);
     if(visibility.clan){
       const clan=this.sim.clans.find(c=>c.id===actor.clanId);
-      if(clan)this.label('‹'+clan.name+'›',actor.x,detailsTop-(showName?21:0),clanColor(viewer,actor,!!terrain.pvp,this.sim),hovered?15:13);
+      const name=clan?.name||(this.showTeamLabels?localize('tournament-sim-app.team')+' '+actor.clanId:'');
+      if(name)this.label('‹'+name+'›',actor.x,detailsTop-(showName?21:0),clanColor(viewer,actor,!!terrain.pvp,this.sim),hovered?15:13);
     }
   }
   drawReturn(a){

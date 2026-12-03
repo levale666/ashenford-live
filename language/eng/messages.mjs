@@ -4,7 +4,9 @@ import mastery from './mastery.mjs';
 // Keep message identifiers and placeholders in sync across language packs.
 import equipmentAppearance from './equipment-appearance.mjs';
 import miniPatchV099d from './mini-patch-v099d.mjs';
+import combatV099f from './combat-v099f.mjs';
 export default Object.freeze({
+  ...combatV099f,
   ...miniPatchV099d,
   ...equipmentAppearance,
   ...clanAlchemy,

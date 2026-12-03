@@ -30,11 +30,15 @@ export function fieldAbilityReason(sim,a,id,at=sim.time){
  return'';
 }
 
-function setSong(a,id,rank,at){
+function setSong(a,id,rank,at,extend=false){
  const {basePercent=0,duration}=SKILLS[id];
+ const previous=extend?fieldEffect(a,id,at):null;
+ const added=id==='songHeroes'?(rank+1)*5:id==='songLife'?rank:duration;
+ const remaining=previous?(Number.isFinite(previous.endsAt)?previous.endsAt-at:previous.left):0;
+ rank=Math.max(rank,previous?.rank||0);
  const value=(id==='songHeroes'?rank*30:basePercent+rank)/100;
- const left=id==='songHeroes'?(rank+1)*5:id==='songLife'?rank:duration;
- a.buffs[id]={rank,value,left,startsAt:at,endsAt:at+left};
+ const left=added+remaining;
+ a.buffs[id]={rank,value,left,startsAt:previous?.startsAt??at,endsAt:at+left};
 }
 
 function nearbyLiving(sim,a,candidates,range){
@@ -83,9 +87,8 @@ export function castFieldAbility(sim,a,id,at=sim.time,candidates=sim.allActors){
     if(b!==a)b.mp=Math.min(b.maxMp,b.mp+b.maxMp*fraction);
    }
   }else{
-   const listeners=[a,...allies].filter(b=>activeRank(b,id,at)<rank);
-   if(!listeners.length)return false;
-   for(const listener of listeners)setSong(listener,id,rank,at);
+   // Cast whenever ready. Recipients are checked only here, when the song is sung.
+   for(const listener of [a,...allies])setSong(listener,id,rank,at,true);
   }
  }
  a.mp-=cost;
@@ -106,7 +109,7 @@ export function autoFieldAbility(sim,a,at=sim.time,{candidates=sim.allActors,sav
  if(a.resting||a.stunned>0||a.silenced>0||a.returnCast)return false;
  if(a.type==='bard'){
   if(sim.terrains[a.mapId]?.city||at<(a.nextSongCheckAt??-Infinity))return false;
-  // A nearby stronger song can leave a ready cooldown with no valid recipients.
+  // Bound automatic decisions; an existing stronger song never blocks these casts.
   a.nextSongCheckAt=at+.5;
    for(const id of bardSongs){
     if(saveDungeonSongs&&(id==='songStone'||id==='songHeroes'))continue;

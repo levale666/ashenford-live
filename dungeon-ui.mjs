@@ -255,11 +255,15 @@ export function dungeonPanelMarkup(sim,button,tab='own',expandOwn=false){
  return nav+(tab==='parties'?partiesMarkup(sim,button,expandOwn):ownPartyMarkup(sim,button,expandOwn));
 }
 
+export function dungeonExitCountdown(sim,window=dungeonWindow(sim)){
+ return localize('dungeon-ui.exit-in')+' '+duration(window.exitRemaining);
+}
+
 export function dungeonHud(sim){
  const viewer=sim.viewActor,watchingRoom=viewer.mapId===DUNGEON_MAP,party=watchingRoom?dungeonPartyOf(sim,viewer):null;
  const window=dungeonWindow(sim),notice=sim.dungeons.notice;
  let announcement='';
  if(party&&window.closing)announcement=(localize("dungeon-ui.leaving-the-dungeon-in") + " ")+Math.ceil(window.remaining)+(" " + localize("app.s"));
  else if(window.open&&notice?.until>sim.time&&notice.clanId===sim.player.clanId)announcement=localize("dungeon-ui.your-clan-is-forming-a-dungeon");
- return {announcement,status:party?(localize("app.floor") + " ")+party.floor+(" " + localize("app.room") + " ")+party.room+(localize("dungeon-ui.5-enemies") + " ")+party.remaining:''};
+ return {announcement,status:party?(localize("app.floor") + " ")+party.floor+(" " + localize("app.room") + " ")+party.room+(localize("dungeon-ui.5-enemies") + " ")+party.remaining+' · '+dungeonExitCountdown(sim,window):''};
 }

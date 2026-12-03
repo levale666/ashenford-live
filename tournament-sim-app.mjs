@@ -6,7 +6,7 @@ import{TournamentSimulator,TOURNAMENT_SIM_STAGES,tournamentSimStageLabel,
 import{tournamentSimSettings,generatedFighterCount,importFighterRoster,exportFighterRoster}from'./tournament-sim-roster.mjs';
 import{CLASSES,GRADES,QUALITIES}from'./rules.mjs';
 import{heroName}from'./hero-appearance.mjs';
-import{normalizeDisplaySettings}from'./display-settings.mjs';
+import{DISPLAY_LABELS,normalizeDisplaySettings}from'./display-settings.mjs';
 let characterDisplay=normalizeDisplaySettings();
 try{characterDisplay=normalizeDisplaySettings(JSON.parse(localStorage.getItem('ashenford-display-settings')));}catch{}
 import{escapeHtml}from'./ui-presentation.mjs';
@@ -221,7 +221,8 @@ async function ensureRenderer(){
  if(!renderer){
   renderer=new Renderer(canvas,run.arena,loader.assets,loader);
   renderer.followCamera=false;
-  renderer.names=false;
+   renderer.names=true;
+   renderer.showTeamLabels=true;
   renderer.displaySettings=characterDisplay;
   $('arenaZoom').textContent='100%';
  }else renderer.resize();
@@ -762,12 +763,24 @@ async function saveTournamentLanguage(language){
  return false;
 }
 const settingsDialog=$('simSettingsDialog');
-$('simOpenSettings').onclick=()=>{$('simSimplifiedCharacters').checked=characterDisplay.simplifiedCharacters;settingsDialog.showModal();};
-$('simSimplifiedCharacters').onchange=event=>{
+const simulationLabels={...DISPLAY_LABELS,allyClan:localize('display-settings.ally-team'),enemyClan:localize('display-settings.enemy-team')};
+$('simLabelSettings').innerHTML=Object.entries(simulationLabels).map(([key,label])=>'<label class="check"><input type="checkbox" name="'+key+'"> '+label+'</label>').join('');
+$('simOpenSettings').onclick=()=>{
+ $('simSimplifiedCharacters').checked=characterDisplay.simplifiedCharacters;
+ for(const input of $('simLabelSettings').querySelectorAll('input'))input.checked=characterDisplay[input.name];
+ settingsDialog.showModal();
+};
+function updateCharacterDisplay(patch){
  let saved;try{saved=JSON.parse(localStorage.getItem('ashenford-display-settings'));}catch{}
- characterDisplay=normalizeDisplaySettings({...saved,simplifiedCharacters:event.target.checked});
+ characterDisplay=normalizeDisplaySettings({...saved,...patch});
  try{localStorage.setItem('ashenford-display-settings',JSON.stringify(characterDisplay));}catch{}
  if(renderer)renderer.displaySettings=characterDisplay;paintNeeded=true;
+}
+$('simSimplifiedCharacters').onchange=event=>updateCharacterDisplay({simplifiedCharacters:event.target.checked});
+$('simLabelSettings').onchange=event=>{
+ const input=event.target;if(!Object.hasOwn(DISPLAY_LABELS,input.name))return;
+ updateCharacterDisplay({[input.name]:input.checked});
+ if(input.checked&&renderer)renderer.names=true;
 };
 $('simCloseSettings').onclick=()=>settingsDialog.close();
 bindSettingsTabs($('simSettingsTabs'));

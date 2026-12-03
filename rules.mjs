@@ -69,6 +69,7 @@ export const skillLevel=(id,rank)=>['mentalProtection','immortalWarrior','banish
 export const skillPrice=(id,rank)=>10*skillLevel(id,rank)*(SKILLS[id]?.priceMultiplier??1);
 export const disablingShotDuration=(rank=1)=>Math.min(10,4+Math.floor(rank/5));
 export const skillCooldown=(id,rank=1)=>id==='disablingShot'?Math.max(15,30-rank*.5):id==='songRecovery'?91-rank:SKILLS[id]?.cd||0;
+for(const id of ['songWind','songStone','songHeroes'])SKILLS[id].description+=' '+localize('rules.support-song-stacking');
 export const skillMana=(id,rank=1,a=null)=>SKILLS[id]?.mpPercent?Math.ceil((a?stats(a).maxMp:100)*SKILLS[id].mpPercent):Math.ceil((SKILLS[id]?.mp||0)*(1+.03*Math.max(0,rank-1)));
 export function gearPower(a,epicBonus=0){
  let power=0;
@@ -253,7 +254,13 @@ function calculateStats(a,{might,shield,windwalk}){const c=CLASSES[a.type];let h
  let setDamage=0,setDefense=0,setHp=0,setSpeed=0,attackSpeed=0;const sets=[];for(const[key,count]of Object.entries(groups)){const[type,,tier]=key.split('_');if(count>=2){const b=setBonuses(type,+tier,count);setDefense+=b.defense;setHp+=b.hp;setDamage+=b.attack;setSpeed+=b.speed;attackSpeed+=b.attackSpeed;sets.push({key,count,tier:+tier});}}
  const heroicHp=a.type==='warrior'?.05*(a.skills?.heroicHealth||0):0;
  const baseMaxHp=Math.round(hp*(1+setHp)*(1+hpPercent)*(1+heroicHp)),maxHp=Math.round(baseMaxHp*(1+(a.buffs.health?.left>0?a.buffs.health.value:0)));
- attack*=1+setDamage+might+attackBonus;defense*=1+setDefense+shield+defenseBonus;if(a.buffs.fortress)defense+=100*a.buffs.fortress.value;return{attack,defense,maxMp:Math.round((100+10*(a.level-1))*(1+mpPercent))+mpBonus,maxHp,healthBonus:maxHp-baseMaxHp,attackSpeed:attackSpeed+gearAttackSpeed,speed:c.speed*(1+setSpeed+windwalk),sets};}
+ attack*=(1+setDamage+might)*(1+attackBonus);
+ defense*=1+setDefense+shield;
+ if(a.buffs.fortress)defense+=100*a.buffs.fortress.value;
+ defense*=1+defenseBonus;
+ return{attack,defense,maxMp:Math.round((100+10*(a.level-1)+mpBonus)*(1+mpPercent)),maxHp,
+  healthBonus:maxHp-baseMaxHp,attackSpeed:(1+attackSpeed)*(1+gearAttackSpeed)-1,
+  speed:c.speed*(1+setSpeed+windwalk),sets};}
 export const mitigated=(damage,defense)=>Math.max(1,Math.round(damage*100/(100+Math.max(0,defense))));
 
 export const gradeForLevel=level=>Math.min(5,Math.floor(Math.max(0,level)/20));
