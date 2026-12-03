@@ -1,7 +1,8 @@
 import{t as localize}from'./language/index.mjs';
 import{stats,gearRatingPower}from'./rules.mjs';import{heroName}from'./hero-appearance.mjs';import{auctionFunds}from'./wallet.mjs';import{ENCHANT_AI}from'./bot-enchant.mjs';import{MAPS}from'./world.mjs';
 import{escapeHtml as esc}from'./ui-presentation.mjs';
-import{XP_REQUIRED}from'./progression-limits.mjs';
+import{XP_REQUIRED,MAX_LEVEL}from'./progression-limits.mjs';
+export const inspectionLevel=a=>String(a.level)+(a.level===MAX_LEVEL?' ('+gearRatingPower(a)+')':'');
 const clock=s=>{const n=Math.max(0,Math.floor(s));return Math.floor(n/3600)+':'+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(n%60).padStart(2,'0');};
 export function inspectionRows(a,curve=false){const st=stats(a);return[
  ['attack',localize("app.attack-2"),st.attack.toFixed(1)],['defense',localize("app.defense-2"),st.defense.toFixed(1)],['gear',localize("app.gear-score"),gearRatingPower(a)],['speed',localize("inspection-ui.speed"),Math.round(st.speed)+(" " + localize("inspection-ui.units-s"))],['hp',localize("inspection-ui.health"),Math.ceil(a.hp)+' / '+st.maxHp],['mp',localize("inspection-ui.mana"),Math.floor(a.mp)+' / '+st.maxMp],['xp',localize("inspection-ui.experience"),a.xp+' / '+XP_REQUIRED(a.level,curve)],

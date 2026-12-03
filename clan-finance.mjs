@@ -8,6 +8,7 @@ import{clanPvpRate}from'./rewards.mjs';
 import{MAPS}from'./world.mjs';
 import{recordClanAlert}from'./world-journal.mjs';
 import{creditCoins}from'./wallet.mjs';
+import{ownedEpicCount}from'./clan-policy.mjs';
 
 import{clearOpenClash}from'./open-clan-combat.mjs';
 
@@ -78,7 +79,8 @@ export function validClanHistory(history){
  const clan=value=>value===null||value&&Number.isSafeInteger(value.id)&&typeof value.name==='string';
  return Array.isArray(history)&&history.every(entry=>entry&&Number.isFinite(entry.at)&&entry.at>=0&&
   CLAN_HISTORY_REASONS.has(entry.reason)&&clan(entry.from)&&clan(entry.to)&&(entry.from||entry.to)&&
-  (entry.paid==null||entry.reason==='recruitment'&&Number.isFinite(entry.paid)&&entry.paid>=0));
+   (entry.paid==null||entry.reason==='recruitment'&&Number.isFinite(entry.paid)&&entry.paid>=0)&&
+   (entry.epicCount==null||Number.isSafeInteger(entry.epicCount)&&entry.epicCount>=0));
 }
 export function setClanMembership(actor,id,sim,reason){
  if(actor.clanId===id)return;
@@ -86,7 +88,7 @@ export function setClanMembership(actor,id,sim,reason){
  const previous=actor.clanId,from=sim?membershipClan(sim,previous):null;
  if(sim){
   const to=membershipClan(sim,id);
-  if(from||to)(actor.clanHistory??=[]).push({at:sim.time,from,to,reason});
+   if(from||to)(actor.clanHistory??=[]).push({at:sim.time,from,to,reason,epicCount:ownedEpicCount(actor)});
  }
  actor.clanGoldContributed=0;actor.clanPvpPoints=0;
  delete actor.clanCall;

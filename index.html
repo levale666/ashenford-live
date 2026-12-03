@@ -269,6 +269,17 @@
  <fieldset id="journalAlertSettings">
   <legend><!--i18n:index.journal-alerts--></legend>
   <div><label><input type="checkbox" name="clanDeparture"> <!--i18n:index.leaving-my-clan--></label><label><!--i18n:index.above-lv--> <input type="number" name="clanDepartureLevel" min="0" max="150" step="1" value="0" data-i18n-aria-label="index.alert-when-a-member-above-this"></label></div>
+  <div><label><input type="checkbox" name="epicDeparture"> <!--i18n:journal-alerts.epic-departure--></label></div>
+  <div class="journal-key-alert">
+   <label><input type="checkbox" name="keyDeparture"> <!--i18n:journal-alerts.key-departure--></label>
+   <fieldset id="journalKeyClassSettings" disabled>
+    <legend><!--i18n:journal-alerts.tracked-classes--></legend>
+    <label><input type="checkbox" name="keyDepartureMage" checked> <!--i18n:journal-alerts.mages--></label>
+    <label><input type="checkbox" name="keyDepartureBard" checked> <!--i18n:journal-alerts.bards--></label>
+    <label><input type="checkbox" name="keyDepartureCleric" checked> <!--i18n:journal-alerts.clerics--></label>
+   </fieldset>
+  </div>
+  <p class="journal-departure-hint"><!--i18n:journal-alerts.departure-hint--></p>
   <div><label><input type="checkbox" name="freeRecruit"> <!--i18n:index.free-agents--></label><label data-i18n-title="index.clear-this-field-to-use-your"><!--i18n:index.from-lv--> <input type="number" name="freeRecruitLevel" min="1" max="150" step="1" data-i18n-aria-label="index.minimum-level-for-recruitment"></label></div>
   <div><label><input type="checkbox" name="topRecruit"> <!--i18n:index.top-ranked-free-agents--></label><label><!--i18n:index.top--> <input type="number" name="topRecruitLimit" min="1" max="801" step="1" value="20" data-i18n-aria-label="index.number-of-top-ranked-recruitment-candidates"></label></div>
   <div><label><input type="checkbox" name="pauseOnTrigger"> <!--i18n:index.pause-the-game-when-an-alert--></label></div>

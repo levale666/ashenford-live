@@ -1,4 +1,5 @@
 import{CLASSES,ITEMS}from'./rules.mjs';
+import{ownedEpicCount}from'./clan-policy.mjs';
 
 export const WORLD_MILESTONES=[20,40,60,80,100,140,150];
 export const WORLD_LEADER_INTERVAL=1800;
@@ -10,7 +11,8 @@ const knownLoyalty=value=>Number.isSafeInteger(value)&&value>=1&&value<=10;
 const loyaltyOf=actor=>knownLoyalty(actor?.traits?.loyalty)?actor.traits.loyalty:null;
 const levels=values=>Array.isArray(values)&&values.every(value=>WORLD_MILESTONES.includes(value));
 const actorRecord=actor=>actor&&text(actor.id)&&text(actor.name)&&Object.hasOwn(CLASSES,actor.type)&&Number.isSafeInteger(actor.level)&&actor.level>0&&
- (actor.clanName==null||text(actor.clanName));
+ (actor.clanName==null||text(actor.clanName))&&
+ (actor.epicCount==null||Number.isSafeInteger(actor.epicCount)&&actor.epicCount>=0);
 
 export function validWorldJournal(journal){
  if(!journal||!levels(journal.firstLevels)||!journal.firstClasses||typeof journal.firstClasses!=='object'||Array.isArray(journal.firstClasses)||!number(journal.nextLeadersAt)||
@@ -23,6 +25,7 @@ export function validWorldJournal(journal){
   if(entry.kind==='clanAlchemy')return actorRecord(entry.actor)&&(entry.enchant===3||entry.enchant===5)&&Number.isSafeInteger(entry.count)&&entry.count>0;
   if(entry.kind==='dungeonGather')return text(entry.clanName)&&Number.isSafeInteger(entry.count)&&entry.count>0;
   if(entry.kind==='clanAlert')return actorRecord(entry.actor)&&(entry.leftClan===null||text(entry.leftClan))&&
+   [entry.epicDeparture,entry.keyDeparture].every(value=>value==null||typeof value==='boolean')&&
    (entry.loyalty==null||knownLoyalty(entry.loyalty))&&
    typeof entry.free==='boolean'&&(entry.free||text(entry.leftClan))&&(entry.top===null||
     entry.free&&Number.isSafeInteger(entry.top?.rank)&&Number.isSafeInteger(entry.top.limit)&&entry.top.rank>0&&entry.top.rank<=entry.top.limit);
@@ -62,19 +65,25 @@ export function restoreWorldJournal(saved,actors,time){
 export function journalActor(sim,actor){
  if(!actor)return null;
  const clan=sim.clans.find(c=>c.id===actor.clanId);
- return {id:actor.id,name:actor.name,type:actor.type,gender:actor.gender,level:actor.level,clanName:clan?.name??null};
+ return {id:actor.id,name:actor.name,type:actor.type,gender:actor.gender,level:actor.level,clanName:clan?.name??null,epicCount:ownedEpicCount(actor)};
 }
 
 export function recordClanAlert(sim,actor,from=null){
  const alerts=sim.journalAlerts;
  if(!alerts||actor.isPlayer||actor.retiredLife||actor.eliminated)return;
- const leftClan=alerts.clanDeparture&&from&&from.id===sim.player.clanId&&actor.level>alerts.clanDepartureLevel?from.name:null;
+ const ownDeparture=!!from&&from.id===sim.player.clanId;
+ const epicDeparture=!!(ownDeparture&&alerts.epicDeparture&&ownedEpicCount(actor)>0);
+ const keySetting={mage:'keyDepartureMage',bard:'keyDepartureBard',priestess:'keyDepartureCleric'}[actor.type];
+ const keyDeparture=!!(ownDeparture&&alerts.keyDeparture&&keySetting&&alerts[keySetting]!==false);
+ const byDepartureLevel=alerts.clanDeparture&&actor.level>alerts.clanDepartureLevel;
+ const leftClan=ownDeparture&&(byDepartureLevel||epicDeparture||keyDeparture)?from.name:null;
  const available=actor.alive&&!actor.clanId;
  const byLevel=available&&alerts.freeRecruit&&actor.level>=(alerts.freeRecruitLevel??sim.player.level);
  const rank=available&&alerts.topRecruit?sim.playerRank('level').indexOf(actor)+1:0;
  const top=rank>0&&rank<=alerts.topRecruitLimit?{rank,limit:alerts.topRecruitLimit}:null;
  if(!leftClan&&!byLevel&&!top)return;
- sim.worldJournal.entries.push({kind:'clanAlert',at:sim.time,actor:journalActor(sim,actor),loyalty:loyaltyOf(actor),leftClan,free:!!(byLevel||top),top});
+ sim.worldJournal.entries.push({kind:'clanAlert',at:sim.time,actor:journalActor(sim,actor),loyalty:loyaltyOf(actor),leftClan,free:!!(byLevel||top),top,
+  ...(epicDeparture&&{epicDeparture:true}),...(keyDeparture&&{keyDeparture:true})});
  if(alerts.pauseOnTrigger)sim.paused=true;
 }
 

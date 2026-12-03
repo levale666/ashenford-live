@@ -56,6 +56,7 @@
 .world-journal-page{font-size:14px}
 .world-journal-page li{padding:11px 3px}
 .journal-entry{flex:1;min-width:0}
+.journal-epic-count{display:inline-block;padding:1px 6px;border:1px solid #e8c47780;border-radius:3px;background:#bb85332b;color:#ffe09b;font-weight:800;font-variant-numeric:tabular-nums}
 .journal-award+.journal-award{margin-top:9px;padding-top:9px;border-top:1px solid #c2b88625}
 .tournament-view .left-hud{--left-hud-bottom:82px}
 
@@ -76,6 +77,11 @@
 #journalAlertSettings label{display:flex;align-items:center;gap:5px;font-size:13px}
 #journalAlertSettings label+label{white-space:nowrap}
 #journalAlertSettings input[type=number]{width:62px;margin:0;padding:5px;color:#f4ecd2;background:#15241d;border:1px solid #b8ab7375;border-radius:3px}
+#journalAlertSettings>div.journal-key-alert{display:grid;justify-content:normal;gap:8px}
+#journalKeyClassSettings{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 0 22px;padding:9px 12px;border:1px solid #b8ab733f;min-width:0}
+#journalKeyClassSettings legend{padding:0 5px;font-size:12px}
+#journalKeyClassSettings:disabled{opacity:.5}
+#journalAlertSettings .journal-departure-hint{margin:0;color:#b8c5ae;font-size:12px;line-height:1.45}
 #playerBuffs[data-grouped=true]{flex-flow:column nowrap;align-items:flex-start}
 #playerBuffs .player-buff-row{display:flex;gap:inherit}
 

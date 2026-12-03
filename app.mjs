@@ -40,7 +40,7 @@ import{setText,setHTML,setProperty,setStyle,setAttribute,patchHTML}from'./ui-dif
 import{TOURNAMENT,TOURNAMENT_FORMATS,tournamentLocked,tournamentActionReason,currentTournamentMatch}from'./tournament-rules.mjs';
 import{ARENA_ID,tournamentHeroArena,controlledTournamentArena,setArenaHeroControl}from'./tournament-arena.mjs';
 import{tournamentView,tournamentMarkup,tournamentStandingsMarkup}from'./tournament-ui.mjs';
-import{inspectionRows,inspectionStatsMarkup}from'./inspection-ui.mjs';
+import{inspectionRows,inspectionStatsMarkup,inspectionLevel}from'./inspection-ui.mjs';
 import{atlasTravelReason,travelFromAtlas,bossGateStatus}from'./world-atlas.mjs';
 import{worldMapMarkup}from'./world-map-art.mjs';
 import{epicHistoryMarkup,epicInheritanceMarkup,historicalActor,epicHistoryPage}from'./epic-history-ui.mjs';
@@ -74,7 +74,7 @@ import{WORLD_MODES,DEFAULT_WORLD_SETTINGS,normalizeWorldSettings,initialWorldPop
 import{DISPLAY_LABELS,BUFF_DISPLAY_VERSION,normalizeDisplaySettings,normalizeAutosaveSeconds,normalizeJournalAlerts}from'./display-settings.mjs';
 import{ASSIST_RANGE,assistDistance,nearbyAssistTargets}from'./assist-targets.mjs';
 import{bindListResize,fitHudDocks}from'./hud-resize.mjs';
-import{journalRows}from'./world-journal-ui.mjs';
+import{journalRows,journalEpicCountMarkup}from'./world-journal-ui.mjs';
 import{createTerrain,MAPS,distance,closestTown}from'./world.mjs';
 import{Simulation,CLASSES,XP_REQUIRED,MOB_XP}from'./engine.mjs';
 import{ITEMS,SKILLS,MOB_TYPES,SLOTS,SHOPS,TRAITS,GRADES,GRADE_LEVELS,stats,itemFor,instanceItem,marketItem,gradeForLevel,enchantCost,enchantChance,marketGuidePrice,itemStat,compatibleItem,skillFactor,skillLevel,skillPrice,activeEffects,freeCount,equippedCount,purchaseLimit,formatCombatAmount,isAttackSkill,skillMatches,skillMana,skillCooldown,gearRatingPower,junkSummary,townStaySeconds,setDescription,itemSetDescription}from'./rules.mjs';
@@ -294,6 +294,7 @@ function syncJournalAlertFields(){
   if(input.type==='checkbox')input.checked=alerts[input.name];
   else input.value=alerts[input.name]??sim.player.level;
  }
+ $('journalKeyClassSettings').disabled=!alerts.keyDeparture;
 }
 function openDisplaySettings(){
  for(const input of $('appearanceSettings').querySelectorAll('input'))input.checked=displaySettings[input.name];
@@ -611,7 +612,7 @@ function clanHistoryMarkup(actor){
   const paid=entry.reason==='recruitment'?(entry.paid??sim.clans.find(c=>c.id===entry.to?.id)?.ledger?.entries?.findLast(e=>
    e.kind==='recruitment'&&e.actorId===actor.id&&e.at===entry.at)?.amount):null;
   const action=clanHistoryLabels[entry.reason]+(paid!=null?' · '+clanBidAmount(paid):'');
-  return '<tr><td>'+esc(worldClock(entry.at))+'</td><td>'+esc(action)+'</td><td>'+names+'</td></tr>';
+   return '<tr><td>'+esc(worldClock(entry.at))+'</td><td>'+esc(action)+(entry.epicCount>0?' · '+journalEpicCountMarkup(entry.epicCount):'')+'</td><td>'+names+'</td></tr>';
  });
  return ("<div class=\"rating-table-scroll\"><table class=\"rating-table\"><thead><tr><th>" + localize("app.world-time") + "</th><th>" + localize("app.action") + "</th><th>" + localize("app.clan") + "</th></tr></thead><tbody>")+rows.join('')+'</tbody></table></div>';
 }
@@ -654,7 +655,7 @@ function inspect(a=sim.player){
  if(own)html+='<div class="toolbar">'+btn(localize("app.skill-book"),'skills')+btn(localize("app.sell-loot-in-town"),'routeShop','supplies')+btn(localize("app.visit-blacksmith"),'routeShop','smith')+btn(localize("app.go-to-market"),'routeShop','market')+'</div>';
 
  }
- panel(actorDisplayName(a)+(" " + localize("app.lv-2") + " ")+a.level,own?localize("app.character"):localize("app.inspect"),html);if($('inspectPortrait'))renderer.portrait($('inspectPortrait'),a);
+  panel(actorDisplayName(a)+(" " + localize("app.lv-2") + " ")+inspectionLevel(a),own?localize("app.character"):localize("app.inspect"),html);if($('inspectPortrait'))renderer.portrait($('inspectPortrait'),a);
 }
 function captureInspectionReturn(id){
  if(panelMode==='ratings'){captureRatingReturn(id);inspectionReturn={kind:'ratings'};}

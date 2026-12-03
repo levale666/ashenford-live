@@ -5,7 +5,9 @@ import mastery from './mastery.mjs';
 import equipmentAppearance from './equipment-appearance.mjs';
 import miniPatchV099d from './mini-patch-v099d.mjs';
 import combatV099f from './combat-v099f.mjs';
+import journalV099g from './journal-v099g.mjs';
 export default Object.freeze({
+  ...journalV099g,
   ...combatV099f,
   ...miniPatchV099d,
   ...equipmentAppearance,

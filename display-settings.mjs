@@ -28,6 +28,11 @@ export function normalizeJournalAlerts(saved){
  return {
   clanDeparture:saved?.clanDeparture===true,
   clanDepartureLevel:integerInRange(saved?.clanDepartureLevel,0,MAX_LEVEL,0),
+  epicDeparture:saved?.epicDeparture===true,
+  keyDeparture:saved?.keyDeparture===true,
+  keyDepartureMage:saved?.keyDepartureMage!==false,
+  keyDepartureBard:saved?.keyDepartureBard!==false,
+  keyDepartureCleric:saved?.keyDepartureCleric!==false,
   freeRecruit:saved?.freeRecruit===true,
   freeRecruitLevel:integerInRange(saved?.freeRecruitLevel,1,MAX_LEVEL,null),
   topRecruit:saved?.topRecruit===true,

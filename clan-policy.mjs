@@ -25,7 +25,7 @@ export function protectedClanMembers(clan,members){
  }
  return ids;
 }
-function ownedEpicCount(actor){
+export function ownedEpicCount(actor){
  let total=0;
  for(const [id,count] of Object.entries(actor.inventory||{})){
   if(count>0&&itemFor(actor,id)?.epic)total+=Number(count);

@@ -5,9 +5,11 @@ import{actorDisplayName,heroName}from'./hero-appearance.mjs';
 import{escapeHtml as esc}from'./ui-presentation.mjs';
 import{epicAuctionReport}from'./epic-auction-ui.mjs';
 
+export const journalEpicCountMarkup=count=>count>0?'<strong class="journal-epic-count">'+localize('journal-alerts.epic-count',{count})+'</strong>':'';
+
 function actorMarkup(actor,link,at){
  const name=link?link(actor,at):esc(actorDisplayName(actor));
- return name+' ['+actor.level+']'+(actor.clanName?' ('+esc(actor.clanName)+')':'');
+ return name+' ['+actor.level+']'+(actor.clanName?' ('+esc(actor.clanName)+')':'')+(actor.epicCount>0?' · '+journalEpicCountMarkup(actor.epicCount):'');
 }
 
 export function journalMessage(entry,link,{full=false,findAuction,clanAlertLink=link}={}){
@@ -24,6 +26,7 @@ export function journalMessage(entry,link,{full=false,findAuction,clanAlertLink=
  if(entry.kind==='clanAlert'){
   const details=[actorMarkup(entry.actor,clanAlertLink,entry.at)];
   if(entry.leftClan)details.push((localize("world-journal-ui.clan-departure") + " ")+esc(entry.leftClan));
+  if(entry.keyDeparture)details.push(localize('journal-alerts.key-class',{className:esc(heroName(entry.actor))}));
   if(entry.free)details.push(localize("index.free-agents"));
   if(entry.top)details.push(localize('world-journal-ui.top-ranked',{limit:entry.top.limit,rank:entry.top.rank}));
   return details.join(' · ')+(" " + localize("world-journal-ui.loyalty") + " ")+(entry.loyalty??'—')+')';
