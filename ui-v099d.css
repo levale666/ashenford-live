@@ -1,0 +1,48 @@
+#target .target-heading { align-items: center; flex-wrap: nowrap; }
+#target .target-heading h3 { flex: 1; min-width: 0; }
+#targetClose { flex: 0 0 32px; width: 32px; min-width: 32px; min-height: 32px; padding: 0; margin: 0; border: 1px solid #ab9a6d88; border-radius: 3px; font-size: 23px; line-height: 1; }
+#target .target-bar { position: relative; }
+#target .target-bar em { position: absolute; inset: 0; text-align: center; color: #fff8df; font: normal 11px/16px Manrope,sans-serif; text-shadow: 0 1px 2px #000; }
+#target .target-bar:has(em) { height: 16px; }
+#target .target-mana span { background: #6c9bac; }
+.tournament-view #target { position: absolute; left: auto; right: 22px; top: 180px; width: min(430px, calc(100% - 24px)); max-height: calc(100% - 240px); overflow: auto; transform: none; padding: 18px; background: #14231ff5; border: 1px solid #9f8b61; box-shadow: 0 5px 18px #0005; pointer-events: auto; z-index: 11; }
+.tournament-view #target #targetName { font-size: 26px; }
+.tournament-view #target #targetRole, .tournament-view #target .target-level { font-size: 16px; }
+.tournament-view #target #targetClan, .tournament-view #target #targetDetail { font-size: 16px; line-height: 1.5; margin: 5px 0; }
+.tournament-view #target .target-bar { height: 20px; margin-block: 9px; }
+.tournament-view #target .target-bar em { font-size: 13px; line-height: 20px; }
+.tournament-view #target #targetBuffs { gap: 9px; margin: 14px 0; }
+.tournament-view #target #targetBuffs .effect-tile { width: 44px; flex-basis: 44px; }
+.tournament-view #target #targetBuffs .effect-art { width: 44px; height: 44px; }
+.tournament-view #target #targetBuffs .effect-art svg { width: 30px; height: 30px; }
+.tournament-view #target #targetBuffs .effect-time, .tournament-view #target #targetBuffs .effect-rank { font-size: 14px; }
+.tournament-view #target .target-actions button { font-size: 16px; min-height: 36px; padding: 7px 12px; }
+.dungeon-shopping { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; padding: 12px 14px; margin: 14px 0 18px; border: 1px solid #c9ad68; border-radius: 4px; background: #5b4d2633; }
+.dungeon-shopping p { flex: 1 1 210px; font-size: 15px; line-height: 1.5; margin: 0; color: #e5d6b0; }
+#dungeonPartyShop { min-width: 240px; min-height: 52px; padding: 10px 18px; font: 700 20px/1.3 Manrope,sans-serif; border: 1px solid #ffe1a0; border-radius: 4px; color: #211a0c; background: #e6c889; box-shadow: 0 0 0 3px #dfba6240; }
+#dungeonPartyShop:not(:disabled) { animation: dungeon-shop-reminder 2.4s ease-in-out infinite; }
+#dungeonPartyShop:disabled { color: #d0d8c5; background: #344735; border-color: #7e9570; box-shadow: none; opacity: 1; }
+@keyframes dungeon-shop-reminder { 50% { box-shadow: 0 0 0 5px #e4bd6755, 0 0 16px #d5ad4144; } }
+@media(prefers-reduced-motion:reduce) { #dungeonPartyShop { animation: none; } }
+.dungeon-meter { position: absolute; z-index: 10; width: min(320px, calc(100% - 16px)); max-height: calc(100% - 20px); overflow: auto; color: #eee3c8; background: #14231ff2; border: 1px solid #99865c; border-radius: 4px; pointer-events: auto; }
+.dungeon-meter header { display: flex; align-items: center; gap: 10px; padding: 9px 11px; cursor: grab; touch-action: none; }
+.dungeon-meter header:active { cursor: grabbing; }
+.dungeon-meter header strong { font-size: 17px; color: #f1d99f; }
+.dungeon-meter header span { margin-inline-start: auto; font-size: 14px; }
+.dungeon-meter header button { width: 28px; min-height: 28px; font-size: 20px; border: 1px solid #a89b6a80; }
+.dungeon-meter-tabs { display: flex; gap: 7px; padding: 0 11px 7px; }
+.dungeon-meter-tabs button { padding: 5px 13px; min-height: 32px; font-size: 14px; border: 1px solid #a89b6a65; }
+.dungeon-meter-tabs button[aria-pressed=true] { color: #f7e2a8; background: #8f793c55; border-color: #cdb677; }
+.dungeon-meter-summary { display: flex; justify-content: space-between; gap: 10px; padding: 0 11px 8px; font-size: 13px; font-variant-numeric: tabular-nums; color: #cbd3bf; }
+#dungeonMeterRows { list-style: none; margin: 0; padding: 0 7px 7px; max-height: 360px; overflow: auto; }
+#dungeonMeterRows li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 9px; padding: 5px 7px; margin-top: 3px; border-bottom: 1px solid #bca16530; font-size: 14px; background: linear-gradient(90deg,#b88b3450 var(--meter-fill),transparent var(--meter-fill)); }
+#dungeonMeterRows li span { min-width: 0; overflow-wrap: anywhere; grid-row: span 2; align-self: center; }
+#dungeonMeterRows strong, #dungeonMeterRows small { text-align: right; font-variant-numeric: tabular-nums; }
+#dungeonMeterRows small { font-size: 12px; color: #ccd5c0; }
+.dungeon-meter[data-kind=healing] #dungeonMeterRows li { background: linear-gradient(90deg,#4e9b6650 var(--meter-fill),transparent var(--meter-fill)); }
+#worldClanWarningDialog { width: min(650px, calc(100vw - 24px)); padding: 26px; }
+#worldClanWarningDialog p { font-size: 17px; line-height: 1.6; }
+#worldClanWarningDialog .toolbar { justify-content: flex-end; }
+#worldClanWarningDialog button { min-height: 42px; padding: 8px 16px; font-size: 16px; }
+@media(min-width:1700px) { .tournament-view #target { top: 26px; max-height: calc(100% - 90px); } }
+@media(max-width:760px) { .tournament-view #target { right: 10px; top: 150px; width: min(360px, calc(100% - 20px)); max-height: calc(100% - 225px); padding: 12px; } #dungeonPartyShop { min-width: 0; width: 100%; } }

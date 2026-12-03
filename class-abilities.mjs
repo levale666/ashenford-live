@@ -79,7 +79,7 @@ export function castFieldAbility(sim,a,id,at=sim.time,candidates=sim.allActors){
    const {basePercent,perRankPercent}=SKILLS[id],fraction=(basePercent+perRankPercent*rank)/100;
    for(const b of listeners){
     const healed=healEffect(null,a,b,b.maxHp*fraction,{at});
-    sim.trackHealing?.(a,healed);
+     sim.trackHealing?.(a,healed,b);
     if(b!==a)b.mp=Math.min(b.maxMp,b.mp+b.maxMp*fraction);
    }
   }else{
@@ -101,14 +101,17 @@ export function castFieldAbility(sim,a,id,at=sim.time,candidates=sim.allActors){
  return true;
 }
 
-export function autoFieldAbility(sim,a,at=sim.time,{candidates=sim.allActors}={}){
+export function autoFieldAbility(sim,a,at=sim.time,{candidates=sim.allActors,saveDungeonSongs=false}={}){
  if(a.type!=='bard'&&a.type!=='necromage')return false;
  if(a.resting||a.stunned>0||a.silenced>0||a.returnCast)return false;
  if(a.type==='bard'){
   if(sim.terrains[a.mapId]?.city||at<(a.nextSongCheckAt??-Infinity))return false;
   // A nearby stronger song can leave a ready cooldown with no valid recipients.
   a.nextSongCheckAt=at+.5;
-  for(const id of bardSongs)if(castFieldAbility(sim,a,id,at,candidates))return true;
+   for(const id of bardSongs){
+    if(saveDungeonSongs&&(id==='songStone'||id==='songHeroes'))continue;
+    if(castFieldAbility(sim,a,id,at,candidates))return true;
+   }
   return false;
  }
  if(a.combat>0&&a.hp<=a.maxHp*.6&&castFieldAbility(sim,a,'ghostForm',at,candidates))return true;

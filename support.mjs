@@ -83,7 +83,7 @@ export function buffEffect(sim,source,target,id,{refresh=false,cityGrant=false,a
 export function healEffect(sim,source,target,amount,{at=sim?.time||0}={}){
  const healed=Math.max(0,Math.min(target.maxHp-target.hp,amount*healingMultiplier(target)));if(healed<1)return 0;
  target.hp+=healed;
- sim?.trackHealing?.(source,healed);
+ sim?.trackHealing?.(source,healed,target);
  if(sim&&source!==target&&target.combat>0&&at-(source.lastHelp[target.id+'_heal']??-Infinity)>=10){sim.awardXp(source,Math.max(1,Math.floor(healed/15)));source.lastHelp[target.id+'_heal']=at;}
  return healed;
 }

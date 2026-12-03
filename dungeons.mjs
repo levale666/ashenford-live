@@ -8,6 +8,7 @@ import{bestClanSupport,isClanOfficer}from'./clan-policy.mjs';
 import{farmCoins}from'./clan-finance.mjs';
 import{flyToCity}from'./city-flight.mjs';
 import{autoFieldAbility}from'./class-abilities.mjs';
+import{startDungeonFloorMeter,restoreDungeonFloorMeter}from'./dungeon-meter.mjs';
 import{cryptActive}from'./endgame-event.mjs';
 import{canonicalHeroName}from'./hero-appearance.mjs';
 import{lateEvent}from'./late-event-policy.mjs';
@@ -340,6 +341,7 @@ function pauseForRoomChoice(sim,party,floor,room,manual=true){
 }
 
 function placeRoom(sim,party,members,chosenTypes){
+ if(party.room===1)startDungeonFloorMeter(sim,party);
  const {home}=sim.terrains[DUNGEON_MAP];
  for(const [index,a]of members.entries()){
   sim.travel(a,DUNGEON_MAP,{x:home.x+(index%5-2)*64,y:home.y+Math.floor(index/5)*65},{eventTransfer:true});
@@ -428,7 +430,8 @@ export function dungeonTravelTurn(sim,a,dt){
 export function dungeonActorTurn(sim,a,party,chooseTarget=true){
  const support=a.type==='mage'||a.type==='priestess'||a.type==='bard'||a.type==='necromage';
  const allies=support?dungeonMembers(sim,party):null;
- if(support&&(autoFieldAbility(sim,a,sim.time,{candidates:allies})||autoHeal(sim,a,allies)))return true;
+ const saveSongs=party.room===DUNGEON_ROOMS.length&&party.remaining===1;
+ if(support&&(autoFieldAbility(sim,a,sim.time,{candidates:allies,saveDungeonSongs:saveSongs})||autoHeal(sim,a,allies)))return true;
  if(a.think<=0){
   a.think=.8;
   if(allies)autoClanBuff(sim,a,allies);
@@ -636,6 +639,7 @@ export function restoreDungeons(sim,saved){
    roomMobs.set(copy,mobs);
    copy.remaining=mobs.filter(m=>m.alive).length;
   }
+  restoreDungeonFloorMeter(sim,copy);
   state.parties[copy.id]=copy;
   state.nextId=Math.max(state.nextId,copy.id+1);
   for(const actor of roster){actor.dungeonPartyId=copy.id;assigned.add(actor.id);}

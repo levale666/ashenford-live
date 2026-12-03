@@ -1,8 +1,8 @@
 import{t as localize}from'./language/index.mjs';
-import{MAX_CLANS,BOT_POPULATION_LIMIT}from'./clan-policy.mjs';
+import{MAX_CLANS,BOT_POPULATION_LIMIT,clanCapacity}from'./clan-policy.mjs';
 
 export const WORLD_POPULATION_MIN=50;
-export const WORLD_POPULATION_MAX=800;
+export const WORLD_POPULATION_MAX=3000;
 export const WORLD_CLAN_MAX=WORLD_POPULATION_MAX/10;
 export const MIN_LIFETIME_HOURS=5,MAX_LIFETIME_HOURS=30;
 const SAFE_WORLD_HOURS=Math.floor(Number.MAX_SAFE_INTEGER/3600);
@@ -48,6 +48,13 @@ export function normalizeWorldSettings(settings={}){
 
 export function initialWorldPopulation(settings){
  return settings.startFull?settings.maxPopulation:settings.initialPopulation;
+}
+
+// Compare the final bot population with fully expanded clans, not their starting ten seats.
+export function worldClanCapacity(settings){
+ const seatsPerClan=clanCapacity(Number.MAX_SAFE_INTEGER),capacity=settings.maxClans*seatsPerClan;
+ const excluded=Math.max(0,settings.maxPopulation-capacity);
+ return {capacity,seatsPerClan,excluded,percent:100*excluded/settings.maxPopulation};
 }
 
 export function validWorldSettings(settings){

@@ -1,0 +1,15 @@
+export default Object.freeze({
+ 'dungeon-meter.title':'Показатели боя за этаж',
+ 'dungeon-meter.damage':'ДПС',
+ 'dungeon-meter.healing':'Лечение',
+ 'dungeon-meter.total':'Всего',
+ 'dungeon-meter.dps':'ДПС',
+ 'dungeon-meter.hps':'ХПС',
+ 'dungeon-meter.move':'Перетащите окно или переместите его клавишами со стрелками',
+ 'dungeon-meter.collapse':'Свернуть или развернуть показатели',
+ 'dungeon-ui.shopping-reminder':'Умения, снаряжение и заточка ботов. Один раз перед этим этажом.',
+ 'world-setup.clan-capacity-title':'Не всем хватит места в кланах',
+ 'world-setup.clan-capacity-warning':'Когда мир заполнится, {count} ботов ({percent}% населения ботов) не смогут одновременно состоять в кланах.',
+ 'world-setup.clan-capacity-details':'{clans} кланов × {seats} мест = {capacity} мест при максимальном уровне кланов. Максимум мира: {population} ботов. Запустить с этими настройками?',
+ 'world-setup.start-anyway':'Всё равно запустить',
+});

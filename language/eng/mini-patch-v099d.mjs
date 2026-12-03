@@ -1,0 +1,15 @@
+export default Object.freeze({
+ 'dungeon-meter.title':'Floor combat meter',
+ 'dungeon-meter.damage':'DPS',
+ 'dungeon-meter.healing':'Healing',
+ 'dungeon-meter.total':'Total',
+ 'dungeon-meter.dps':'DPS',
+ 'dungeon-meter.hps':'HPS',
+ 'dungeon-meter.move':'Drag to move the meter, or use the arrow keys',
+ 'dungeon-meter.collapse':'Collapse or expand the meter',
+ 'dungeon-ui.shopping-reminder':'Skills, equipment and enchanting for bots. Available once before this floor.',
+ 'world-setup.clan-capacity-title':'Not enough clan places',
+ 'world-setup.clan-capacity-warning':'When the world reaches its population cap, {count} bots ({percent}% of the bot population) will be unable to join a clan at the same time.',
+ 'world-setup.clan-capacity-details':'{clans} clans × {seats} places = {capacity} places at maximum clan level. World population cap: {population} bots. Start with these settings?',
+ 'world-setup.start-anyway':'Start anyway',
+});

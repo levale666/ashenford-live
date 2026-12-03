@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101916"><title data-i18n="index.ashenford-chronicles-of-a-living-world">Ashenford</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="expedition.css"><link rel="stylesheet" href="world-ui.css"><link rel="stylesheet" href="ui-v046.css"><link rel="stylesheet" href="ui-v047.css"><link rel="stylesheet" href="ui-v049.css"><link rel="stylesheet" href="ui-v052b.css"><link rel="stylesheet" href="ui-v053.css"><link rel="stylesheet" href="ui-v054.css"><link rel="stylesheet" href="ui-v054b.css">
   <link rel="stylesheet" href="ui-v055.css"><link rel="stylesheet" href="ui-v056.css"><link rel="stylesheet" href="ui-v057.css">
-<link rel="stylesheet" href="ui-v060.css"><link rel="stylesheet" href="ui-v061.css"><link rel="stylesheet" href="ui-v062.css"><link rel="stylesheet" href="ui-v063.css"><link rel="stylesheet" href="ui-v064.css"><link rel="stylesheet" href="ui-v065.css"><link rel="stylesheet" href="ui-v066.css"><link rel="stylesheet" href="ui-v067.css"><link rel="stylesheet" href="ui-v069.css"><link rel="stylesheet" href="ui-v070.css"><link rel="stylesheet" href="ui-v071.css"><link rel="stylesheet" href="ui-v072.css"><link rel="stylesheet" href="ui-v077.css"><link rel="stylesheet" href="ui-v080.css"><link rel="stylesheet" href="ui-v082.css"><link rel="stylesheet" href="ui-v084.css"><link rel="stylesheet" href="ui-v085.css"><link rel="stylesheet" href="ui-v091.css"><link rel="stylesheet" href="ui-v092.css"><link rel="stylesheet" href="language/settings.css"><link rel="stylesheet" href="ui-v096.css"><link rel="stylesheet" href="ui-v098.css"><link rel="stylesheet" href="ui-v098b.css"><link rel="stylesheet" href="ui-v098c.css"><link rel="stylesheet" href="ui-v099a.css"></head><body>
+<link rel="stylesheet" href="ui-v060.css"><link rel="stylesheet" href="ui-v061.css"><link rel="stylesheet" href="ui-v062.css"><link rel="stylesheet" href="ui-v063.css"><link rel="stylesheet" href="ui-v064.css"><link rel="stylesheet" href="ui-v065.css"><link rel="stylesheet" href="ui-v066.css"><link rel="stylesheet" href="ui-v067.css"><link rel="stylesheet" href="ui-v069.css"><link rel="stylesheet" href="ui-v070.css"><link rel="stylesheet" href="ui-v071.css"><link rel="stylesheet" href="ui-v072.css"><link rel="stylesheet" href="ui-v077.css"><link rel="stylesheet" href="ui-v080.css"><link rel="stylesheet" href="ui-v082.css"><link rel="stylesheet" href="ui-v084.css"><link rel="stylesheet" href="ui-v085.css"><link rel="stylesheet" href="ui-v091.css"><link rel="stylesheet" href="ui-v092.css"><link rel="stylesheet" href="language/settings.css"><link rel="stylesheet" href="ui-v096.css"><link rel="stylesheet" href="ui-v098.css"><link rel="stylesheet" href="ui-v098b.css"><link rel="stylesheet" href="ui-v098c.css"><link rel="stylesheet" href="ui-v099a.css"><link rel="stylesheet" href="ui-v099d.css"></head><body>
 <header class="topbar"><div class="brand"><span class="sigil">ᛉ</span><span><!--i18n:index.ashenford--><small><!--i18n:index.chronicles-of-a-living-world-0--> · <span data-game-version></span></small></span></div><div id="locationTitle"><!--i18n:index.brightwood--> <small><!--i18n:app.town-2--></small></div><nav><button id="clansButton"><!--i18n:index.clans--></button><button id="ratingsButton"><!--i18n:index.rankings--></button><button id="masteryButton" type="button"><!--i18n:mastery.title--></button><button id="serverButton"><!--i18n:app.world--></button><button id="atlasButton"><!--i18n:app.world-atlas--></button><button id="pauseButton" aria-pressed="false"><!--i18n:app.pause--></button><button id="helpButton">?</button><button id="soundButton" data-i18n-aria-label="app.enable-music-and-sound">♪</button><button id="resetButton" data-i18n-title="index.reset-world" data-i18n-aria-label="index.reset-world">↺</button></nav></header>
 <main id="game"><canvas id="scene" tabindex="0" data-i18n-aria-label="index.game-world-click-to-move-or"></canvas><div class="vignette"></div><progress id="backgroundAssetProgress" max="1" value="0" data-i18n-aria-label="index.loading-graphics" hidden></progress>
 <div id="loading"><span class="loading-sigil">ᛉ</span><h1><!--i18n:index.chronicles-of-a-new-frontier--></h1><p id="loadMessage"><!--i18n:index.waking-the-world--></p><div class="loading-progress"><progress id="loadProgress" max="100" value="0" data-i18n-aria-label="index.loading-game"></progress><span id="loadPercent" aria-hidden="true">0%</span></div></div>
@@ -41,6 +41,20 @@
 </aside>
 </div>
 </div>
+<aside id="dungeonMeter" class="dungeon-meter glass" data-i18n-aria-label="dungeon-meter.title" hidden>
+ <header id="dungeonMeterHandle" tabindex="0" data-i18n-title="dungeon-meter.move">
+  <strong id="dungeonMeterTitle"></strong><span id="dungeonMeterFloor"></span>
+  <button id="toggleDungeonMeter" type="button" aria-expanded="true" aria-controls="dungeonMeterBody" data-i18n-aria-label="dungeon-meter.collapse">−</button>
+ </header>
+ <div id="dungeonMeterBody">
+  <div class="dungeon-meter-tabs" role="group" data-i18n-aria-label="dungeon-meter.title">
+   <button type="button" data-meter-kind="damage" aria-pressed="true"><!--i18n:dungeon-meter.damage--></button>
+   <button type="button" data-meter-kind="healing" aria-pressed="false"><!--i18n:dungeon-meter.healing--></button>
+  </div>
+  <div class="dungeon-meter-summary"><span id="dungeonMeterTime"></span><span id="dungeonMeterTotal"></span></div>
+  <ol id="dungeonMeterRows"></ol>
+ </div>
+</aside>
 <span id="tutorialArrow" aria-hidden="true" hidden>➜</span>
 <div id="topCenterHud">
 <section id="tournamentHUD" hidden><button id="tournamentInfo"></button><div class="tournament-sides"><div><strong id="tournamentLeftName"></strong><small id="tournamentLeftCount"></small></div><div><strong id="tournamentRightName"></strong><small id="tournamentRightCount"></small></div></div><div id="tournamentBalance" role="img"><i id="tournamentBalanceFill"></i></div><div id="tournamentStage"></div>
@@ -52,8 +66,9 @@
 <div id="dungeonRoomStatus" hidden></div>
 <div id="dungeonAnnouncement" role="status" hidden></div>
 <div id="target" class="target glass" aria-labelledby="targetName" hidden>
- <div class="target-heading"><h3 id="targetName"></h3><span id="targetRole"></span></div>
- <p id="targetClan" hidden></p><div class="target-bar"><span id="targetHealth"></span></div>
+ <div class="target-heading"><h3 id="targetName"></h3><span id="targetRole"></span><button id="targetClose" type="button" data-i18n-aria-label="index.close-window">×</button></div>
+ <p id="targetClan" hidden></p><div class="target-bar"><span id="targetHealth"></span><em id="targetHealthValue"></em></div>
+ <div class="target-bar target-mana" id="targetManaBar"><span id="targetMana"></span><em id="targetManaValue"></em></div>
  <p id="targetDetail"></p><div id="targetBuffs" class="buff-list" data-i18n-aria-label="index.target-s-active-effects"></div>
  <div class="target-actions"><button type="button" id="targetAction"></button><button type="button" id="supportAction" hidden><!--i18n:app.inspect-2--></button></div>
 </div>
@@ -114,9 +129,12 @@
 <dialog id="dungeonRouteDialog" aria-labelledby="dungeonRouteTitle" aria-describedby="dungeonRouteDestination">
  <h2 id="dungeonRouteTitle"><!--i18n:index.choose-a-passage--></h2>
  <p id="dungeonRouteDestination"></p>
+ <div id="dungeonShopping" class="dungeon-shopping" hidden>
+  <button id="dungeonPartyShop" type="button"><!--i18n:dungeon-ui.party-shopping--></button>
+  <p><!--i18n:dungeon-ui.shopping-reminder--></p>
+ </div>
  <div id="dungeonRouteOptions" class="dungeon-route-options"></div>
  <div class="dungeon-route-actions">
-  <button id="dungeonPartyShop" type="button" hidden><!--i18n:dungeon-ui.party-shopping--></button>
   <button id="dungeonRouteExit" type="button" hidden><!--i18n:dungeon-ui.leave-dungeon--></button>
  </div>
 </dialog>
@@ -171,6 +189,14 @@
   <button type="submit" value="hide"><!--i18n:tutorial.disable--></button>
  </form>
 </dialog>
+<dialog id="worldClanWarningDialog" aria-labelledby="worldClanWarningTitle" aria-describedby="worldClanWarningText">
+ <h2 id="worldClanWarningTitle"><!--i18n:world-setup.clan-capacity-title--></h2>
+ <p id="worldClanWarningText"></p><p id="worldClanWarningDetails"></p>
+ <form method="dialog" class="toolbar">
+  <button type="submit" value="cancel" autofocus><!--i18n:app.back--></button>
+  <button type="submit" value="confirm" class="primary"><!--i18n:world-setup.start-anyway--></button>
+ </form>
+</dialog>
 <dialog id="worldSetupDialog" aria-labelledby="worldSetupTitle">
 <button id="cancelWorldSetup" type="button" class="close" data-i18n-aria-label="app.back" hidden>×</button>
 <button id="backWorldSetup" type="button" hidden><span aria-hidden="true">←</span> <!--i18n:app.back--></button>
@@ -183,9 +209,9 @@
 <p id="worldSetupResetNote" hidden><!--i18n:index.the-new-world-will-replace-this--></p>
 <div class="world-setup-grid">
 <fieldset id="worldPopulationOptions" class="world-setup-fields"><legend><!--i18n:index.population--></legend>
-<label><!--i18n:index.starting-number-of-bots--> <input id="worldInitialPopulation" type="number" min="0" max="400" step="1" value="20" required></label>
-<label><!--i18n:index.maximum-bots--> <input id="worldMaxPopulation" type="number" min="50" max="800" step="1" value="400" required></label>
-<label><!--i18n:index.number-of-clans--> <input id="worldMaxClans" type="number" min="0" max="80" step="1" value="10" required></label>
+<label><!--i18n:index.starting-number-of-bots--> <input id="worldInitialPopulation" type="number" min="0" max="3000" step="1" value="20" required></label>
+<label><!--i18n:index.maximum-bots--> <input id="worldMaxPopulation" type="number" min="50" max="3000" step="1" value="400" required></label>
+<label><!--i18n:index.number-of-clans--> <input id="worldMaxClans" type="number" min="0" max="300" step="1" value="10" required></label>
 <label class="world-start-full"><input id="worldStartFull" type="checkbox"> <!--i18n:index.start-with-the-maximum-number-of--></label>
 </fieldset>
 <fieldset id="worldModeOptions"><legend><!--i18n:index.game-mode--></legend>

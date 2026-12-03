@@ -76,6 +76,7 @@ import{CLASSES,ITEMS,SKILLS,MOB_TYPES,TRAITS,GRADE_LEVELS,stats,fieldEffect,ghos
 import{clanLedger,restoreClanLedgers}from'./clan-ledger.mjs';
 import{DUNGEON_MAP,sameDungeonInstance}from'./dungeon-rules.mjs';
 import{newDungeons,restoreDungeons,tickDungeons,dungeonPartyOf,dungeonTravelWanted,dungeonTravelTurn,dungeonActorTurn,dungeonMobTarget,dungeonMobDefeated,dungeonActorDefeated}from'./dungeons.mjs';
+import{recordDungeonDamage,recordDungeonHealing}from'./dungeon-meter.mjs';
 import{generateBotName,actorNameKey,DEFAULT_CLAN_NAMES,randomClanName,similarClanName,LEGACY_CLAN_NAMES,shortenGeneratedClanNames}from'./names.mjs';
 export{CLASSES};
 const DIRECT_COMBAT_SKILLS=['root','dispel','silence','wound','banish'];
@@ -387,6 +388,7 @@ export class Simulation{
    else refreshPuppetSeniority(this,a);
   }
  }
+ trackHealing(source,healed,target){recordDungeonHealing(this,source,target,healed);}
  damageMob(m,a,amount,generation=m.generation){return this.hit(a,m,amount,generation);}
  damageActor(a,m,amount){return this.hit(m,a,amount,a.generation);}
  hit(source,target,amount,generation=target.generation,pierce=0,resolved=false,at=this.time,meta=null){
@@ -419,7 +421,12 @@ export class Simulation{
   }
   const dealt=puppets?.length?damagePuppets(this,source,puppets,incoming,at,meta):damage;
   const drain=source.isMob?MOB_TYPES[source.type].lifesteal:meta?.lifeDrain;
-  if(drain&&source.alive)source.hp=Math.min(source.maxHp,source.hp+dealt*drain*healingMultiplier(source));
+  if(source.mapId===DUNGEON_MAP)recordDungeonDamage(this,source,target,dealt);
+  if(drain&&source.alive){
+   const before=source.hp;
+   source.hp=Math.min(source.maxHp,source.hp+dealt*drain*healingMultiplier(source));
+   if(source.mapId===DUNGEON_MAP)recordDungeonHealing(this,source,source,source.hp-before);
+  }
   if(!puppets?.length)this.emit('damage',{target,amount:damage,critical:!!meta?.critical,opening:!!meta?.opening});
   if(target.hp<=0)this.kill(target,source,at);else if(meta?.skillId==='disablingShot')applyControl(this,source,target,'disablingShot',at);
   return dealt;

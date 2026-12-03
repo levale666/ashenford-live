@@ -24,6 +24,7 @@ import{worldBossHpPerLevel}from'./mob-rules.mjs';
 import{lateEventMarkup,lateAlert,lateEventPanelState}from'./late-event-ui.mjs';
 import{DUNGEON_TABS,dungeonPanelMarkup,dungeonPanelState,dungeonHud,dungeonTrainingMarkup,dungeonRoomChoiceMarkup,dungeonProfileUpgradesMarkup}from'./dungeon-ui.mjs';
 import{dungeonGateHit}from'./dungeon-art.mjs';
+import{bindDungeonMeter}from'./dungeon-meter-ui.mjs';
 import{DUNGEON_BOSS,DUNGEON_MAP,DUNGEON_MENTOR,DUNGEON_TOWN,sameDungeonInstance}from'./dungeon-rules.mjs';
 import{DUNGEON_UPGRADES,learnDungeonUpgrade}from'./dungeon-upgrades.mjs';
 import{dungeonWindow,dungeonsEnabled,dungeonPartyOf,dungeonRoomChoice,chooseDungeonRoom,createHeroDungeon,joinHeroDungeon,editHeroDungeon,leaveHeroDungeon,launchHeroDungeon,requestDungeonTravel,canExitHeroDungeon,exitHeroDungeon,takeDungeonLeadership,shopDungeonParty}from'./dungeons.mjs';
@@ -68,7 +69,7 @@ import{canRest,restRemaining}from'./rest-policy.mjs';
 import{assignHotbar,canAssignSkill,HOTBAR_KEYS,marketUpgradeOffer,marketUpgradeOffers}from'./ui-policy.mjs';
 import{rewardRates,rewardNotice}from'./rewards.mjs';
 import{ECONOMY_MODELS,travelSeconds,pvpChance}from'./bot-policy.mjs';
-import{WORLD_MODES,DEFAULT_WORLD_SETTINGS,normalizeWorldSettings,initialWorldPopulation}from'./world-settings.mjs';
+import{WORLD_MODES,DEFAULT_WORLD_SETTINGS,normalizeWorldSettings,initialWorldPopulation,worldClanCapacity}from'./world-settings.mjs';
 import{DISPLAY_LABELS,BUFF_DISPLAY_VERSION,normalizeDisplaySettings,normalizeAutosaveSeconds,normalizeJournalAlerts}from'./display-settings.mjs';
 import{ASSIST_RANGE,assistDistance,nearbyAssistTargets}from'./assist-targets.mjs';
 import{bindListResize,fitHudDocks}from'./hud-resize.mjs';
@@ -196,6 +197,8 @@ $('alliesList').onclick=e=>{const b=e.target.closest('[data-ally]');if(b){const 
 bindListResize($('resizeAllies'),$('alliesList'),'ashenford-allies-height');
 bindListResize($('resizeAssist'),$('assistRows'),'ashenford-assist-height');
 fitHudDocks($('game'));
+const updateDungeonMeter=bindDungeonMeter($('dungeonMeter'),$('game'),$('assistHud'));
+let targetHudClosed=false;
 function updateClashStatus(){const label=tournamentLocked(sim)?'':leaderStatus(sim,sim.viewActor)||clashSummary(sim,sim.viewActor);setProperty($('clashStatus'),'hidden',!label);setText($('clashStatus'),label);}
 function updateSpiderEntryStatus(){
  const castle=castleLockRemaining(sim,sim.player),crypt=cryptLockRemaining(sim,sim.player),left=castle||crypt||spiderLockRemaining(sim,sim.player);
@@ -436,6 +439,18 @@ function chooseStartupAction(id){
  });
 }
 
+async function confirmWorldClanCapacity(settings){
+ const {capacity,seatsPerClan,excluded,percent}=worldClanCapacity(settings);
+ if(!excluded)return true;
+ setText($('worldClanWarningText'),localize('world-setup.clan-capacity-warning',{
+  count:excluded,percent:percent.toLocaleString(localeTag(),{maximumFractionDigits:1}),
+ }));
+ setText($('worldClanWarningDetails'),localize('world-setup.clan-capacity-details',{
+  clans:settings.maxClans,seats:seatsPerClan,capacity,population:settings.maxPopulation,
+ }));
+ return await chooseStartupAction('worldClanWarningDialog')==='confirm';
+}
+
 async function chooseNewWorldSettings(reset=false){
  if(worldSetupDraft?.reset===reset){
   const settings=await chooseWorldSettings(reset);
@@ -447,7 +462,8 @@ async function chooseNewWorldSettings(reset=false){
   setProperty($('cancelWorldWelcome'),'hidden',!reset);
   const action=await chooseStartupAction('worldWelcomeDialog');
   if(pageLeaving||reset&&(!action||action==='cancel'))return null;
-  if(action==='new'&&(!reset||await chooseStartupAction('quickWorldResetDialog')==='confirm'))return DEFAULT_WORLD_SETTINGS;
+  if(action==='new'&&(!reset||await chooseStartupAction('quickWorldResetDialog')==='confirm')&&
+     await confirmWorldClanCapacity(DEFAULT_WORLD_SETTINGS))return DEFAULT_WORLD_SETTINGS;
   if(action==='customize'){
    const settings=await chooseWorldSettings(reset);
    if(settings)return settings;
@@ -527,14 +543,17 @@ function finishWorldSetup(settings){
  request.resolve(settings);
 }
 worldSetupForm.oninput=updateWorldSetup;
-worldSetupForm.onsubmit=e=>{
+worldSetupForm.onsubmit=async e=>{
  e.preventDefault();
  if(e.currentTarget.elements.worldMode.value==='tournamentSimulator'){
   rememberLanguage(currentLanguage());
   location.assign('tournament-simulator.html');
   return;
  }
- finishWorldSetup(readWorldSetup());
+ const settings=readWorldSetup(),button=$('confirmWorldSetup');
+ button.disabled=true;
+ try{if(await confirmWorldClanCapacity(settings))finishWorldSetup(settings);}
+ finally{button.disabled=false;}
 };
 $('worldSetupDialog').addEventListener('cancel',e=>{
  e.preventDefault();finishWorldSetup(null);
@@ -859,7 +878,7 @@ function syncDungeonRoomChoice(locked){
  if(!choice){if(dialog.open)dialog.close();return;}
  setProperty($('dungeonRouteExit'),'hidden',!canExitHeroDungeon(sim));
  const shop=$('dungeonPartyShop');
- setProperty(shop,'hidden',choice.room!==1);
+ setProperty($('dungeonShopping'),'hidden',choice.room!==1);
  setProperty(shop,'disabled',!!choice.shoppingUsed);
  setText(shop,choice.shoppingUsed?localize("dungeon-ui.shopping-complete"):localize("dungeon-ui.party-shopping"));
  if(dialog.open)return;
@@ -1739,6 +1758,7 @@ function stopHero(){
  }else sim.skill('stop');
 }
 function select(a){
+ targetHudClosed=false;
  selected=a;renderer.selected=a;
  const arena=controlledTournamentArena(sim),battle=arena||sim;
  if(!tournamentLocked(sim)||arena&&!arena.observedId){
@@ -1896,8 +1916,10 @@ function targetDetail(target){
 }
 function updateTargetHud(viewer,locked){
  const target=selected;
- setProperty($('target'),'hidden',!target);
- if(!target)return;
+ const hud=$('target'),dock=locked?$('fieldHud'):$('topCenterHud');
+ if(hud.parentElement!==dock)dock.append(hud);
+ setProperty(hud,'hidden',!target||targetHudClosed);
+ if(!target||targetHudClosed)return;
  const relation=mapRelation(viewer,target,sim.terrain.pvp,sim);
  const role=target.isMob?localize("app.enemy"):relation==='alliance'?localize("app.alliance-ally"):'';
  const clan=sim.clans.find(c=>c.id===target.clanId);
@@ -1909,6 +1931,12 @@ function updateTargetHud(viewer,locked){
  setText($('targetClan'),clan?.name||'');
  setStyle($('targetHealth'),'width',target.hp/target.maxHp*100+'%');
  setStyle($('targetHealth'),'background',actorHealthColor(viewer,target,sim.terrain.pvp,sim));
+ setText($('targetHealthValue'),Math.ceil(Math.max(0,target.hp))+' / '+target.maxHp+' HP');
+ setProperty($('targetManaBar'),'hidden',!!target.isMob);
+ if(!target.isMob){
+  setStyle($('targetMana'),'width',Math.max(0,Math.min(100,target.mp/Math.max(1,target.maxMp)*100))+'%');
+  setText($('targetManaValue'),Math.floor(Math.max(0,target.mp))+' / '+target.maxMp+' MP');
+ }
  setText($('targetDetail'),targetDetail(target));
  setText($('targetAction'),hostile?localize("app.attack-3"):target.isMob?localize("app.unavailable"):localize("app.inspect-2"));
  setProperty($('targetAction'),'disabled',target.isMob&&!hostile);
@@ -2115,6 +2143,7 @@ function updateUI(){
  setProperty($('dungeonRoomStatus'),'hidden',!status);
  setText($('dungeonAnnouncement'),announcement);setText($('dungeonRoomStatus'),status);
  updateJournalHud();
+ updateDungeonMeter(sim);
  syncAllianceDecision(locked);
  syncDungeonRoomChoice(locked);
  $('game').classList.toggle('observing',observing);
@@ -2173,6 +2202,7 @@ function updateUI(){
  if($('leaderTravelDialog').open)updateLeaderTravelPrompt();
  if(displaySettings.showMap&&!displaySettings.compactMap)renderer.drawMap($('minimap'));
 }
+$('targetClose').onclick=()=>{targetHudClosed=true;updateUI();};
 $('targetAction').onclick=()=>{if(!tournamentLocked(sim)&&!sim.observedId&&sim.canAttack(sim.player,selected))sim.requestSkill('attack',sim.player,selected);else if(selected&&!selected.isMob)inspect(selected);};$('supportAction').onclick=()=>{if(selected&&!selected.isMob)inspect(selected);};
 function visibleEntity(actor){return actor.mapId===sim.viewMapId&&sameDungeonInstance(sim.viewActor,actor);}
 function events(){for(const e of sim.drainEvents()){const a=e.actor;if(e.type==='tournamentPreparation')toast((localize("app.clan-tournament-preparation") + " ")+(TOURNAMENT.preparation/60)+(" " + localize("app.min-2")));if(e.type==='tournamentStart')toast(localize("app.clan-tournament-world-paused"));if(e.type==='tournamentFight')toast(localize("app.fight-started"));if(e.type==='tournamentEnd')toast(legacyLabel(e.reason)||localize("app.tournament-complete-rewards-distributed-through-clan"));if(e.type==='immortalWarrior'&&a?.isPlayer)toast((localize("app.immortal-warrior-restored") + " ")+e.restored+' HP','success');if(e.type==='debuffResult'&&(a?.isPlayer||e.target.isPlayer)){const name=SKILLS[e.skillId]?.name||(e.skillId===ELLIE_WOUND?localize("app.ellie-sue-s-weakening"):localize("app.spider-cocoon"));toast(name+': '+(e.outcome==='absorbed'?(localize("app.absorbed-by-mental-protection-charges") + " ")+e.charges:e.outcome==='resisted'?localize("app.target-resisted"):localize("app.applied")));}if(e.type==='pvpEpicLoot'&&a.isPlayer)toast((localize("app.pvp-loot") + " ")+e.items.map(item=>item.name+(item.count>1?' ×'+item.count:'')).join(', '));if(e.type==='epicAuction')toast((ITEMS[e.item]?.name||e.item)+': '+actorDisplayName(a)+(" " + localize("app.auction-payment-to-clan") + " ")+e.paid+(" " + localize("app.coins")));if(e.type==='castleWaveSpawn')toast(localize("app.bride-s-castle-211-monsters-appeared"));if(e.type==='castleArmed')toast(localize("app.castle-cleared-waiting-for-the-next"));if(e.type==='castleBossSpawn')toast(localize("app.the-dark-queen-has-appeared-in"));if(e.type==='castleEventEnd')toast(e.result.actorName?(localize("app.villainess-s-earring") + " ")+e.result.actorName+' · '+e.result.clanName:localize("app.the-dark-queen-has-fallen"));if(e.type==='darkBreath'&&sim.viewMapId==='castle'){toast(localize("app.breath-of-darkness-25-percent-maximum"));renderer.effects.push({type:'darkBreath',age:0,life:2});}if(e.type==='ghostHuntStart')toast(localize("app.spirit-world-200-reflections-appeared"));if(e.type==='cryptEventStart')toast(localize("app.crypt-event-started-spider-countdown-paused"));if(e.type==='cryptBossSpawn')toast(localize("app.the-lich-has-appeared-in-the"));if(e.type==='cryptEventEnd')toast(e.result.actorName?(localize("app.amulet-of-the-dead-2") + " ")+e.result.actorName+' · '+e.result.clanName:localize("app.the-lich-has-fallen"));if(e.type==='spiderEventStart')toast(localize("app.spider-lair-event-started"));if(e.type==='spiderBossSpawn')toast(localize("app.a-giant-spider-has-appeared-in"));if(e.type==='spiderEventEnd')toast(e.result.actorName?(localize("app.beetle-king-s-ring-2") + " ")+e.result.actorName+' · '+e.result.clanName:localize("app.the-giant-spider-has-fallen-the"));if(e.type==='entryBlocked'&&a?.isPlayer)toast(e.reason);if(e.type==='clanDividend'&&e.members.includes(sim.player.id))toast(localize("app.clan-gold")+e.share+(" " + localize("app.coins")));if(e.type==='clanReplaced'&&a?.isPlayer)toast(localize("app.a-new-recruit-took-your-place"));if(e.type==='clanRally'&&a.mapId===sim.viewMapId){const label=clashSummary(sim,sim.viewActor);if(label)toast(label);}if(e.type==='pvpKill'&&a?.isPlayer)toast((localize("app.pvp-kill") + " ")+(e.development?localize("app.clan-rating-and-progress")+e.development:(localize("app.clan-points-0") + " ")+e.reason));if(e.type==='returnInterrupted'&&a?.isPlayer)toast(localize("app.damage-interrupted-return-to-town"));if(e.type==='attack'&&a?.isPlayer&&e.skillId&&!a.auto)toast(SKILLS[e.skillId].name+(" " + localize("app.used")));if(e.type==='damage'&&visibleEntity(e.target)&&renderer.visible(e.target.x,e.target.y)){renderer.texts.push({x:e.target.x,y:e.target.y-95,text:formatCombatAmount(e.amount),color:e.target.isPlayer?'#efae98':'#ecd4a4',age:0});if(e.target.isPlayer)sound.effect('hit');}if(e.type==='release'&&e.projectile.mapId===sim.viewMapId&&sameDungeonInstance(sim.viewActor,e.projectile.source)&&renderer.visible(e.projectile.x,e.projectile.y)){const p=e.projectile;if(p.speed===0)renderer.effects.push({type:'slash',x:p.source.x,y:p.source.y,dir:p.source.dir,age:0,life:.35,color:p.style==='dagger'?'#d2a7fa':null});sound.effect(p.style);}if(e.type==='xp'&&a.isPlayer)renderer.texts.push({x:a.x,y:a.y-135,text:'+'+e.amount+(" " + localize("app.xp")),color:'#d9e8ac',age:0});if(e.type==='loot'&&a.isPlayer)toast((localize("app.added-to-inventory") + " ")+ITEMS[e.item].name);if(e.type==='level'&&a.isPlayer){toast((localize("app.level") + " ")+a.level+localize("app.new-ranks-are-available-at-the"));sound.effect('level');}if(e.type==='songRevive'&&visibleEntity(a)){renderer.effects.push({type:'heal',x:a.x,y:a.y,age:0,life:1,color:'#f6cf82'});if(a.isPlayer)toast((localize("app.you-were-resurrected-by") + " ")+actorDisplayName(e.bard));}if(e.type==='attack'&&SKILLS[e.skillId]?.fieldAbility&&visibleEntity(a)&&renderer.visible(a.x,a.y)){renderer.effects.push({type:'heal',x:a.x,y:a.y,age:0,life:.75,color:a.type==='bard'?'#ffdd95':'#c69afa'});sound.effect(e.style);}if(e.type==='death'&&a.isPlayer){keys.clear();sound.effect('death');}if(e.type==='kill'&&visibleEntity(e.mob)&&renderer.visible(e.mob.x,e.mob.y))sound.effect('death');if(e.type==='heal'&&visibleEntity(a))renderer.effects.push({type:'heal',x:a.x,y:a.y,age:0,life:.8,color:'#b8e2b0'});if(e.type==='travel'&&a.isPlayer){select(null);toast((localize("app.you-arrived-at") + " ")+sim.terrain.name);}}}
