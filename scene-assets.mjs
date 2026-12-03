@@ -1,7 +1,7 @@
 import{t as localize}from'./language/index.mjs';
 import {MOB_TYPES} from './rules.mjs';
-import {HERO_VARIANTS,LEGACY_REST_CLASSES,NEW_HERO_ASSETS,heroAsset} from './hero-appearance.mjs';
-import {EQUIPMENT_ASSETS,equipmentAsset} from './equipment-appearance.mjs';
+import {HERO_VARIANTS,LEGACY_REST_CLASSES,NEW_HERO_ASSETS,heroAsset,genderFor,DEFAULT_GENDER} from './hero-appearance.mjs';
+import {EQUIPMENT_ASSETS,equipmentAsset,equipmentAssetTier} from './equipment-appearance.mjs';
 
 const heroes=LEGACY_REST_CLASSES,variants=heroes.map(type=>HERO_VARIANTS[type]);
 export const COMMON_ASSETS=['ground','road','scenery',...heroes,...variants,'rest','rest_alternate'];
@@ -20,6 +20,8 @@ register(['wolf','goblin','orc','fungus','rest'],'v3');
 register(NEW_HERO_ASSETS,'v12');
 register(['rest_new'],'v12','atlas',4,4);
 register(EQUIPMENT_ASSETS,'v13','character',6,5);
+// Same local paths, a new browser-cache entry only for the replaced artwork.
+for(const key of EQUIPMENT_ASSETS)sources.get(key).src+='?art=099c';
 register(['village'],'v3','atlas',3,2);
 register(['marbleVillage'],'v7','atlas',3,2);
 for(const [key,mob] of Object.entries(MOB_TYPES)){
@@ -40,7 +42,12 @@ export function sceneAssetKeys(scene,settings){
  const keys=new Set(terrain.buildings.map(b=>buildingAssetKey(terrain.biome,b.kind)));
  for(const mob of mobs)if(mob.alive||mob.dead>12)keys.add(mobAssetKey(mob.type));
  for(const actor of scene.actors||[]){
-  if(settings?.simplifiedCharacters===false){keys.add(equipmentAsset(actor));continue;}
+  if(settings?.simplifiedCharacters===false){
+   const key=equipmentAsset(actor);keys.add(key);
+   if(key===heroAsset(actor)&&actor.resting)keys.add(NEW_HERO_ASSETS.includes(key)?'rest_new':
+    genderFor(actor)===DEFAULT_GENDER[actor.type]?'rest':'rest_alternate');
+   continue;
+  }
   if(actor.type!=='bard'&&actor.type!=='necromage')continue;
   keys.add(heroAsset(actor));
   if(actor.resting)keys.add('rest_new');
@@ -82,7 +89,7 @@ export class SceneAssetLoader{
   const removed=[];
   for(const key of EQUIPMENT_ASSETS){
    const asset=this.assets[key];
-   if(!asset||Number(key.at(-1))>=tier||keep.has(key))continue;
+   if(!asset||equipmentAssetTier(key)>=tier||keep.has(key))continue;
    // Advanced atlases own their cropped canvases. Portraits hold copied pixels.
    const images=new Set([...(asset.frames||[]),...(asset.rest?.frames||[])].map(f=>f.image));
    for(const image of images)if(image?.getContext){image.width=0;image.height=0;}
