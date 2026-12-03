@@ -78,7 +78,7 @@ function addNecromageKitChoices(sim,a,choices,score){
 export function shopPriorities(sim,a){
  equipOwnedEpics(sim,a);
  const necromageBot=!a.isPlayer&&a.type==='necromage';
- const materials=!necromageBot||Object.keys(necromageKit).some(slot=>!a.equipment[slot])?sim.sellJunk(a):null;
+ const materials=sim.sellJunk(a);
  const weights={balanced:{weapon:1,armor:1,skill:1},hunter:{weapon:1.7,armor:.8,skill:1.2},guardian:{weapon:.8,armor:1.7,skill:1},scholar:{weapon:1,armor:1,skill:1.8}}[a.economyModel]||{weapon:1,armor:1,skill:1};
  const catalog=necromageBot?[]:Object.entries(ITEMS).filter(([,i])=>i.slot&&!i.starter&&!i.dropOnly&&compatibleItem(a,i)).map(([id,i])=>({id,i,price:i.price}));
  for(let round=0;round<256;round++){
@@ -131,7 +131,7 @@ export function shopPriorities(sim,a){
  transferBotSurplus(sim,a);
  if(necromageBot){
   a.pendingListings=[];
-  if(materials)a.lastJunkSale={at:sim.time,...materials};
+  a.lastJunkSale={at:sim.time,...materials};
  }else{
   cleanBotInventory(sim,a);
   a.lastJunkSale.count+=materials.count;
