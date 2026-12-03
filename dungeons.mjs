@@ -430,7 +430,7 @@ export function dungeonTravelTurn(sim,a,dt){
 export function dungeonActorTurn(sim,a,party,chooseTarget=true){
  const support=a.type==='mage'||a.type==='priestess'||a.type==='bard'||a.type==='necromage';
  const allies=support?dungeonMembers(sim,party):null;
- const saveSongs=party.room===DUNGEON_ROOMS.length&&party.remaining===1;
+ const saveSongs=party.room<DUNGEON_ROOMS.length&&party.remaining===1;
  if(support&&(autoFieldAbility(sim,a,sim.time,{candidates:allies,saveDungeonSongs:saveSongs})||autoHeal(sim,a,allies)))return true;
  if(a.think<=0){
   a.think=.8;
