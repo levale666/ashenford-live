@@ -1,5 +1,5 @@
 import{clanAlchemyBonus,heroClanAlchemyOffer,applyHeroClanAlchemy}from'./necromancy.mjs';
-import{allianceOptionsMarkup}from'./alliance-options-ui.mjs';
+import{allianceOptionsMarkup,allianceTabsMarkup}from'./alliance-options-ui.mjs';
 import{setDominantAlliances}from'./alliances.mjs';
 import{masteryMarkup,masteryTracker}from'./mastery-ui.mjs';
 import{masteryPath,masteryAvailable}from'./mastery-catalog.mjs';
@@ -87,7 +87,7 @@ import{Soundscape}from'./audio.mjs';
 import{icon,itemIcon,skillIcon}from'./icons.mjs';
 import{mapCanvasPoint,worldMapAction}from'./map-input.mjs';
 const $=id=>document.getElementById(id),canvas=$('scene'),sound=new Soundscape(),keys=new Set(),storageKey='ashenford-world-v3';
-let marketPage=0,marketTab='buy',marketCategory='all',worldTab='world',historyTournamentCycle=null,epicTab='awards',epicPage=0;
+let marketPage=0,marketTab='buy',marketCategory='all',worldTab='world',historyTournamentCycle=null,epicTab='awards',epicPage=0,allianceTab='overview';
 const worldLocationRosters=new Map();
 const dungeonTabKey='ashenford-dungeon-tab';
 let dungeonTab='own',pendingDungeonExit=null;
@@ -1305,7 +1305,7 @@ $('allianceDecisionDialog').onclick=event=>{
  updateUI();
  toast(localize("app.alliance-decision-confirmed"),'success');
 };
-function allianceRosterMarkup(){return allianceOptionsMarkup(sim)+allianceRosterBodyMarkup();}
+function allianceRosterMarkup(){return allianceTabsMarkup(allianceTab)+(allianceTab==='settings'?'<div class="alliance-settings">'+allianceOptionsMarkup(sim)+'</div>':'<div class="alliance-overview">'+allianceRosterBodyMarkup()+'</div>');}
 function allianceRosterBodyMarkup(){
  if(!sim.worldSettings.alliances)return ("<p class=\"notification\">" + localize("app.alliances-are-disabled-in-this-world") + "</p>");
  if(!sim.alliances)return ("<p class=\"notification\">" + localize("app.alliances-form-after-the-first-tournament") + "</p>");
@@ -1500,6 +1500,7 @@ $('panelBody').addEventListener('change',event=>{
  }
  refreshPanel();
 });
+$('panelDialog').addEventListener('close',()=>{allianceTab='overview';});
 $('panelBody').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[data-do="atlasTravel"]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
 $('panelBody').addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');if(!b||b.disabled)return;
@@ -1523,9 +1524,10 @@ $('panelBody').addEventListener('click',e=>{
   return;
  }
  if(action==='worldFighterExport'){downloadFile(JSON.stringify(exportFighterRoster(sim.allActors)),'ashenford-tournament-fighters.json');return;}if(action==='worldChooseFile'){if(!worldBusy)$('worldImportFile').click();return;}if(action==='worldExport'){downloadWorld();return;}if(action==='worldImport'){applyWorldImport();return;}if(action==='worldWarp'){startWorldWarp();return;}
- if(action==='worldTab'){warpConfirmed=false;worldTab=['journal','epics','tournaments','events','dungeons','alliances','transfer','speed'].includes(v)?v:'world';if(worldTab==='journal')journalPage=0;if(worldTab==='tournaments')historyTournamentCycle=null;server();return;}
+ if(action==='worldTab'){warpConfirmed=false;worldTab=['journal','epics','tournaments','events','dungeons','alliances','transfer','speed'].includes(v)?v:'world';if(worldTab==='journal')journalPage=0;if(worldTab==='tournaments')historyTournamentCycle=null;if(worldTab==='alliances')allianceTab='overview';server();return;}
  if(action==='worldLocationToggle'||action==='worldLocationRefresh'){updateWorldLocationRoster(b,action==='worldLocationRefresh');return;}
  if(action==='epicTab'){epicTab=v==='inheritance'?'inheritance':'awards';epicPage=0;server();return;}
+ if(action==='allianceTab'){allianceTab=v==='settings'?'settings':'overview';server();$('panelDialog').scrollTop=0;return;}
  if(action==='epicPage'){epicPage=+v;server();$('panelDialog').scrollTop=0;return;}
  if(action==='historyTournament'){historyTournamentCycle=v?Number(v):null;worldTab='tournaments';server();$('panelDialog').scrollTop=0;return;}
  if(action==='journalPage'){journalPage=+v;worldJournalPanel();$('panelDialog').scrollTop=0;return;}
@@ -2243,7 +2245,7 @@ function panelSignature(){
   if(panelMode==='tournament')return JSON.stringify([sim.tournament,sim.tournamentArena?.allActors.map(a=>[a.id,a.alive,Math.ceil(a.hp)]),Math.ceil(sim.time)]);
  if(panelMode==='server'&&['transfer','speed'].includes(worldTab))return JSON.stringify([worldTab,sim.player.mapId,sim.player.alive,!!sim.player.journey,tournamentLocked(sim),worldBusy]);
  if(panelMode==='clanAction')return 'clan-action';
- if(panelMode==='server'&&worldTab==='alliances')return JSON.stringify([sim.worldSettings.alliances,sim.worldSettings.longAlliances,sim.alliances,sim.player.clanId,sim.player.clanOfficerId,sim.player.eliminated,sim.player.awaitingClass,sim.clanRank().map(c=>[c.id,c.name,c.leader]),sim.allActors.filter(a=>a.clanId===sim.player.clanId).map(a=>[a.id,a.type,a.level,a.xp,clanBuffPower(a)])]);
+ if(panelMode==='server'&&worldTab==='alliances')return JSON.stringify([allianceTab,sim.worldSettings.alliances,sim.worldSettings.longAlliances,sim.alliances,sim.player.clanId,sim.player.clanOfficerId,sim.player.eliminated,sim.player.awaitingClass,sim.clanRank().map(c=>[c.id,c.name,c.leader]),sim.allActors.filter(a=>a.clanId===sim.player.clanId).map(a=>[a.id,a.type,a.level,a.xp,clanBuffPower(a)])]);
  if(panelMode==='server'&&worldTab==='journal')return 'journal:'+journalPage+':'+sim.worldJournal.entries.length;
  if(panelMode==='server'&&worldTab==='epics')return JSON.stringify(['epics',epicTab,epicHistoryPage(sim,epicTab,epicPage),sim.allActors.map(a=>[a.id,a.name,a.clanId,a.createdAt,a.eliminated,a.awaitingClass]),sim.clans.map(c=>[c.id,c.name]),sim.tournament.history.length]);
  if(panelMode==='server'&&worldTab==='tournaments')return JSON.stringify(['tournaments',historyTournamentCycle,sim.tournament.history.length,sim.epicHistory.filter(e=>e.tournamentCycle===historyTournamentCycle).map(e=>[e.id,e.actorId,e.awardedAt,e.actorDeparture]),sim.retiredBots,sim.botDeaths,sim.clans.length]);
