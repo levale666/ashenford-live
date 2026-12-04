@@ -738,10 +738,7 @@ export class Simulation{
   }
   if(this.time>=a.loyaltyAt){
    const clan=this.clans.find(c=>c.id===a.clanId),canLeave=clan&&clan.leader!==a.id;
-   if(canLeave&&this.tournament?.phase==='preparation'){
-    // World time stays at startsAt throughout the tournament.
-    a.loyaltyAt=this.tournament.startsAt;
-   }else{
+   if(!canLeave||this.tournament?.phase!=='preparation'){
     a.loyaltyAt+=CLAN_LOYALTY_INTERVAL;
     if(canLeave&&this.rng()>=this.loyaltyChance(a))this.leaveClan(a,'loyalty');
    }

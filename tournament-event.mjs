@@ -19,6 +19,7 @@ export function prepareTournament(sim) {
   eventClanApplications(sim,'tournament');
   const old=sim.tournament||newTournament(),cycle=old.cycle+1;
   sim.tournament={...newTournament(),cycle,phase:'preparation',startsAt:sim.time+TOURNAMENT.preparation,preparedAt:sim.time,rngState:Math.max(1,Math.floor(sim.rng()*4294967296)),history:old.history||[]};
+  for(const a of sim.allActors)a.loyaltyAt+=TOURNAMENT.preparation;
   const e=sim.tournament,formats=Object.keys(TOURNAMENT_FORMATS);e.format=formats[Math.floor(tournamentRandom(e)*formats.length)];
   sim.spiderEvent.suspended=true;sim.spiderEvent.pausedRemaining=3600;
   for(const a of sim.allActors)if(!a.isPlayer&&a.level>=101){a.finalFarmChoice='mines';a.think=0;if(a.journey?.to!=='mines'){a.journey=null;a.destination=null;a.target=null;a.path=[];a.returnCast=null;}}
