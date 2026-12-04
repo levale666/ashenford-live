@@ -8,7 +8,9 @@ import combatV099f from './combat-v099f.mjs';
 import journalV099g from './journal-v099g.mjs';
 import interfaceV099i from './interface-v099i.mjs';
 import clanStages from './clan-stages.mjs';
+import clientStartup from './client-startup.mjs';
 export default Object.freeze({
+  ...clientStartup,
   ...clanStages,
   ...interfaceV099i,
   ...journalV099g,

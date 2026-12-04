@@ -1,3 +1,4 @@
+import{ensureCurrentClient,showStartupFailure,finishClientLoad}from'./client-startup.mjs';
 import{t as localize,currentLanguage,localeTag}from'./language/index.mjs';
 import{mountLanguageSettings}from'./language/browser.mjs';
 import{bindSettingsTabs,mountAbout}from'./settings-ui.mjs';
@@ -16,6 +17,7 @@ import{Soundscape}from'./audio.mjs';
 import{storageErrorMessage}from'./world-storage.mjs';
 import{format,winRate,outcomes,teamStatus,teamLink,fighterLink,membersMarkup,meetingMarkup,meetingDetails,teamCardMarkup,fighterCardMarkup,effectsMarkup}from'./tournament-sim-reports.mjs';
 
+await ensureCurrentClient();
 const $=id=>document.getElementById(id);
 const form=$('simForm'),fields=form.elements;
 const canvas=$('arenaCanvas'),panels=$('simPanels'),exitDialog=$('simExit'),repeatDialog=$('simNextTournament');
@@ -870,10 +872,10 @@ export function startTournamentSession(repository,session){
  session.onDeparture(closeTournamentSession);
  try{
   if(session.error)throw session.error;
-  loadSession(session.saved);
+  loadSession(session.saved);finishClientLoad();
  }catch(error){
   console.error(error);
-  message('simLoading',localize("tournament-sim-app.could-not-open-the-tournament-save")+' '+error.message);
+  void showStartupFailure(error);
   return false;
  }
 }

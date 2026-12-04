@@ -1,3 +1,4 @@
+import{ensureCurrentClient,showStartupFailure,finishClientLoad}from'./client-startup.mjs';
 import{clanAlchemyBonus,heroClanAlchemyOffer,applyHeroClanAlchemy}from'./necromancy.mjs';
 import{allianceOptionsMarkup,allianceTabsMarkup}from'./alliance-options-ui.mjs';
 import{setDominantAlliances}from'./alliances.mjs';
@@ -86,6 +87,7 @@ import{commonAssetKeys,SceneAssetLoader,sceneAssetKeys}from'./scene-assets.mjs';
 import{Soundscape}from'./audio.mjs';
 import{icon,itemIcon,skillIcon}from'./icons.mjs';
 import{mapCanvasPoint,worldMapAction}from'./map-input.mjs';
+await ensureCurrentClient();
 const $=id=>document.getElementById(id),canvas=$('scene'),sound=new Soundscape(),keys=new Set(),storageKey='ashenford-world-v3';
 let marketPage=0,marketTab='buy',marketCategory='all',worldTab='world',historyTournamentCycle=null,epicTab='awards',epicPage=0,allianceTab='overview';
 const worldLocationRosters=new Map();
@@ -2672,7 +2674,7 @@ async function start(session){
  if(pageLeaving)return;
  renderer=new Renderer(canvas,sim,loader.assets,loader);maintainAppearanceCache=appearanceCacheMaintenance(loader);maintainAppearanceCache(sim);applyDisplaySettings();buildBar();
  updateStartupProgress(100);
- $('autonomy').onchange=()=>{sim.setAutonomy($('autonomy').checked);save();updateUI();};$('toggleAllies').onclick=()=>{alliesCollapsed=!alliesCollapsed;try{localStorage.setItem('ashenford-allies-collapsed',String(alliesCollapsed));}catch(e){diagnose('ui-preference',e);}updateAllies();};const targetFilters=()=>{sim.setAutoTargetMode($('autoPve').checked?($('autoPvp').checked?'both':'pve'):($('autoPvp').checked?'pvp':'mixed'));selected=null;renderer.selected=null;save();updateUI();};$('autoPve').onchange=targetFilters;$('autoPvp').onchange=targetFilters;$('restoreMana').onchange=()=>{sim.setRestoreMana($('restoreMana').checked);save();updateUI();};$('safeFarm').onchange=()=>{sim.setSafeFarm($('safeFarm').checked);save();updateUI();};$('joinClanEvents').onchange=()=>{sim.setClanEvents($('joinClanEvents').checked);save();updateUI();};$('leaderModeButton').onclick=()=>{sim.setLeaderMode(!sim.player.leaderMode);save();updateUI();};ready=true;syncTournamentView();$('loading').hidden=true;last=lastAutosaveAt=performance.now();lastHidden=document.hidden;updateWorldWakeups();syncHeroOutcome(true);updateUI();if(!chosen)openHeroClass();if(document.wasDiscarded)toast(localize("app.the-browser-discarded-the-tab-the"));window.ashenford={getState:()=>({ready,version:5,map:sim.player.mapId,player:{...sim.snapshot().actors.find(a=>a.id==='player')},bots:sim.allActors.length-1,botDeaths:sim.botDeaths,gameMode:sim.worldSettings.mode,mobs:sim.mobs.map(m=>({id:m.id,x:m.x,y:m.y,hp:m.hp,alive:m.alive,level:m.level})),actors:sim.actors.map(a=>({id:a.id,name:a.name,x:a.x,y:a.y,level:a.level,mode:a.mode})),frameMs:renderer.frameMs})};}
+ $('autonomy').onchange=()=>{sim.setAutonomy($('autonomy').checked);save();updateUI();};$('toggleAllies').onclick=()=>{alliesCollapsed=!alliesCollapsed;try{localStorage.setItem('ashenford-allies-collapsed',String(alliesCollapsed));}catch(e){diagnose('ui-preference',e);}updateAllies();};const targetFilters=()=>{sim.setAutoTargetMode($('autoPve').checked?($('autoPvp').checked?'both':'pve'):($('autoPvp').checked?'pvp':'mixed'));selected=null;renderer.selected=null;save();updateUI();};$('autoPve').onchange=targetFilters;$('autoPvp').onchange=targetFilters;$('restoreMana').onchange=()=>{sim.setRestoreMana($('restoreMana').checked);save();updateUI();};$('safeFarm').onchange=()=>{sim.setSafeFarm($('safeFarm').checked);save();updateUI();};$('joinClanEvents').onchange=()=>{sim.setClanEvents($('joinClanEvents').checked);save();updateUI();};$('leaderModeButton').onclick=()=>{sim.setLeaderMode(!sim.player.leaderMode);save();updateUI();};ready=true;finishClientLoad();syncTournamentView();$('loading').hidden=true;last=lastAutosaveAt=performance.now();lastHidden=document.hidden;updateWorldWakeups();syncHeroOutcome(true);updateUI();if(!chosen)openHeroClass();if(document.wasDiscarded)toast(localize("app.the-browser-discarded-the-tab-the"));window.ashenford={getState:()=>({ready,version:5,map:sim.player.mapId,player:{...sim.snapshot().actors.find(a=>a.id==='player')},bots:sim.allActors.length-1,botDeaths:sim.botDeaths,gameMode:sim.worldSettings.mode,mobs:sim.mobs.map(m=>({id:m.id,x:m.x,y:m.y,hp:m.hp,alive:m.alive,level:m.level})),actors:sim.actors.map(a=>({id:a.id,name:a.name,x:a.x,y:a.y,level:a.level,mode:a.mode})),frameMs:renderer.frameMs})};}
 export async function startWorldSession(storage, session){
  worldStorage=storage;worldOwned=session.ownsLock;
  session.onDeparture(closeWorldSession);
@@ -2683,11 +2685,8 @@ export async function startWorldSession(storage, session){
  catch(error){
   if(pageLeaving)return false;
   console.error(error);
-  const entry=diagnose('startup',error),button=document.createElement('button');
-  $('loadMessage').textContent=localize('app.could-not-load-the-world')+entry.id+' · '+entry.name+']: '+entry.message;
-  button.textContent=localize('app.download-error-details');
-  button.onclick=()=>downloadFile(JSON.stringify({version:GAME_VERSION,errors:diagnostics.errors},null,2),'ashenford-'+GAME_VERSION+'-startup-error.json');
-  $('loadMessage').append(document.createElement('br'),button);
+  diagnose('startup',error);
+  await showStartupFailure(error,{download:()=>downloadFile(JSON.stringify({version:GAME_VERSION,errors:diagnostics.errors},null,2),'ashenford-'+GAME_VERSION+'-startup-error.json')});
   return false;
  }
 }

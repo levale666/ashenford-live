@@ -1,1 +1,1 @@
-export const GAME_VERSION = '0.99jb';
+export const GAME_VERSION = '0.99jc';

@@ -35,7 +35,8 @@ export class WorldWakeups{
   }
   if(!this.worker&&!this.workerFailed){
    try{
-    const worker=new this.platform.Worker(new URL('./world-wake-worker.mjs',import.meta.url),{type:'module'});
+    const workerUrl=new URL('./world-wake-worker.mjs',import.meta.url);workerUrl.search=new URL(import.meta.url).search;
+    const worker=new this.platform.Worker(workerUrl,{type:'module'});
     this.worker=worker;
     worker.onmessage=e=>{
      if(this.worker===worker&&e.data===this.generation)this.run(e.data,false);
