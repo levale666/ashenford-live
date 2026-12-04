@@ -44,7 +44,7 @@ export function clanAdmission(actor,clan,members,{epicPriority=false,manual=fals
  const pool=unprotected.filter(member=>{
   const memberEpics=ownedEpicCount(member);
   return memberEpics===0||candidateEpics>memberEpics;
- }).sort((a,b)=>a.level-b.level||(manual&&a.level===MAX_LEVEL?compareLevelRank(b,a):
+ }).sort((a,b)=>a.level-b.level||(a.level===MAX_LEVEL?compareLevelRank(b,a):
   (a.xp||0)-(b.xp||0)||a.id.localeCompare(b.id)));
  if(!pool.length)return{reason:localize("clan-policy.no-members-can-be-replaced-under"),replace:null};
  if(epicPriority)return{reason:'',replace:pool[0]};

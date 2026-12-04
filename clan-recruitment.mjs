@@ -75,6 +75,7 @@ function recruitmentOffer(sim,actor){
  let best=0,offers=[];
  for(const clan of funded){
   if(clan.bank<best)continue;
+  if(!epicPriority&&sim.members(clan).filter(member=>member.level===MAX_LEVEL).length>=MAX_LEVEL_RECRUITMENT_THRESHOLD)continue;
   if(paidAdmission(sim,actor,clan,clan.bank,epicPriority).reason)continue;
   if(clan.bank>best){best=clan.bank;offers=[];}
   offers.push(clan);
