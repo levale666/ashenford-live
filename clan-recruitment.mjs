@@ -1,28 +1,27 @@
 import{t as localize}from'./language/index.mjs';
-import{MAX_LEVEL}from'./progression-limits.mjs';
+import{compareLevelRank}from'./progression-limits.mjs';
 import{itemFor}from'./rules.mjs';
-import{bestClanSupport,isClanOfficer,protectedClanMembers}from'./clan-policy.mjs';
+import{bestClanSupport,isClanOfficer,protectedClanMembers,clanRecruitmentStage}from'./clan-policy.mjs';
 import{tournamentActionReason}from'./tournament-rules.mjs';
 
 export const EVENT_CLAN_BONUS={spider:.1,crypt:.2,castle:.3,tournament:.4};
 export const clanJoinChance=(actor,count,bonus=0)=>Math.min(1,(Number(actor.traits?.clanship)||0)/10+count*.03+bonus);
 const hasEpic=actor=>Object.entries(actor.inventory).some(([id,count])=>count>0&&itemFor(actor,id)?.epic);
-const MAX_LEVEL_RECRUITMENT_THRESHOLD=10;
-
 function qualifiesByRank(actor,members,replaced){
- const cappedMembers=members.filter(member=>member.level===MAX_LEVEL).length;
- if(cappedMembers>=MAX_LEVEL_RECRUITMENT_THRESHOLD)return actor.level===MAX_LEVEL&&!replaced;
  const size=members.length+(replaced?0:1);
- const higher=members.filter(member=>member!==replaced&&member.level>actor.level).length;
- return higher<Math.ceil(size/4);
+ const higher=members.filter(member=>member!==replaced&&compareLevelRank(member,actor)<0).length;
+ return higher<Math.ceil(size/2);
 }
 
 function paidAdmission(sim,actor,clan,amount,epicPriority,{manual=false}={}){
  if(clan.level<2)return {reason:localize("clan-recruitment.recruitment-is-available-from-clan-level"),replace:null};
  if(amount<actor.level*1000)return {reason:localize("clan-recruitment.bid-is-below-1-000-coins"),replace:null};
  const plan=sim.clanJoinPlan(actor,clan.id,{epicPriority,manual});
- if(plan.reason||manual||epicPriority||qualifiesByRank(actor,sim.members(clan),plan.replace))return plan;
- return {...plan,reason:localize("clan-recruitment.the-candidate-falls-below-the-level")};
+ if(plan.reason||manual||epicPriority)return plan;
+ const members=sim.members(clan);
+ if(clanRecruitmentStage(clan,members)===3)return{...plan,reason:localize('clan-stages.epic-bids-only')};
+ if(qualifiesByRank(actor,members,plan.replace))return plan;
+ return {...plan,reason:localize('clan-stages.outside-top-half')};
 }
 
 export function canHireForClan(hero,clan,members){
@@ -75,7 +74,6 @@ function recruitmentOffer(sim,actor){
  let best=0,offers=[];
  for(const clan of funded){
   if(clan.bank<best)continue;
-  if(!epicPriority&&sim.members(clan).filter(member=>member.level===MAX_LEVEL).length>=MAX_LEVEL_RECRUITMENT_THRESHOLD)continue;
   if(paidAdmission(sim,actor,clan,clan.bank,epicPriority).reason)continue;
   if(clan.bank>best){best=clan.bank;offers=[];}
   offers.push(clan);
@@ -96,6 +94,6 @@ export function attemptClanApplication(sim,actor,bonus=0){
 export function eventClanApplications(sim,kind){
  // Freeze the applicants before admissions: a kicked member does not get a
  // second, order-dependent event application in this same pass.
- const applicants=sim.allActors.filter(a=>!a.isPlayer&&!a.clanId);
+ const applicants=sim.allActors.filter(a=>!a.isPlayer&&!a.clanId).sort((a,b)=>Number(hasEpic(b))-Number(hasEpic(a)));
  for(const actor of applicants)attemptClanApplication(sim,actor,EVENT_CLAN_BONUS[kind]);
 }

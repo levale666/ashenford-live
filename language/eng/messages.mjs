@@ -7,7 +7,9 @@ import miniPatchV099d from './mini-patch-v099d.mjs';
 import combatV099f from './combat-v099f.mjs';
 import journalV099g from './journal-v099g.mjs';
 import interfaceV099i from './interface-v099i.mjs';
+import clanStages from './clan-stages.mjs';
 export default Object.freeze({
+  ...clanStages,
   ...interfaceV099i,
   ...journalV099g,
   ...combatV099f,
@@ -477,11 +479,11 @@ export default Object.freeze({
   "app.clan-call-unavailable": "This clan member cannot be called here right now.",
   "app.clan-call-sent": "Rally point for {name} is {map}.",
   "app.membership-and-progression": "Membership and progression",
-  "app.member-slots-10-at-clan-level": "Clans start with 10 seats and gain one per level, reaching 40 at level 31. In older clans above capacity, recruitment can replace members in reserve seats. The leader, officers and the highest-ranked Mage, Cleric and Bard are protected. A normal applicant must be above an unprotected member's level. A missing Mage or Cleric can replace a higher-level unprotected member. Manual recruitment accepts any level into an open slot. In a full clan, an ordinary candidate can replace an unprotected member of the same or lower level.",
+  "app.member-slots-10-at-clan-level": "Clans start with 10 seats and gain one per level, reaching 40 at level 31. In older clans above capacity, recruitment can replace members in reserve seats. The leader, officers and the highest-ranked Mage, Cleric and Bard are protected. Automatic admission follows the three development stages below. Manual recruitment accepts any level into an open slot. In a full clan, an ordinary manual recruit can replace an unprotected member of the same or lower level.",
   "app.killing-a-rival-clan-member-gives": "Killing a rival clan member gives clan rating, progress and clan PvP points equal to the victim's level ×3. When the level gap favors the attacker by more than 10, use ×2, or ×1 above 20. The Mines and Ashen Fields always use ×1. A PvP death, including to an unaffiliated character, deducts half the deceased character's level from each counter, rounded down. A clan levels up automatically with progress points. Lifetime PvP points from a kill equal the victim's level. Clan contribution and clan PvP points reset upon departure or removal. Lifetime PvP points carry over.",
   "app.clan-auction": "Clan auction",
   "app.from-clan-level-2-monster-loot": "From clan level 2, monster gold and material sales are taxed at 10%. Revenue is split evenly between the treasury and recruitment bank. Once every clan member reaches level 100, all new revenue goes to the recruitment bank. In a classic world with aging disabled, this becomes permanent for all clans when every character reaches level 100. A level 1 hero counts as a spectator for this check. Every 30 minutes, the lower-level half of the roster splits the remaining treasury. Savings are personal funds for epic auctions, including a bot's reserve.",
-  "app.bots-apply-every-15-minutes-after": "Bots apply every 15 minutes after the Clan Loyalty check. Clans of level 2 or higher bid their bank balance if it covers 1,000 coins per candidate level. An ordinary candidate must be at least as high-level as the top quarter of the roster. Once a clan has ten level 150 members, it only bids on a level 150 candidate and only if there is an open slot. Epic holders skip the level check. A full clan selects the weakest eligible unprotected member for replacement. An epic holder can only be replaced by a candidate with strictly more epic items. The winning clan pays its entire bank balance to the recruit. With no bid, a regular random application is used.",
+  "app.bots-apply-every-15-minutes-after": "Bots apply every 15 minutes after their Clanship check. Eligible clans of level 2 or higher bid their bank balance if it covers 1,000 coins per candidate level. The winning clan pays its entire bank balance to the recruit. With no bid, a regular random application is used. Recruitment follows the three stages below; the application chance, payments and personal loyalty timers remain unchanged.",
   "app.receiving-a-clan-epic-makes-a": "Receiving a clan epic makes a member an officer. Officers have a 99% chance to stay during the hourly Loyalty check. They lose the rank when leaving. For other members, the chance is their base ×10% plus 8 percentage points per place above last, up to 95%.",
   "app.frontier-clans": "Frontier Clans",
   "app.alliances-and-member-contributions": "ALLIANCES AND MEMBER CONTRIBUTIONS",

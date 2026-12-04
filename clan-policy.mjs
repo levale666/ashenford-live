@@ -32,15 +32,28 @@ export function ownedEpicCount(actor){
  }
  return total;
 }
+export function clanRecruitmentStage(clan,members){
+ const saved=[1,2,3].includes(clan.recruitmentStage)?clan.recruitmentStage:1;
+ if(saved===3)return saved;
+ const late=members.length>=clanCapacity(clan.level)&&members.every(a=>a.level===MAX_LEVEL||a.id===clan.leader||isClanOfficer(a,clan));
+ const detected=late?3:members.filter(a=>a.level===MAX_LEVEL).length>=10?2:1;
+ return clan.recruitmentStage=Math.max(saved,detected);
+}
+export function updateClanRecruitmentStage(sim,id){
+ const clan=sim.clans.find(c=>c.id===id);
+ if(clan)return clanRecruitmentStage(clan,sim.members(clan));
+}
 export function clanAdmission(actor,clan,members,{epicPriority=false,manual=false}={}){
- const capacity=clanCapacity(clan.level);
+ const capacity=clanCapacity(clan.level),stage=clanRecruitmentStage(clan,members),candidateEpics=ownedEpicCount(actor);
+ epicPriority=epicPriority||candidateEpics>0;
+ if(!manual&&!epicPriority&&stage>=2&&actor.level!==MAX_LEVEL)return{reason:localize('clan-stages.level150-required'),replace:null};
  if(members.length<capacity)return{reason:'',replace:null};
+ if(!manual&&!epicPriority&&stage===3)return{reason:localize('clan-stages.epic-replacement-only'),replace:null};
  const protectedIds=protectedClanMembers(clan,members);
  // Over-cap rosters keep their members. Recruitment can only replace a reserve seat.
  const seats=members.length>capacity?[...members].sort(compareLevelRank).slice(capacity):members;
  const unprotected=seats.filter(a=>!protectedIds.has(a.id));
  if(!unprotected.length)return{reason:localize("clan-policy.no-unprotected-members-can-be-replaced"),replace:null};
- const candidateEpics=ownedEpicCount(actor);
  const pool=unprotected.filter(member=>{
   const memberEpics=ownedEpicCount(member);
   return memberEpics===0||candidateEpics>memberEpics;
@@ -52,7 +65,6 @@ export function clanAdmission(actor,clan,members,{epicPriority=false,manual=fals
   const replace=pool.find(a=>a.level<=actor.level);
   return replace?{reason:'',replace}:{reason:localize("clan-policy.clan-full-the-candidate-is-below"),replace:null};
  }
- const missingSupport=['priestess','mage'].includes(actor.type)&&!members.some(a=>a.type===actor.type);
  const replace=pool.find(a=>a.level<actor.level);
- return replace?{reason:'',replace}:missingSupport?{reason:'',replace:pool[0],supportPriority:true}:{reason:localize("clan-policy.clan-full-the-candidate-must-be"),replace:null};
+ return replace?{reason:'',replace}:{reason:localize("clan-policy.clan-full-the-candidate-must-be"),replace:null};
 }

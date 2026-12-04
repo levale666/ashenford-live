@@ -169,6 +169,7 @@ export function inspectWorldTransfer(file){
  const ids=new Set(),clans=new Set();let players=0;
  for(const c of w.clans){
   if(!object(c)||!integer(c.id)||clans.has(c.id)||typeof c.name!=='string')fail(localize("world-transfer.invalid-clan-data"));
+  if(c.recruitmentStage!=null&&![1,2,3].includes(c.recruitmentStage))fail(localize("world-transfer.invalid-clan-data"));
   if(c.bank!=null&&!integer(c.bank))fail((localize("world-transfer.invalid-clan-bank") + " ")+c.name);
   if(c.ledger!=null&&!validLedger(c.ledger))fail((localize("world-transfer.invalid-clan-ledger-data") + " ")+c.name);
   clans.add(c.id);
