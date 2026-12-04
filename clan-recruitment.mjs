@@ -1,27 +1,17 @@
 import{t as localize}from'./language/index.mjs';
-import{compareLevelRank}from'./progression-limits.mjs';
 import{itemFor}from'./rules.mjs';
-import{bestClanSupport,isClanOfficer,protectedClanMembers,clanRecruitmentStage}from'./clan-policy.mjs';
+import{bestClanSupport,isClanOfficer,protectedClanMembers,clanHiringReason}from'./clan-policy.mjs';
 import{tournamentActionReason}from'./tournament-rules.mjs';
 
 export const EVENT_CLAN_BONUS={spider:.1,crypt:.2,castle:.3,tournament:.4};
 export const clanJoinChance=(actor,count,bonus=0)=>Math.min(1,(Number(actor.traits?.clanship)||0)/10+count*.03+bonus);
 const hasEpic=actor=>Object.entries(actor.inventory).some(([id,count])=>count>0&&itemFor(actor,id)?.epic);
-function qualifiesByRank(actor,members,replaced){
- const size=members.length+(replaced?0:1);
- const higher=members.filter(member=>member!==replaced&&compareLevelRank(member,actor)<0).length;
- return higher<Math.ceil(size/2);
-}
-
 function paidAdmission(sim,actor,clan,amount,epicPriority,{manual=false}={}){
  if(clan.level<2)return {reason:localize("clan-recruitment.recruitment-is-available-from-clan-level"),replace:null};
  if(amount<actor.level*1000)return {reason:localize("clan-recruitment.bid-is-below-1-000-coins"),replace:null};
  const plan=sim.clanJoinPlan(actor,clan.id,{epicPriority,manual});
- if(plan.reason||manual||epicPriority)return plan;
- const members=sim.members(clan);
- if(clanRecruitmentStage(clan,members)===3)return{...plan,reason:localize('clan-stages.epic-bids-only')};
- if(qualifiesByRank(actor,members,plan.replace))return plan;
- return {...plan,reason:localize('clan-stages.outside-top-half')};
+ if(plan.reason||manual)return plan;
+ return {...plan,reason:clanHiringReason(actor,clan,sim.members(clan),plan.replace)};
 }
 
 export function canHireForClan(hero,clan,members){
@@ -53,7 +43,7 @@ export function playerRecruitmentPlan(sim,actor,mode='full'){
  if(!actor||actor.isPlayer||actor.clanId||!actor.alive||actor.retiredLife||actor.eliminated)return {...draft,reason:localize("clan-recruitment.you-can-only-recruit-a-living")};
  const epicPriority=hasEpic(actor),plan=paidAdmission(sim,actor,clan,available,epicPriority,{manual:true});
  const offers=sim.clanRank().filter(other=>other!==clan).map(other=>{
-  const bank=other.bank||0,reason=paidAdmission(sim,actor,other,bank,epicPriority,{manual:true}).reason;
+  const bank=other.bank||0,reason=paidAdmission(sim,actor,other,bank,epicPriority).reason;
   return {clan:other,bank,reason};
  });
  const highest=offers.reduce((bid,offer)=>offer.reason?bid:Math.max(bid,offer.bank),0);

@@ -62,7 +62,7 @@ import{skillTotal,normalizeHotbar}from'./ui-policy.mjs';
 import{inventoryMethods}from'./inventory.mjs';
 import{rewardRates}from'./rewards.mjs';
 import{actorV4State,decayDeathPain}from'./state-v4.mjs';
-import{clanCapacity,nextClanPopulation,loyaltyStayChance,clanAdmission,isClanOfficer,clanRecruitmentStage,updateClanRecruitmentStage,CLAN_JOIN_INTERVAL,CLAN_LOYALTY_INTERVAL,BOT_SPAWN_INTERVAL}from'./clan-policy.mjs';
+import{clanCapacity,nextClanPopulation,loyaltyStayChance,clanAdmission,clanHiringReason,isClanOfficer,CLAN_JOIN_INTERVAL,CLAN_LOYALTY_INTERVAL,BOT_SPAWN_INTERVAL}from'./clan-policy.mjs';
 import{normalizeWorldSettings,initialWorldPopulation}from'./world-settings.mjs';
 import{newWorldJournal,restoreWorldJournal,recordLevelMilestone,recordClanAlert,tickWorldJournal}from'./world-journal.mjs';
 import{nextMarketCleanupAt,restoreMarketCleanup,tickClassicMarket}from'./market-cleanup.mjs';
@@ -372,7 +372,7 @@ export class Simulation{
   a.xp+=amount;this.emit('xp',{actor:a,amount});
   while(a.level<MAX_LEVEL&&a.xp>=XP_REQUIRED(a.level,curve)){
    a.xp-=XP_REQUIRED(a.level,curve);a.level++;a.levelReachedAt=this.time;
-   if(a.level===MAX_LEVEL){a.maxLevelOrder=++this.nextMaxLevelOrder;a.maxLevelAt=this.time;updateClanRecruitmentStage(this,a.clanId);}
+   if(a.level===MAX_LEVEL){a.maxLevelOrder=++this.nextMaxLevelOrder;a.maxLevelAt=this.time;}
    if(a.type==='necromage')upgradeAlchemyGear(this,a);
    const current=stats(a);Object.assign(a,{maxHp:current.maxHp,maxMp:current.maxMp,hp:current.maxHp,mp:current.maxMp});
    this.emit('level',{actor:a});recordLevelMilestone(this,a);
@@ -687,7 +687,18 @@ export class Simulation{
  clanRank(){return [...this.clans].sort((a,b)=>b.points-a.points||b.level-a.level||a.id-b.id);}members(c){return this.allActors.filter(a=>a.clanId===c.id);}
  clanCapacity(c){return clanCapacity(c.level);}
  clanCreationReason(a){if(a.eliminated||a.awaitingClass)return localize("engine.hero-eliminated");if(a.clanId)return localize("engine.you-are-already-in-a-clan");const {maxClans}=this.worldSettings;const required=nextClanPopulation(this.clans.length,maxClans);if(required===null)return(localize("engine.limit-reached") + " ")+maxClans+(" " + localize("app.clans-2"));return this.allActors.length<required?(localize("engine.to-found-clan-number") + " ")+(this.clans.length+1)+(localize("engine.the-world-needs") + " ")+required+(" " + localize("engine.players-current") + " ")+this.allActors.length+')':'';}
- clanJoinPlan(a,id,options){if(a.eliminated||a.awaitingClass)return{reason:localize("engine.hero-eliminated"),replace:null};const c=this.clans.find(c=>c.id===id);if(a.clanId)return{reason:localize("engine.you-are-already-in-a-clan"),replace:null};if(!c)return{reason:localize("clan-recruitment.clan-not-found"),replace:null};return clanAdmission(a,c,this.members(c),options);}
+ clanJoinPlan(a,id,options){
+  if(a.eliminated||a.awaitingClass)return{reason:localize("engine.hero-eliminated"),replace:null};
+  const c=this.clans.find(c=>c.id===id);
+  if(a.clanId)return{reason:localize("engine.you-are-already-in-a-clan"),replace:null};
+  if(!c)return{reason:localize("clan-recruitment.clan-not-found"),replace:null};
+  const members=this.members(c),plan=clanAdmission(a,c,members);
+  if(!plan.reason&&a.isPlayer&&!options?.manual){
+   const recruitment=c.level>=2&&c.bank>=a.level*1000&&!clanHiringReason(a,c,members,plan.replace);
+   return{...plan,recruitment,amount:recruitment?c.bank:0};
+  }
+  return plan;
+ }
  loyaltyChance(a){const c=this.clans.find(c=>c.id===a.clanId);if(!c)return null;return isClanOfficer(a,c) ? .99 : loyaltyStayChance(a.traits.loyalty,this.clans.length,this.clanRank().indexOf(c)+1);}
  createClan(a,name){if(this.clanCreationReason(a))return false;const generated=!name;name=String(name||randomClanName(this.rng,new Set(this.clans.map(c=>c.name.toLowerCase())),this.clanNames)||'').trim().replace(/^Order of (?:the )?/i,'').slice(0,40);if(!name||this.clans.some(c=>similarClanName(name,c.name)))return false;const c={id:++this.nextClan,name,generated,leader:a.id,level:1,points:0,currency:0,gold:0,bank:0,goldPayAt:this.time+CLAN_GOLD_INTERVAL};clanLedger(c,this.time);this.clans.push(c);setClanMembership(a,c.id,this,'founding');return c;}
  kickClanMember(member){
@@ -711,9 +722,11 @@ export class Simulation{
  }
  joinClan(a,id,{recruitment=false,epicPriority=false}={}){
   const clan=this.clans.find(c=>c.id===id);
-  if(!clan||recruitment&&(clan.level<2||!(clan.bank>=a.level*1000)))return false;
+  if(!clan)return false;
   const plan=this.clanJoinPlan(a,id,{epicPriority:recruitment&&epicPriority});
   if(plan.reason)return false;
+  if(a.isPlayer)recruitment=plan.recruitment;
+  if(recruitment&&(clan.level<2||!(clan.bank>=a.level*1000)||clanHiringReason(a,clan,this.members(clan),plan.replace)))return false;
   return this.#admitClanMember(a,clan,plan.replace,recruitment);
  }
  #admitClanMember(a,clan,replaced,recruitment,recruiter=null,payment){
@@ -729,7 +742,7 @@ export class Simulation{
   return true;
  }
  leaveClan(a,reason='leave'){const c=this.clans.find(c=>c.id===a.clanId);if(!c||c.leader===a.id)return false;if(a.isPlayer&&a.leaderMode)setLeaderControl(this,false);setClanMembership(a,null,this,reason);return true;}
- upgradeClan(a){const c=this.clans.find(c=>c.id===a.clanId);if(!c||c.leader!==a.id||c.currency<c.level*100)return false;updateClanRecruitmentStage(this,c.id);c.currency-=c.level*100;c.level++;if(c.level===2)c.goldPayAt=this.time+CLAN_GOLD_INTERVAL;return true;}
+ upgradeClan(a){const c=this.clans.find(c=>c.id===a.clanId);if(!c||c.leader!==a.id||c.currency<c.level*100)return false;c.currency-=c.level*100;c.level++;if(c.level===2)c.goldPayAt=this.time+CLAN_GOLD_INTERVAL;return true;}
  social(a){
   if(this.time>=a.clanAt){
    a.clanAt=this.time+CLAN_JOIN_INTERVAL;
@@ -1008,7 +1021,7 @@ export class Simulation{
    tickWorldJournal(this);
   }finally{endStatReads(statScope);endActorLookups(this,lookupScope);}
  }
- snapshot(){for(const c of this.clans)clanRecruitmentStage(c,this.members(c));return{version:5,rulesPatch:93,walletVersion:WALLET_VERSION,lateEvents:this.lateEvents,dungeons:this.dungeons,tutorial:this.tutorial,mastery:structuredClone(this.mastery),rulesHotfix:0,randomState:this.randomSource.snapshot(),issuedBotNames:[...this.issuedBotNames],alliances:this.alliances,agingCheckAt:this.agingCheckAt,retiredBots:this.retiredBots,botDeaths:this.botDeaths,pendingRebirths:this.pendingRebirths,clanGoldBankOnly:this.clanGoldBankOnly,marketCleanupAt:this.marketCleanupAt,marketExpiryCheckAt:this.marketExpiryCheckAt,worldSettings:this.worldSettings,worldJournal:this.worldJournal,townRoamerLimit:this.townRoamerLimit,tournament:snapshotTournament(this),epicHistory:this.epicHistory.map(e=>({...e})),epicInheritance:this.epicInheritance.map(e=>({...e})),epicHistoryStartedAt:this.epicHistoryStartedAt,nextEpicRecord:this.nextEpicRecord,nextMaxLevelOrder:this.nextMaxLevelOrder,castleEvent:this.castleEvent,spiderEvent:this.spiderEvent,cryptEvent:this.cryptEvent,ghostHunt:this.ghostHunt,nextItem:this.nextItem,paused:this.paused,time:this.time,spawnAt:this.spawnAt,nextBot:this.nextBot,nextClan:this.nextClan,nextListing:this.nextListing,...snapshotWorldRuntime(this),clans:this.clans,market:this.market};}
+ snapshot(){return{version:5,rulesPatch:93,walletVersion:WALLET_VERSION,lateEvents:this.lateEvents,dungeons:this.dungeons,tutorial:this.tutorial,mastery:structuredClone(this.mastery),rulesHotfix:0,randomState:this.randomSource.snapshot(),issuedBotNames:[...this.issuedBotNames],alliances:this.alliances,agingCheckAt:this.agingCheckAt,retiredBots:this.retiredBots,botDeaths:this.botDeaths,pendingRebirths:this.pendingRebirths,clanGoldBankOnly:this.clanGoldBankOnly,marketCleanupAt:this.marketCleanupAt,marketExpiryCheckAt:this.marketExpiryCheckAt,worldSettings:this.worldSettings,worldJournal:this.worldJournal,townRoamerLimit:this.townRoamerLimit,tournament:snapshotTournament(this),epicHistory:this.epicHistory.map(e=>({...e})),epicInheritance:this.epicInheritance.map(e=>({...e})),epicHistoryStartedAt:this.epicHistoryStartedAt,nextEpicRecord:this.nextEpicRecord,nextMaxLevelOrder:this.nextMaxLevelOrder,castleEvent:this.castleEvent,spiderEvent:this.spiderEvent,cryptEvent:this.cryptEvent,ghostHunt:this.ghostHunt,nextItem:this.nextItem,paused:this.paused,time:this.time,spawnAt:this.spawnAt,nextBot:this.nextBot,nextClan:this.nextClan,nextListing:this.nextListing,...snapshotWorldRuntime(this),clans:this.clans,market:this.market};}
  restore(s){if(!s||![3,4,5].includes(s.version)||!Array.isArray(s.actors)||!s.actors.some(a=>a.id==='player'))return false;const defaults=this.allMobs;
  if(validRandomState(s.randomState))this.rng=this.randomSource=worldRandom(s.randomState);
  this.tutorial=restoreTutorial(s.tutorial);this.mastery=null;
@@ -1056,7 +1069,6 @@ export class Simulation{
  restoreDungeons(this,s.dungeons);
  restoreWorldRuntime(this,s);
  restoreMastery(this,s.mastery);
- for(const c of this.clans)clanRecruitmentStage(c,this.members(c));
  for(const actor of [...this.allActors,...(this.tournamentArena?.allActors||[])])refreshEquipmentAppearance(actor);
  if(this.player.eliminated&&!tournamentLocked(this)&&!this.observedId)switchThroneSpectator(this);
  return true;}

@@ -1,6 +1,6 @@
 import{t as localize}from'./language/index.mjs';
-import{MAX_LEVEL,compareLevelRank}from'./progression-limits.mjs';
-import{itemFor}from'./rules.mjs';
+import{MAX_LEVEL}from'./progression-limits.mjs';
+import{itemFor,gearRatingPower}from'./rules.mjs';
 
 export const CLAN_JOIN_INTERVAL=900,CLAN_LOYALTY_INTERVAL=3600,BOT_SPAWN_INTERVAL=60,MAX_CLANS=10,BOT_POPULATION_LIMIT=400;
 export const clanCapacity=level=>Math.min(40,9+Math.max(1,Math.floor(Number(level)||1)));
@@ -32,39 +32,33 @@ export function ownedEpicCount(actor){
  }
  return total;
 }
-export function clanRecruitmentStage(clan,members){
- const saved=[1,2,3].includes(clan.recruitmentStage)?clan.recruitmentStage:1;
- if(saved===3)return saved;
- const late=members.length>=clanCapacity(clan.level)&&members.every(a=>a.level===MAX_LEVEL||a.id===clan.leader||isClanOfficer(a,clan));
- const detected=late?3:members.filter(a=>a.level===MAX_LEVEL).length>=10?2:1;
- return clan.recruitmentStage=Math.max(saved,detected);
+// Admission and payment use current level/gear, never saved recruitment stages
+// or the order in which a character reached level 150.
+export const compareClanStrength=(a,b)=>b.level-a.level||
+ (a.level===MAX_LEVEL?ownedEpicCount(b)-ownedEpicCount(a):0)||gearRatingPower(b)-gearRatingPower(a);
+export function clanHiringReason(actor,clan,members,replaced){
+ const epics=ownedEpicCount(actor);
+ if(epics){
+  const minimum=members.length?Math.min(...members.map(ownedEpicCount)):0;
+  return epics>minimum?'':localize('clan-hiring.more-epics-required');
+ }
+ const better=members.filter(member=>member!==replaced&&compareClanStrength(member,actor)<0).length;
+ return better<Math.ceil(clanCapacity(clan.level)/2)?'':localize('clan-hiring.outside-top-half');
 }
-export function updateClanRecruitmentStage(sim,id){
- const clan=sim.clans.find(c=>c.id===id);
- if(clan)return clanRecruitmentStage(clan,sim.members(clan));
-}
-export function clanAdmission(actor,clan,members,{epicPriority=false,manual=false}={}){
- const capacity=clanCapacity(clan.level),stage=clanRecruitmentStage(clan,members),candidateEpics=ownedEpicCount(actor);
- epicPriority=epicPriority||candidateEpics>0;
- if(!manual&&!epicPriority&&stage>=2&&actor.level!==MAX_LEVEL)return{reason:localize('clan-stages.level150-required'),replace:null};
+export function clanAdmission(actor,clan,members){
+ const capacity=clanCapacity(clan.level),candidateEpics=ownedEpicCount(actor);
  if(members.length<capacity)return{reason:'',replace:null};
- if(!manual&&!epicPriority&&stage===3)return{reason:localize('clan-stages.epic-replacement-only'),replace:null};
  const protectedIds=protectedClanMembers(clan,members);
  // Over-cap rosters keep their members. Recruitment can only replace a reserve seat.
- const seats=members.length>capacity?[...members].sort(compareLevelRank).slice(capacity):members;
+ const seats=members.length>capacity?[...members].sort(compareClanStrength).slice(capacity):members;
  const unprotected=seats.filter(a=>!protectedIds.has(a.id));
  if(!unprotected.length)return{reason:localize("clan-policy.no-unprotected-members-can-be-replaced"),replace:null};
  const pool=unprotected.filter(member=>{
   const memberEpics=ownedEpicCount(member);
   return memberEpics===0||candidateEpics>memberEpics;
- }).sort((a,b)=>a.level-b.level||(a.level===MAX_LEVEL?compareLevelRank(b,a):
-  (a.xp||0)-(b.xp||0)||a.id.localeCompare(b.id)));
+ }).sort((a,b)=>compareClanStrength(b,a)||a.id.localeCompare(b.id));
  if(!pool.length)return{reason:localize("clan-policy.no-members-can-be-replaced-under"),replace:null};
- if(epicPriority)return{reason:'',replace:pool[0]};
- if(manual){
-  const replace=pool.find(a=>a.level<=actor.level);
-  return replace?{reason:'',replace}:{reason:localize("clan-policy.clan-full-the-candidate-is-below"),replace:null};
- }
- const replace=pool.find(a=>a.level<actor.level);
- return replace?{reason:'',replace}:{reason:localize("clan-policy.clan-full-the-candidate-must-be"),replace:null};
+ if(candidateEpics)return{reason:'',replace:pool[0]};
+ const replace=pool.find(a=>a.level<actor.level||actor.level===MAX_LEVEL&&a.level===MAX_LEVEL&&gearRatingPower(actor)>gearRatingPower(a));
+ return replace?{reason:'',replace}:{reason:localize('clan-hiring.no-stronger-candidate'),replace:null};
 }

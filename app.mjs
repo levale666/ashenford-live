@@ -1073,7 +1073,11 @@ function clans(){
   const callLabel=esc(localize('app.call-clan-member'));
   const mostFunds=Math.max(0,...members.map(auctionFunds)),mostPvp=Math.max(0,...members.map(b=>b.clanPvpPoints||0));
   html+=members.map(b=>'<tr data-ui-key="member-'+b.id+'" class="'+(b.isPlayer?'is-player':'')+'"><td class="rating-name">'+esc(actorDisplayName(b))+clanMemberBadges(b,c,mage,priestess,bard)+'</td><td>'+esc(heroName(b))+'</td><td class="rating-level"><strong>'+b.level+(" " + localize("app.lv") + "</strong><small>")+b.xp.toLocaleString(localeTag())+' XP</small></td><td>'+Math.floor(b.clanGoldContributed||0).toLocaleString(localeTag())+'</td><td class="'+(mostPvp>0&&(b.clanPvpPoints||0)===mostPvp?'clan-auction-leader':'')+'">'+Math.floor(b.clanPvpPoints||0).toLocaleString(localeTag())+'</td><td class="'+(mostFunds>0&&auctionFunds(b)===mostFunds?'clan-auction-leader':'')+'">'+Math.floor(auctionFunds(b)).toLocaleString(localeTag())+'</td><td><span class="clan-member-actions">'+btn(localize("app.inspect-2"),'inspect',b.id)+(own===c&&!b.isPlayer?'<button class="clan-call" type="button" data-do="clanCall" data-value="'+esc(b.id)+'" title="'+callLabel+'" aria-label="'+callLabel+'">+</button>':'')+'</span></td></tr>').join('');html+='</tbody></table></div></details>';
-  if(!a.clanId)html+=btn(plan.replace?(localize("app.join-in-place-of") + " ")+actorDisplayName(plan.replace):localize("app.join"),'clanJoin',c.id,!!plan.reason,plan.reason)+(plan.reason?'<p>'+esc(plan.reason)+'</p>':plan.supportPriority?("<p>" + localize("app.priority-for-a-missing-mage-or") + "</p>"):'');html+='</article>';
+  if(!a.clanId){
+   html+=btn(plan.replace?(localize("app.join-in-place-of") + " ")+actorDisplayName(plan.replace):localize("app.join"),'clanJoin',c.id,!!plan.reason,plan.reason)+(plan.reason?'<p>'+esc(plan.reason)+'</p>':'');
+   if(plan.recruitment)html+='<p class="notification">'+esc(localize('clan-hiring.join-payment',{amount:Math.floor(plan.amount).toLocaleString(localeTag())}))+'</p>';
+  }
+  html+='</article>';
  }
  panel(localize("app.frontier-clans"),localize("app.alliances-and-member-contributions"),html);
 }
