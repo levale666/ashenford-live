@@ -8,7 +8,7 @@ import{clanPvpRate}from'./rewards.mjs';
 import{MAPS}from'./world.mjs';
 import{recordClanAlert}from'./world-journal.mjs';
 import{creditCoins}from'./wallet.mjs';
-import{ownedEpicCount}from'./clan-policy.mjs';
+import{ownedEpicCount,CLAN_LOYALTY_INTERVAL}from'./clan-policy.mjs';
 
 import{clearOpenClash}from'./open-clan-combat.mjs';
 
@@ -94,6 +94,7 @@ export function setClanMembership(actor,id,sim,reason){
  delete actor.clanCall;
  if(sim&&actor.isPlayer)for(const member of sim.allActors)delete member.clanCall;
  delete actor.clanEpicRewards;delete actor.clanDisplacedEpics;delete actor.clanTransferPending;delete actor.clanOfficerId;clearOpenClash(actor);actor.clanId=id;
+ if(sim&&id!=null)actor.loyaltyAt=sim.time+CLAN_LOYALTY_INTERVAL;
  if(sim){invalidateClanGoldMode(sim,previous);invalidateClanGoldMode(sim,id);}
  if(sim&&actor.type==='necromage'){
   clearPuppetRole(actor);
