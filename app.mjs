@@ -35,7 +35,7 @@ import{exportFighterRoster}from'./tournament-sim-roster.mjs';
 import{WorldWarp,warpStartReason,WARP_CHECKPOINTS,normalizeWarpCheckpoints}from'./world-warp.mjs';
 import{WorldWakeups,frameSeconds}from'./world-loop.mjs';
 import{painValue,formatPain,clanPainRanking}from'./pain-ranking.mjs';
-import{MAX_LEVEL,MAX_ENCHANT}from'./progression-limits.mjs';
+import{MAX_LEVEL,MAX_ENCHANT,compareLevelRank}from'./progression-limits.mjs';
 import{setText,setHTML,setProperty,setStyle,setAttribute,patchHTML}from'./ui-diff.mjs';
 import{TOURNAMENT,TOURNAMENT_FORMATS,tournamentLocked,tournamentActionReason,currentTournamentMatch}from'./tournament-rules.mjs';
 import{ARENA_ID,tournamentHeroArena,controlledTournamentArena,setArenaHeroControl}from'./tournament-arena.mjs';
@@ -1360,8 +1360,9 @@ function updateWorldLocationRoster(button,refresh){
   setHTML(roster,'');
   return;
  }
- const actors=sim.allActors.filter(actor=>actor.mapId===id&&presentInWorldLocation(actor));
- const rows=actors.map(actor=>row(actorDisplayName(actor)+' ['+actor.level+']',actorActivity(actor)+' · '+actor.coins+' ◉',
+ const actors=sim.allActors.filter(actor=>actor.mapId===id&&presentInWorldLocation(actor)).sort(compareLevelRank);
+ const clans=new Map(sim.clans.map(clan=>[clan.id,clan.name]));
+ const rows=actors.map(actor=>row(actorDisplayName(actor)+' ['+actor.level+'] · '+(clans.get(actor.clanId)||localize("app.no-clan")),actorActivity(actor)+' · '+actor.coins+' ◉',
   btn(localize("app.inspect-2"),'inspect',actor.id)+
   (actor.isPlayer&&!sim.observedId?'':btn(localize(actor.isPlayer?"app.return-to-your-hero":"app.observe"),'observe',actor.id))));
  const html=rows.join('')||'<p class="muted">'+esc(localize("app.no-characters-in-location"))+'</p>';

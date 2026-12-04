@@ -5,7 +5,7 @@ import{leaderControls}from'./leader-mode.mjs';
 export const TOWN_ROAMER_MIN=5,TOWN_ROAMERS=20;
 export const townRoamerLimit=value=>Number.isFinite(value)?Math.min(TOWN_ROAMERS,Math.max(TOWN_ROAMER_MIN,Math.round(value))):TOWN_ROAMERS;
 export function townArrivalByLevel(sim,actor,index){
- const mapId=actor.level>=80?'traden':actor.level>=51?'wilten':actor.level>=11?'mored':'town';
+ const mapId=actor.level>=100?'traden':actor.level>=50?'wilten':actor.level>=16?'mored':'town';
  const col=index%20,row=Math.floor(index/20)%20;
  return {mapId,...sim.terrains[mapId].nearest(485+col*110,510+row*65)};
 }

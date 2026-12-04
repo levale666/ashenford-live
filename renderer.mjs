@@ -308,7 +308,6 @@ export class Renderer{
       const effects=activeEffectIcons(a);
       if(effects.length)this.label(effects.join(' '),a.x,top+22,'#e7d899',14);
     }
-    if(a.resting){this.label(localize("renderer.rest"),a.x,a.y+20,'#a6c5ab',9);}
   }
   drawActorLabels(actor,viewer,terrain,top,hovered=false){
     const names=this.names||actor===viewer.target,tournamentHero=this.sim.isTournamentArena&&actor.isPlayer;

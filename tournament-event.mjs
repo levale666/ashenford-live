@@ -2,7 +2,7 @@ import{t as localize}from'./language/index.mjs';
 import{transferCityEpicDuplicates}from'./clan-transfer.mjs';
 import{heroOutOfPlay,switchThroneSpectator}from'./world-survival.mjs';
 import{eventClanApplications}from'./clan-recruitment.mjs';
-import{stats}from'./rules.mjs';
+import{stats,townStaySeconds}from'./rules.mjs';
 import{onCompletedLateTournament}from'./late-events.mjs';
 import{giveEpic}from'./epic-loot.mjs';
 import{recordJournalEpics}from'./world-journal.mjs';
@@ -99,13 +99,13 @@ function finishTournament(sim,winnerId,runnerUpId,reason='') {
   sim.tournamentArena=null;sim.observedId=null;
   worldParticipants(sim).forEach((a,index)=>{
     Object.assign(a,townArrivalByLevel(sim,a,index),{
-      resting:false,restReason:'',mode:localize("beetle-pit.town"),think:0,townSeat:null,
+      resting:false,restReason:'',mode:localize("beetle-pit.town"),think:0,townSeat:null,finalFarmChoice:null,
       townArrivedAt:sim.time,backgroundAt:sim.time,nextFarmAt:Math.max(a.nextFarmAt||0,sim.time+60)
     });
     if(a.isPlayer){
       Object.assign(a,{auto:false,autonomous:false,autonomyReviveAt:null,manaRestGoal:null,needsRecovery:false});
     }else{
-      a.townUntil=sim.time;a.tournamentTownVisit=true;
+      a.townUntil=sim.time+townStaySeconds(a.traits.urban);a.tournamentTownVisit=true;
     }
   });
   const journalAwards=[];

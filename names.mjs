@@ -1,3 +1,4 @@
+import CLAN_SINGLE_NAMES from './data/clan-single-names.mjs';
 const fallback={first:['Aldren','Balen','Cedric','Daren','Elwin','Faelan','Galen','Hador'],last:['Oakwood','Ironhill','Sunvale','Greywind','Ashford','Redleaf','Stonewood','Dawnfall']};
 export function namePools(data={}){
   const combine=(a=[],b=[])=>[...new Set(a.flatMap(x=>b.map(y=>x+y)).filter(s=>/^[\p{L}-]+$/u.test(s)&&Array.from(s).length<=10))];
@@ -51,34 +52,10 @@ export function generateBotName(gender,rng,used){
 export const actorNameKey=name=>typeof name==='string'?name.trim().split(/\s+/)[0].toLowerCase():'';
 export const validActorName=name=>typeof name==='string'&&/^\p{L}+(?:-\p{L}+)*$/u.test(name)&&Array.from(name).length<=10;
 
-export const CLAN_PREFIXES=["Amber","Ancient","Ashen","Azure","Crimson","Crystal","Dawn","Emerald","Frost","Golden","Ivory","Lunar","Misty","Obsidian","Quiet","Scarlet","Silver","Storm","Verdant","Wild","Autumn","Celestial","Copper","Desert","Diamond","Distant","Echoing","Elder","Fallen","Feral","Hidden","Hollow","Jade","Midnight","Northern","Opal","Radiant","Royal","Sacred","Sapphire","Silent","Solar","Southern","Twilight","Velvet","Violet","Wandering","Winter","Zephyr","Zenith"];
+export const CLAN_PREFIXES=["Amber","Ancient","Ashen","Azure","Crimson","Crystal","Dawn","Emerald","Frost","Golden","Ivory","Lunar","Misty","Obsidian","Quiet","Scarlet","Silver","Storm","Verdant","Wild","Autumn","Celestial","Copper","Desert","Diamond","Distant","Echoing","Elder","Fallen","Feral","Hidden","Hollow","Jade","Midnight","Northern","Opal","Radiant","Royal","Sacred","Sapphire","Silent","Solar","Southern","Twilight","Velvet","Violet","Wandering","Winter","Zephyr","Zenith","Bitter","Brass","Burning","Cobalt","Coral","Dwarven","Eastern","Endless","Evening","Forgotten","Gilded","Glacial","Hallowed","Iron","Last","Lost","Marble","Moonlit","Noble","Pale","Primal","Purple","Rising","Roaring","Rusted","Sable","Shining","Shrouded","Singing","Smoky","Snowy","Stalwart","Sunlit","Thundering","Umbral","Unbroken","Vigilant","Whispering","Waking","Waning","Western","Runic","Veiled","Barren","Blessed","Boundless","Dusky","Earthen","Ironbound","Fabled"];
 export const CLAN_SUFFIXES=["Alliance","Covenant","Guardians","Wanderers","Watch","Circle","Wolves","Ravens","Falcons","Dragons","Stars","Flame","Haven","Grove","Horizon","Keepers","Sentinels","Pilgrims","Seekers","Vanguard","Bastion","Beacons","Citadel","Comets","Companions","Conclave","Crown","Dancers","Dreamers","Eagles","Embers","Envoys","Exiles","Fellowship","Gryphons","Harbingers","Heralds","Hunters","Lanterns","Legion","Oracles","Outriders","Phoenix","Pioneers","Reapers","Riders","Sanctuary","Voyagers","Wardens","Wisps"];
 export const DEFAULT_CLAN_NAMES=CLAN_PREFIXES.flatMap(first=>CLAN_SUFFIXES.map(last=>first+' '+last));
-export const CLAN_SINGLE_NAMES=[
- ...CLAN_SUFFIXES,
- 'Aegis','Alabaster','Alchemists','Anvil','Arcanum','Archers','Armada','Ascendants','Ashfall','Ashgrove',
- 'Aster','Avalanche','Avengers','Awakened','Badgers','Banners','Barricade','Basilisks','Beaconfall','Belladonna',
- 'Berserkers','Blackthorn','Bladesong','Blizzard','Bloom','Bloodmoon','Boarhounds','Boltstorm','Bonfire','Boulders',
- 'Breakwater','Briarheart','Brightsteel','Brimstone','Brutes','Bulwark','Cadence','Cairns','Canopy','Caravan',
- 'Carvers','Cavalry','Chalice','Chimera','Cinders','Cliffwatch','Cobras','Colossi','Corsairs','Crusaders',
- 'Daggerfall','Dawnbreak','Daystar','Decoy','Defiance','Direwood','Dragoons','Dreadnoughts','Drifters','Duskveil',
- 'Eclipse','Eden','Edgewalkers','Eldritch','Emberfall','Emissaries','Enclave','Endurance','Ents','Evergreen',
- 'Fable','Farsight','Fateweavers','Fernwood','Firebrands','Fireflies','Flintlock','Foxtails','Freehold','Frostbite',
- 'Gale','Gallants','Gargoyles','Garnet','Glaciers','Glade','Gladiators','Golems','Granite','Gravemark',
- 'Grimward','Gust','Halberds','Harriers','Hawks','Heartwood','Hellhounds','Highborn','Hinterland','Hollowroot',
- 'Honeycomb','Howlers','Hydras','Icicle','Ignition','Illusionists','Inferno','Ironbark','Ivythorn','Jackals',
- 'Javelins','Juggernauts','Juniper','Keystone','Kingsguard','Kites','Knights','Labyrinth','Lancers','Larks',
- 'Laurels','Lava','Leviathan','Lightning','Lionheart','Locusts','Longbow','Luminaries','Mammoths','Manticores',
- 'Mariners','Marlins','Maelstrom','Meadow','Meridian','Mirage','Mistborn','Monolith','Moonrise','Moths',
- 'Myrmidons','Nightfall','Nightshades','Nimbus','Nomads','Northwind','Oakheart','Oathbound','Obelisks','Onyx',
- 'Osprey','Owls','Paladins','Panthers','Pathfinders','Pearl','Peregrines','Phantoms','Pikes','Praetorians',
- 'Quicksilver','Quills','Radiance','Rampart','Rangers','Redoubt','Reef','Relics','Riftwalkers','Riverstone',
- 'Rooks','Runeweavers','Sabres','Sages','Sandstorm','Scales','Scorpions','Seafarers','Seraphs','Shadeleaf',
- 'Shoreline','Skyforge','Snowdrift','Sorcerers','Sparks','Stags','Starfall','Stonemark','Strix','Sunburst',
- 'Talisman','Tempest','Thistles','Thunder','Tidewatch','Timber','Titans','Topaz','Torchbearers','Tundra',
- 'Undertow','Unicorns','Valkyries','Vermilion','Vigil','Vipers','Voidwalkers','Volcano','Vortex','Warhounds',
- 'Waterfall','Wayfarers','Whirlwind','Whitewood','Wildfire','Windriders','Wraiths','Wyverns','Yew','Zircon'
-];
+export{CLAN_SINGLE_NAMES};
 export const LEGACY_CLAN_NAMES=new Set('Iron Stone Wood Raven Silver Green Black Red White Gold Ashen Frost Storm Flint Steel Crow Wolf Oak Thorn Hawk Bear Fox Deer Swan Falcon Bright Dusk Shade Grim Swift Rain Snow Wind Bronze Ember River Clear Leaf Burn Mist Wild Glen Pine Briar Drake Vale Hearth Lark Sun Shadow Cinder'.split(' ').flatMap(first=>['Hand','Blade'].map(last=>first+' '+last)));
 const clanWords=name=>String(name).toLowerCase().match(/[\p{L}\p{N}]+/gu)?.filter(w=>!['of','the','and'].includes(w))||[];
 export function similarClanName(a,b){const words=new Set(clanWords(a));return clanWords(b).some(w=>words.has(w));}
