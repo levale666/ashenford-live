@@ -20,7 +20,7 @@ const usesWorldGoldMode=sim=>sim.worldSettings.mode==='classic'&&!sim.worldSetti
 export function decayClanRating(sim,previousTime){
  const hours=Math.floor(sim.time/3600)-Math.floor(previousTime/3600);
  if(hours<=0)return;
- const divisor=2**hours;
+ const divisor=1.25**hours;
  for(const clan of sim.clans)clan.points=Math.floor(clan.points/divisor);
 }
 
