@@ -1,5 +1,5 @@
 import{masteryBoss}from'./mastery.mjs';
-import{closestTown,MAPS,distance}from'./world.mjs';
+import{MAPS,distance}from'./world.mjs';
 import{bossPoint}from'./spawn-policy.mjs';
 import{participationChance}from'./event-participation.mjs';
 import{actorById}from'./actor-lookup.mjs';
@@ -75,8 +75,7 @@ function removeEventMobs(sim,map){
  sim.projectiles=sim.projectiles.filter(p=>p.mapId!==map);
 }
 
-function resetMapActors(sim,map,{evacuate=false,departImmediately=false}={}){
- const town=evacuate&&closestTown(MAPS,map);
+function resetMapActors(sim,map,{evacuate=false}={}){
  let arrivalIndex=0;
  for(const a of sim.allActors){
   const inside=a.mapId===map;
@@ -85,10 +84,8 @@ function resetMapActors(sim,map,{evacuate=false,departImmediately=false}={}){
   a.contributors.clear();
   a.generation++;
   if(inside&&evacuate){
-   if(departImmediately&&!a.isPlayer&&actorPresent(a)){
-    const {mapId,...point}=townArrivalByLevel(sim,a,arrivalIndex++);
-    if(sim.travel(a,mapId,point,{eventTransfer:true,deferShop:true}))a.townUntil=sim.time;
-   }else sim.travel(a,town,undefined,{eventTransfer:true,deferShop:true});
+   const {mapId,...point}=townArrivalByLevel(sim,a,arrivalIndex++);
+   sim.travel(a,mapId,point,{eventTransfer:true,deferShop:true});
   }
   if(evacuate){
    for(const key of ['lastFarmMap','autonomyMap','finalFarmChoice'])if(a[key]===map)a[key]=null;
@@ -316,13 +313,12 @@ export function finishLateEvent(sim,reason){
   for(const m of e.exileReserve||[])sim.allMobs.push({...m,lastSimAt:sim.time,contributors:new Map()});
   resetMapActors(sim,map);
  }else{
-  const departImmediately=e.kind==='gold'&&reason==='defeated';
-  if(departImmediately&&sim.player.mapId===map){
+  if(e.kind==='gold'&&reason==='defeated'&&sim.player.mapId===map){
    sim.player.auto=false;
    sim.setAutonomy(false);
    sim.player.lastGoldReturnRun=e.run;
   }
-  resetMapActors(sim,map,{evacuate:true,departImmediately});
+  resetMapActors(sim,map,{evacuate:true});
  }
  for(const a of sim.allActors){
   if(a.lateParticipation?.run===e.run)delete a.lateParticipation;
