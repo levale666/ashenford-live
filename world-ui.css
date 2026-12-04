@@ -49,3 +49,11 @@
 #locationTitle small .location-penalty{font:inherit;white-space:normal}
 .buff-badge.pvp-flag{border-color:#ce8379;color:#f2b2a8;background:#3e2725e8}
 .event-alerts{position:absolute;right:246px;top:24px;z-index:8;display:flex;gap:5px;pointer-events:none}.event-strip{pointer-events:auto;writing-mode:vertical-rl;min-height:130px;max-height:200px;width:31px;padding:10px 6px;border:1px solid #a48e634f;background:#18251fdf;color:#c0ba9e;font-size:11px;letter-spacing:.3px}.event-strip.active{border-color:#d15b4d;background:#7c2928ed;color:#ffe2cf;box-shadow:0 0 14px #b2323233}.event-strip.reward{background:#685125ed;color:#ffde94;border-color:#d0ac5d}.event-strip:hover{filter:brightness(1.2)}.event-result{border:1px solid #bfaa62;padding:18px;background:#af893b18}.event-result button{color:#f2d18c;text-decoration:underline}.buff-badge.cocoon{border-color:#c9c3c2;background:#aca3b332}.event-result h3{margin:0 0 10px}@media(max-width:950px){.event-alerts{right:185px;top:24px}.event-strip{width:27px;font-size:10px;min-height:110px}}@media(max-width:600px){.event-alerts{right:12px;top:200px}.event-strip{writing-mode:horizontal-tb;min-height:30px;width:auto;max-width:185px}}
+.transfer-preview .transfer-file-summary{overflow-wrap:anywhere;line-height:1.65}
+#panelDialog .transfer-preview{padding:22px;border:1px solid #d8be7d;background:#192c22}
+#panelDialog .transfer-preview h3{margin:0 0 12px;color:#f1dba4;font-size:23px;line-height:1.3;font-weight:800}
+#panelDialog .transfer-preview .transfer-pending{margin:0 0 18px;color:#f5ead0;font-size:18px;line-height:1.5;font-weight:700}
+#panelDialog .transfer-preview .transfer-replacement-note{margin:18px 0;color:#d7dfd0;font-size:15px;line-height:1.6}
+#panelDialog .transfer-preview .transfer-confirm{display:block;width:100%;min-height:56px;padding:14px 20px;border:1px solid #f1dda4;border-radius:3px;background:#e2c987;color:#142219;font-size:19px;font-weight:800;line-height:1.35;box-shadow:0 3px 14px #0003}
+#panelDialog .transfer-preview .transfer-confirm:hover,#panelDialog .transfer-preview .transfer-confirm:focus-visible{background:#f0dba5;color:#101b14}
+#panelDialog .transfer-preview .transfer-confirm:disabled{opacity:.65;cursor:wait}

@@ -1158,9 +1158,9 @@ function worldTransferPanel(){
  if(transferError)html+='<p class="transfer-error" role="alert">'+esc(transferError)+'</p>';
  if(transferSummary){
   const x=transferSummary;
-  html+='<div class="transfer-preview"><strong>'+esc(transferName)+("</strong><br>" + localize("app.world-time-2") + " ")+worldClock(x.time)+("<br>" + localize("app.characters") + " ")+x.actors+(" " + localize("app.bots") + " ")+x.bots+(" " + localize("app.clans") + " ")+x.clans+(" " + localize("app.listings-2") + " ")+x.market;
+  html+='<section class="transfer-preview" aria-labelledby="worldImportTitle"><h3 id="worldImportTitle">'+esc(localize('app.world-import-confirm-title'))+'</h3><p class="transfer-pending" role="status">'+esc(localize('app.world-import-awaiting-confirmation'))+'</p><div class="transfer-file-summary"><strong>'+esc(transferName)+("</strong><br>" + localize("app.world-time-2") + " ")+worldClock(x.time)+("<br>" + localize("app.characters") + " ")+x.actors+(" " + localize("app.bots") + " ")+x.bots+(" " + localize("app.clans") + " ")+x.clans+(" " + localize("app.listings-2") + " ")+x.market+'</div>';
   if(x.legacy)html+='<p>'+esc(localize("app.legacy-world-transfer"))+'</p>';
-  html+='<p>'+localize("app.importing-replaces-the-current-world-a")+'</p>'+btn(worldBusy?localize("app.loading"):localize("app.replace-current-world"),'worldImport','',worldBusy)+'</div>';
+  html+='<p class="transfer-replacement-note">'+esc(localize("app.importing-replaces-the-current-world-a"))+'</p><button type="button" class="transfer-confirm" data-do="worldImport"'+(worldBusy?' disabled aria-busy="true"':'')+'>'+esc(worldBusy?localize("app.loading"):localize("app.replace-current-world"))+'</button></section>';
  }
  html+='</div>';panel(localize("app.living-world-2"),localize("app.world-transfer"),html);
  $('worldImportFile').onchange=async e=>{
@@ -1175,13 +1175,17 @@ function worldTransferPanel(){
    transferSummary=inspectWorldTransfer(data);
    transferFile=data;
   }catch(error){if(read!==transferRead)return;transferError=error.message;}
-  if($('panelDialog').open&&panelMode==='server'&&worldTab==='transfer')worldTransferPanel();
+  if($('panelDialog').open&&panelMode==='server'&&worldTab==='transfer'){
+   worldTransferPanel();
+   const confirm=$('panelBody').querySelector('.transfer-confirm');
+   confirm?.focus({preventScroll:true});confirm?.scrollIntoView({block:'nearest'});
+  }
  };
 }
-function downloadWorld(backup=false){
+function downloadWorld(){
  const snapshot=warper?.active?warper.snapshot():sim.snapshot();
  const data=exportWorld(sim,{chosen,language:currentLanguage(),snapshot});
- downloadFile(JSON.stringify(data),'ashenford-'+(backup?'backup-':'world-')+new Date().toISOString().replaceAll(':','-')+'.json');
+ downloadFile(JSON.stringify(data),'ashenford-world-'+new Date().toISOString().replaceAll(':','-')+'.json');
 }
 async function applyWorldImport(){
  if(worldBusy||warper?.active||!transferFile)return;
@@ -1189,7 +1193,7 @@ async function applyWorldImport(){
  try{
   const legacy=transferSummary.legacy,candidate=importWorld(transferFile,{clanNames:sim.clanNames});
   const language=languageForSave(true,transferFile.language);
-  downloadWorld(true);await worldStorage.flush();
+  await worldStorage.flush();
   const result=await worldStorage.save({...candidate.sim.snapshot(),chosen:candidate.chosen,language});
   if(language!==currentLanguage()){location.reload();return;}
   sim=candidate.sim;applyDisplaySettings();chosen=candidate.chosen;selected=null;pendingNpc=null;panelActor=null;keys.clear();renderer.sim=sim;renderer.mapId='';renderer.selected=null;renderer.texts=[];renderer.effects=[];renderer.camera={x:sim.player.x,y:sim.player.y};renderer.clearRasterCaches();ratingReturn=inspectionReturn=null;enchantFeedback=null;uiTime=0;last=lastAutosaveAt=performance.now();saveStatus={...result,lastSuccess:new Date().toISOString(),worldSeconds:sim.time};if(result.fallbackReason)diagnose('save-fallback',result.fallbackReason);transferFile=transferSummary=null;transferError='';for(const d of document.querySelectorAll('dialog[open]'))d.close();worldBusy=false;updateWorldWakeups();syncTournamentView();syncHeroOutcome(true);
