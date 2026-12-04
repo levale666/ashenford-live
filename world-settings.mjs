@@ -14,7 +14,7 @@ export const WORLD_MODES=Object.freeze({
 export const DEFAULT_WORLD_SETTINGS=Object.freeze({
  initialPopulation:20,maxPopulation:BOT_POPULATION_LIMIT,startFull:false,maxClans:MAX_CLANS,
  mode:'classic',rebirthTiming:'instant',rebirthIdentity:'same',xpCurve:false,
- aging:false,agingMinHours:MIN_LIFETIME_HOURS,agingMaxHours:MAX_LIFETIME_HOURS,alliances:true,longAlliances:false,dungeons:true,
+ aging:false,agingMinHours:MIN_LIFETIME_HOURS,agingMaxHours:MAX_LIFETIME_HOURS,alliances:true,longAlliances:true,dungeons:true,
  tournamentHeroInfluence:true,
 });
 
@@ -40,7 +40,7 @@ export function normalizeWorldSettings(settings={}){
   agingMinHours,
   agingMaxHours:Math.max(agingMinHours,count(settings?.agingMaxHours,defaults.agingMaxHours,1,SAFE_WORLD_HOURS)),
   alliances:settings?.alliances!==false,
-  longAlliances:settings?.alliances!==false&&settings?.longAlliances===true,
+  longAlliances:settings?.alliances!==false&&settings?.longAlliances!==false,
   dungeons:settings?.dungeons!==false,
   tournamentHeroInfluence:settings?.tournamentHeroInfluence!==false,
  };

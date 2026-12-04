@@ -1,4 +1,6 @@
 export default {
+ 'alliance-options.world-title':'Alliance AI',
+ 'alliance-options.dominant-hint':'Anyone can change this world rule, even without a clan. It selects the automatic alliance algorithm without immediately changing the current factions. Alliances must be enabled in the world.',
  'alliance-options.title':'Clan cooperation',
  'alliance-options.playerControl':'Player control',
  'alliance-options.decision-title':'Alliance political cycle',

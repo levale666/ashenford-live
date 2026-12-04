@@ -106,6 +106,12 @@ export function allianceClanOptions(sim,clanId=sim.player?.clanId){
 
 export const alliancePlayerControl=sim=>sim.alliances?.playerControl!==false;
 
+export function setDominantAlliances(sim,value){
+ if(typeof value!=='boolean'||!sim.worldSettings?.alliances)return false;
+ sim.worldSettings.longAlliances=value;
+ return true;
+}
+
 export function canManageAllianceOptions(sim){
  const clan=sim.clans.find(c=>c.id===sim.player?.clanId);
  return !!(sim.worldSettings?.alliances&&sim.alliances?.clans[clan?.id]&&canChooseAllianceCycle(sim,clan));

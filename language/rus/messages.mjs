@@ -1244,7 +1244,7 @@ export default Object.freeze({
   "index.minimum-game-hours": "Минимум, игровых часов",
   "index.maximum-game-hours": "Максимум, игровых часов",
   "index.factions-form-after-the-first-tournament": "Фракции формируются после первого турнира.",
-  "index.dominant-alliances": "Доминирующие союзы",
+  "index.dominant-alliances": "Доминирующие альянсы",
   "index.the-dominant-faction-keeps-its-role": "Сильная фракция сохраняет свою роль и по итогам цикла может принять клан или обменяться кланами со слабой.",
   "index.clan-parties-can-run-dungeons-between": "Клановые отряды могут проходить подземелья между событиями.",
   "index.hero-influence-in-tournaments": "Влияние героя в турнирах",

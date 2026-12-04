@@ -1,5 +1,6 @@
 import{clanAlchemyBonus,heroClanAlchemyOffer,applyHeroClanAlchemy}from'./necromancy.mjs';
 import{allianceOptionsMarkup}from'./alliance-options-ui.mjs';
+import{setDominantAlliances}from'./alliances.mjs';
 import{masteryMarkup,masteryTracker}from'./mastery-ui.mjs';
 import{masteryPath,masteryAvailable}from'./mastery-catalog.mjs';
 import{masteryPin,masteryRead,masteryAlerts,masteryLeadership}from'./mastery.mjs';
@@ -1492,8 +1493,9 @@ $('leaderTravelForm').onsubmit=e=>{
 };
 $('leaderTravelDialog').addEventListener('close',()=>{if(!$('leaderTravelDialog').open)pendingLeaderTravel=null;});
 $('panelBody').addEventListener('change',event=>{
- const input=event.target.closest('[data-alliance-option]');if(!input)return;
- if(setAllianceOption(sim,input.dataset.allianceOption,input.checked,Number(input.dataset.allianceClan))){
+ const input=event.target.closest('[data-alliance-option],[data-dominant-alliances]');if(!input)return;
+ const changed=input.hasAttribute('data-dominant-alliances')?setDominantAlliances(sim,input.checked):setAllianceOption(sim,input.dataset.allianceOption,input.checked,Number(input.dataset.allianceClan));
+ if(changed){
   save();updateUI();
  }
  refreshPanel();
@@ -2241,7 +2243,7 @@ function panelSignature(){
   if(panelMode==='tournament')return JSON.stringify([sim.tournament,sim.tournamentArena?.allActors.map(a=>[a.id,a.alive,Math.ceil(a.hp)]),Math.ceil(sim.time)]);
  if(panelMode==='server'&&['transfer','speed'].includes(worldTab))return JSON.stringify([worldTab,sim.player.mapId,sim.player.alive,!!sim.player.journey,tournamentLocked(sim),worldBusy]);
  if(panelMode==='clanAction')return 'clan-action';
- if(panelMode==='server'&&worldTab==='alliances')return JSON.stringify([sim.worldSettings.alliances,sim.alliances,sim.player.clanId,sim.player.clanOfficerId,sim.player.eliminated,sim.player.awaitingClass,sim.clanRank().map(c=>[c.id,c.name,c.leader]),sim.allActors.filter(a=>a.clanId===sim.player.clanId).map(a=>[a.id,a.type,a.level,a.xp,clanBuffPower(a)])]);
+ if(panelMode==='server'&&worldTab==='alliances')return JSON.stringify([sim.worldSettings.alliances,sim.worldSettings.longAlliances,sim.alliances,sim.player.clanId,sim.player.clanOfficerId,sim.player.eliminated,sim.player.awaitingClass,sim.clanRank().map(c=>[c.id,c.name,c.leader]),sim.allActors.filter(a=>a.clanId===sim.player.clanId).map(a=>[a.id,a.type,a.level,a.xp,clanBuffPower(a)])]);
  if(panelMode==='server'&&worldTab==='journal')return 'journal:'+journalPage+':'+sim.worldJournal.entries.length;
  if(panelMode==='server'&&worldTab==='epics')return JSON.stringify(['epics',epicTab,epicHistoryPage(sim,epicTab,epicPage),sim.allActors.map(a=>[a.id,a.name,a.clanId,a.createdAt,a.eliminated,a.awaitingClass]),sim.clans.map(c=>[c.id,c.name]),sim.tournament.history.length]);
  if(panelMode==='server'&&worldTab==='tournaments')return JSON.stringify(['tournaments',historyTournamentCycle,sim.tournament.history.length,sim.epicHistory.filter(e=>e.tournamentCycle===historyTournamentCycle).map(e=>[e.id,e.actorId,e.awardedAt,e.actorDeparture]),sim.retiredBots,sim.botDeaths,sim.clans.length]);
