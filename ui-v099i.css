@@ -1,0 +1,53 @@
+#displaySettingsDialog { box-sizing:border-box; width:min(1080px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); padding:28px; font-size:16px; line-height:1.55; }
+#displaySettingsDialog.settings-about { width:min(1080px,calc(100vw - 32px)); }
+#displaySettingsDialog h2 { margin:0 38px 18px 0; font-size:32px; }
+#displaySettingsDialog .settings-tabs { gap:8px; margin:0 0 22px; padding-bottom:16px; border-bottom:1px solid #b8ab7340; }
+#displaySettingsDialog .settings-tabs button { padding:10px 14px; font-size:15px; line-height:1.3; }
+#displaySettingsDialog :is(.autosave-setting,fieldset label) { font-size:16px; line-height:1.5; }
+#displaySettingsDialog .autosave-setting { margin:18px 0; }
+#displaySettingsDialog .autosave-setting:has(input[type=checkbox]) { justify-content:flex-start; align-items:center; gap:12px; }
+#displaySettingsDialog .autosave-setting input[type=checkbox] { order:-1; }
+#displaySettingsDialog input[type=checkbox] { appearance:auto; width:18px; height:18px; flex:0 0 18px; margin:0; accent-color:#b8cb8c; }
+#displaySettingsDialog fieldset { padding:16px; }
+#displaySettingsDialog fieldset legend { font-size:17px; }
+#displaySettingsDialog fieldset label { display:flex; align-items:center; gap:10px; min-width:0; }
+#displaySettingsDialog #hudSettings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 24px; margin-top:24px; }
+#displaySettingsDialog #heroPanelMode { padding:7px; font-size:15px; max-width:100%; }
+#displaySettingsDialog #journalAlertSettings { margin-top:24px; gap:15px; }
+#displaySettingsDialog #journalAlertSettings>div { gap:12px 24px; flex-wrap:wrap; }
+#displaySettingsDialog #journalAlertSettings label { font-size:15px; }
+#displaySettingsDialog #journalKeyClassSettings { margin-left:28px; padding:12px 16px; }
+#displaySettingsDialog #journalKeyClassSettings legend { font-size:14px; }
+#displaySettingsDialog #journalKeyClassSettings:disabled { opacity:.55; }
+#displaySettingsDialog .journal-departure-hint, #displaySettingsDialog .mastery-settings-hint { font-size:14px; line-height:1.55; }
+.settings-diagnostics { margin-top:28px; padding-top:18px; border-top:1px solid #a8b58b45; }
+.settings-diagnostics h3 { font-size:21px; margin:0 0 12px; }.settings-diagnostics p { color:#c3cdb7; font-size:15px; overflow-wrap:anywhere; }
+.settings-diagnostics button { padding:10px 16px; font-size:16px; min-height:44px; border:1px solid #9aa575; background:#2c402d; border-radius:3px; color:#f0dda9; }
+.help-tabs { margin-bottom:22px; }.help-tabs button { font-size:16px; padding:10px 15px; }
+.help-guide { font-size:17px; line-height:1.65; }.help-guide h3 { font-size:23px; }.help-guide section { margin-bottom:24px; }
+.mastery-path>summary .mastery-summary-meta { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:10px 16px; }
+.mastery-progress { color:#bac7b0; font-size:16px; font-variant-numeric:tabular-nums; }
+.mastery-path.is-complete { border-color:#b6a16a; background:linear-gradient(110deg,#3d4429ba,#1c3024da); box-shadow:inset 3px 0 #dac27c; }
+.mastery-complete-check, .mastery-complete-label { color:#e4d296; }.mastery-complete-label { font-size:16px; }
+.world-location[data-world-event="special"] { border-color:#b79cdb; box-shadow:inset 0 0 0 1px #b79cdb45; }
+.world-location[data-world-event="clearing"] { border-color:#d5be83; box-shadow:inset 0 0 0 1px #d5be8345; }
+.world-location[data-world-event="boss"] { border-color:#e0a17d; box-shadow:inset 0 0 0 1px #e0a17d55; }
+.world-location-event { margin-left:8px; color:#e8d3ad; font-size:13px; font-weight:600; }
+.world-location[data-world-event="special"] .world-location-event { color:#d5c0ee; }
+.alliance-rounds { margin-top:24px; }.alliance-rounds h3, .alliance-last-cycle h3 { font-size:24px; }
+.alliance-rounds ol { padding-left:0; list-style:none; }
+.alliance-rounds li { display:grid; grid-template-columns:minmax(140px,1fr) minmax(180px,1.2fr); align-items:center; gap:14px 24px; padding:15px 18px; margin:7px 0; background:#233328; border:1px solid #7d8b6255; border-radius:4px; font-size:18px; line-height:1.45; }
+.alliance-rounds li strong { min-width:0; padding:0; font-size:19px; }
+.alliance-rounds li .alliance-round-result { color:#ead4a0; font-weight:700; font-size:18px; }
+.alliance-rounds li .alliance-round-result[data-faction="pending"] { color:#aebaa6; font-weight:400; }
+.alliance-last-cycle { margin-top:24px; padding:20px; border:1px solid #b7a56e70; background:#283624; border-radius:5px; font-size:18px; line-height:1.6; }
+.alliance-last-cycle p { font-size:18px; }.alliance-last-cycle .alliance-move { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; color:#f2d89e; font-size:20px; padding:12px 0; border-top:1px solid #b7a56e44; }
+@media(max-width:720px){
+ #displaySettingsDialog { padding:20px; }.settings-tabs button { flex:1 1 auto; }
+ #displaySettingsDialog #hudSettings { grid-template-columns:minmax(0,1fr); }
+ #displaySettingsDialog #journalKeyClassSettings { margin-left:0; }
+ #displaySettingsDialog #journalAlertSettings label+label { white-space:normal; }
+ .alliance-rounds li { grid-template-columns:minmax(0,1fr); gap:5px; }.alliance-last-cycle { padding:16px; }
+ .mastery-path>summary .mastery-summary-meta { justify-content:flex-start; }
+ .world-location-name { flex-wrap:wrap; }.world-location-event { margin-left:0; }
+}

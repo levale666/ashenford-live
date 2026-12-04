@@ -8,6 +8,8 @@ import{restLabel}from'./rest-state.mjs';
 import{t as localize,currentLanguage,isLanguage,rememberLanguage,languageForSave,localeTag,legacyLabel}from'./language/index.mjs';
 import{mountLanguageSettings}from'./language/browser.mjs';
 import{bindSettingsTabs,mountAbout}from'./settings-ui.mjs';
+import{helpTabsMarkup,helpSectionTitle,worldRulesMarkup,clanRulesMarkup}from'./help-guide-ui.mjs';
+import{worldLocationEvent,worldLocationEventLabel}from'./world-location-events.mjs';
 import{GAME_VERSION}from'./game-version.mjs';
 import{renamePlayer,suggestPlayerName}from'./player-customization.mjs';
 import{appearanceCacheMaintenance}from'./appearance-cache.mjs';
@@ -298,6 +300,7 @@ function syncJournalAlertFields(){
 }
 function openDisplaySettings(){
  for(const input of $('appearanceSettings').querySelectorAll('input'))input.checked=displaySettings[input.name];
+  for(const input of $('panelsSettings').querySelectorAll('input[name]'))input.checked=displaySettings[input.name];
  $('customizationSettings').querySelector('[name="simplifiedCharacters"]').checked=displaySettings.simplifiedCharacters;
  $('playerNameInput').value=actorDisplayName(sim.player);
  $('playerNameStatus').textContent='';
@@ -312,6 +315,9 @@ function openDisplaySettings(){
  $('showMastery').checked=displaySettings.showMastery;
  $('showMasteryTracker').checked=displaySettings.showMasteryTracker;
  syncJournalAlertFields();
+  const date=new Date(saveStatus.lastSuccess),time=Number.isNaN(date.getTime())?saveStatus.lastSuccess:date.toLocaleString(localeTag());
+  const saved=saveStatus.lastSuccess?localize('interface.settings.last-save',{time,world:worldClock(saveStatus.worldSeconds)}):localize('app.waiting-for-first-save');
+  setText($('settingsSaveStatus'),saved+' '+localize('interface.settings.errors',{count:diagnostics.errors.length}));
  open('displaySettingsDialog');
 }
 bindSettingsTabs($('settingsTabs'));
@@ -322,7 +328,8 @@ $('displayLabelSettings').insertAdjacentHTML('beforeend','<p class="muted">'+loc
 $('appearanceSettings').onchange=e=>{
  const input=e.target;
  if(input.id==='heroPanelMode')displaySettings.heroPanelMode=input.value;
- else if(input.type==='checkbox')displaySettings[input.name]=input.checked;
+  else if(input.type==='checkbox'&&Object.hasOwn(displaySettings,input.name))displaySettings[input.name]=input.checked;
+  else return;
  if(Object.hasOwn(DISPLAY_LABELS,input.name)&&input.checked&&renderer){
   renderer.names=true;setAttribute($('namesButton'),'aria-pressed','true');
  }
@@ -330,6 +337,8 @@ $('appearanceSettings').onchange=e=>{
  storeDisplaySettings();
  if(input.name==='simplifiedCharacters'&&renderer&&$('inspectPortrait')&&panelActor)renderer.portrait($('inspectPortrait'),panelActor);
 };
+$('panelsSettings').onchange=e=>$('appearanceSettings').onchange(e);
+$('downloadDiagnostics').onclick=()=>{if(ready)exportDiagnostics();};
 $('customizationSettings').onchange=e=>{
  if(e.target.name==='simplifiedCharacters')$('appearanceSettings').onchange(e);
 };
@@ -1063,7 +1072,6 @@ function clans(){
   html+=members.map(b=>'<tr data-ui-key="member-'+b.id+'" class="'+(b.isPlayer?'is-player':'')+'"><td class="rating-name">'+esc(actorDisplayName(b))+clanMemberBadges(b,c,mage,priestess,bard)+'</td><td>'+esc(heroName(b))+'</td><td class="rating-level"><strong>'+b.level+(" " + localize("app.lv") + "</strong><small>")+b.xp.toLocaleString(localeTag())+' XP</small></td><td>'+Math.floor(b.clanGoldContributed||0).toLocaleString(localeTag())+'</td><td class="'+(mostPvp>0&&(b.clanPvpPoints||0)===mostPvp?'clan-auction-leader':'')+'">'+Math.floor(b.clanPvpPoints||0).toLocaleString(localeTag())+'</td><td class="'+(mostFunds>0&&auctionFunds(b)===mostFunds?'clan-auction-leader':'')+'">'+Math.floor(auctionFunds(b)).toLocaleString(localeTag())+'</td><td><span class="clan-member-actions">'+btn(localize("app.inspect-2"),'inspect',b.id)+(own===c&&!b.isPlayer?'<button class="clan-call" type="button" data-do="clanCall" data-value="'+esc(b.id)+'" title="'+callLabel+'" aria-label="'+callLabel+'">+</button>':'')+'</span></td></tr>').join('');html+='</tbody></table></div></details>';
   if(!a.clanId)html+=btn(plan.replace?(localize("app.join-in-place-of") + " ")+actorDisplayName(plan.replace):localize("app.join"),'clanJoin',c.id,!!plan.reason,plan.reason)+(plan.reason?'<p>'+esc(plan.reason)+'</p>':plan.supportPriority?("<p>" + localize("app.priority-for-a-missing-mage-or") + "</p>"):'');html+='</article>';
  }
- html+=("<section class=\"clan-rules\"><h3>" + localize("app.membership-and-progression") + "</h3><p>" + localize("app.member-slots-10-at-clan-level") + "</p><p>" + localize("app.killing-a-rival-clan-member-gives") + "</p><h3>" + localize("app.clan-auction") + "</h3><p>")+lootRule+("</p><p>" + localize("app.from-clan-level-2-monster-loot") + "</p><p>" + localize("app.bots-apply-every-15-minutes-after") + "</p><p>" + localize("app.receiving-a-clan-epic-makes-a") + "</p></section>");
  panel(localize("app.frontier-clans"),localize("app.alliances-and-member-contributions"),html);
 }
 function clanLedgerPanel(){
@@ -1207,7 +1215,7 @@ function updateWarpCheckpoint(input){
 }
 $('warpCheckpointOptions').onchange=e=>updateWarpCheckpoint(e.target);
 function worldSpeedPanel(){
- panelMode='server';const reason=warpStartReason(sim),city=MAPS[sim.player.mapId];let html=worldTabs()+("<p>" + localize("app.test-mode-advances-the-world-without") + "</p><p>" + localize("app.fast-forward-switches-to-a-black") + "</p><p>")+esc(worldOwned?localize("app.the-world-advances-in-the-background"):localize("app.this-browser-allows-fast-forward-while"))+'</p><p class="notification">'+esc(reason||(localize("app.hero-in-town") + " ")+city.name+(" " + localize("app.confirmed")))+("</p><div class=\"world-speed-controls\"><label for=\"worldWarpSpeed\">" + localize("app.target-speed") + " <strong id=\"worldWarpSpeedValue\">×")+warpSpeed+'</strong></label><div class="speed-choice"><input id="worldWarpSpeed" type="range" min="1" max="100" value="'+warpSpeed+(("\" aria-label=\"" + localize("app.target-world-speed") + "\">") + "<input id=\"worldWarpNumber\" type=\"number\" min=\"1\" max=\"100\" value=\"")+warpSpeed+(("\" aria-label=\"" + localize("app.speed-multiplier") + "\">") + "</div>")+warpCheckpointMarkup()+'<label class="warp-consent"><input id="warpConfirm" type="checkbox" '+(warpConfirmed?'checked':'')+("> " + localize("app.my-hero-is-in-town-i") + "</label>")+btn(localize("app.start-fast-forward"),'worldWarp','',!!reason||!warpConfirmed||worldBusy,reason)+'</div>';
+ panelMode='server';const reason=warpStartReason(sim),city=MAPS[sim.player.mapId];let html=worldTabs()+'<p class="notification">'+esc(reason||(localize("app.hero-in-town") + " ")+city.name+(" " + localize("app.confirmed")))+("</p><div class=\"world-speed-controls\"><label for=\"worldWarpSpeed\">" + localize("app.target-speed") + " <strong id=\"worldWarpSpeedValue\">×")+warpSpeed+'</strong></label><div class="speed-choice"><input id="worldWarpSpeed" type="range" min="1" max="100" value="'+warpSpeed+(("\" aria-label=\"" + localize("app.target-world-speed") + "\">") + "<input id=\"worldWarpNumber\" type=\"number\" min=\"1\" max=\"100\" value=\"")+warpSpeed+(("\" aria-label=\"" + localize("app.speed-multiplier") + "\">") + "</div>")+warpCheckpointMarkup()+'<label class="warp-consent"><input id="warpConfirm" type="checkbox" '+(warpConfirmed?'checked':'')+("> " + localize("app.my-hero-is-in-town-i") + "</label>")+btn(localize("app.start-fast-forward"),'worldWarp','',!!reason||!warpConfirmed||worldBusy,reason)+'</div>';
  panel(localize("app.living-world-2"),localize("app.world-speed"),html);const setSpeed=value=>{warpSpeed=Math.max(1,Math.min(100,Math.round(Number(value)||1)));$('worldWarpSpeed').value=$('worldWarpNumber').value=warpSpeed;setText($('worldWarpSpeedValue'),'×'+warpSpeed);};$('worldWarpSpeed').oninput=e=>setSpeed(e.target.value);$('worldWarpNumber').oninput=e=>{if(e.target.value!=='')setSpeed(e.target.value);};$('warpConfirm').onchange=e=>{warpConfirmed=e.target.checked;$('panelBody').querySelector('[data-do="worldWarp"]').disabled=!!warpStartReason(sim)||!warpConfirmed||worldBusy;};
 }
 function updateWarpHUD(){if(!warper?.active)return;setText($('warpWorldTime'),worldClock(sim.time));setText($('warpPopulation'),sim.allActors.length);setText($('warpSpeedValue'),'×'+warper.speed);setText($('warpAchieved'),warper.achieved>0?localize("app.actual-speed")+warper.achieved.toFixed(1):localize("app.measuring-actual-speed"));setText($('warpPhase'),tournamentLocked(sim)?localize("app.tournament-bouts-world-clock-paused"):(localize("app.time-advanced") + " ")+worldClock(warper.elapsed));}
@@ -1310,11 +1318,11 @@ function allianceRosterBodyMarkup(){
  const bossNames={spider:localize("app.giant-spider"),crypt:localize("app.lich"),castle:localize("app.dark-queen")};
  const slots=ALLIANCE_BOSS_ORDER.map((boss,i)=>{
   const result=i>=wins.length?localize("app.pending"):ALLIANCE_LABELS[wins[i]]||localize("app.no-faction-victory");
-  return '<li><strong>'+bossNames[boss]+'</strong><span>'+result+'</span></li>';
+   return '<li><strong>'+bossNames[boss]+'</strong><span class="alliance-round-result" data-faction="'+(i>=wins.length?'pending':wins[i]||'none')+'">'+result+'</span></li>';
  });
  const moves=[lastCycle?.swapOut,lastCycle].filter(move=>move?.clanName)
-  .map(move=>'<p>'+esc(move.clanName)+' → '+esc(ALLIANCE_LABELS[move.to])+'</p>').join('');
- const last=lastCycle?("<section><h3>" + localize("app.last-cycle") + "</h3><p>" + localize("app.completed-at") + " ")+worldClock(lastCycle.at)+(" " + localize("app.dominant-faction-won") + " ")+lastCycle.strongWins+(" " + localize("app.of") + " ")+lastCycle.fightsCount+'</p>'+
+   .map(move=>'<p class="alliance-move"><strong>'+esc(move.clanName)+'</strong><span aria-hidden="true">→</span><strong>'+esc(ALLIANCE_LABELS[move.to])+'</strong></p>').join('');
+  const last=lastCycle?("<section class=\"alliance-last-cycle\"><h3>" + localize("app.last-cycle") + "</h3><p>" + localize("app.completed-at") + " ")+worldClock(lastCycle.at)+(" " + localize("app.dominant-faction-won") + " ")+lastCycle.strongWins+(" " + localize("app.of") + " ")+lastCycle.fightsCount+'</p>'+
   (lastCycle.rolesSwapped?("<p>" + localize("app.the-factions-swapped-roles") + "</p>"):'')+
   (lastCycle.swapOut?("<p>" + localize("app.clan-swap") + "</p>"):'')+moves+'</section>':'';
  const unassigned=ranked.filter(clan=>!clans[clan.id]),independentIds=new Set(independent);
@@ -1338,12 +1346,14 @@ function worldOverviewPopulation(){
 function worldLocationsMarkup(counts){
  const refresh=esc(localize("app.refresh-world-location"));
  const inArea=esc(localize("app.in-this-area"));
+ const dungeonsOpen=dungeonWindow(sim).open;
  const locations=Object.entries(sim.terrains).map(([id,terrain])=>{
   const open=worldLocationRosters.has(id),rosterId='world-roster-'+id;
+  const event=worldLocationEvent(sim,id,dungeonsOpen),eventLabel=worldLocationEventLabel(event);
   const refreshLabel=esc(localize("app.refresh-characters-in-location",{location:terrain.name}));
-  return '<article class="world-location" data-ui-key="world-location-'+id+'"><div class="world-location-header">'+
+  return '<article class="world-location" data-world-location="'+id+'" data-world-event="'+(event||'')+'" data-ui-key="world-location-'+id+'"><div class="world-location-header">'+
    '<button type="button" class="world-location-toggle" data-do="worldLocationToggle" data-value="'+id+'" aria-expanded="'+open+'" aria-controls="'+rosterId+'">'+
-   '<span class="world-location-name"><span class="world-location-arrow" aria-hidden="true">▸</span>'+esc(terrain.name)+'</span>'+
+   '<span class="world-location-name"><span class="world-location-arrow" aria-hidden="true">▸</span>'+esc(terrain.name)+'<span class="world-location-event"'+(event?'':' hidden')+'>'+esc(eventLabel)+'</span></span>'+
    '<span class="world-location-count"><strong data-world-location-count="'+id+'">'+(counts[id]||0)+'</strong> '+inArea+'</span></button>'+
    '<button type="button" class="world-location-refresh" data-do="worldLocationRefresh" data-value="'+id+'" aria-controls="'+rosterId+'" aria-label="'+refreshLabel+'">'+
    '<span aria-hidden="true">↻</span> '+refresh+'</button></div>'+
@@ -1381,30 +1391,27 @@ function serverOverview(){
  const botLabel=throne?bots+(" " + localize("app.of") + " ")+limit:bots;
  const throneCount=throne?("<small class=\"world-throne-count\">" + localize("app.deaths") + " ")+sim.botDeaths+(" " + localize("app.joined-2") + " ")+populationUsed(sim)+(" " + localize("app.of") + " ")+limit+'</small>':'';
  const retirementTile=sim.worldSettings.aging?'<div class="tile"><h3>'+sim.retiredBots+("</h3>" + localize("app.departed-characters") + "</div>"):'';
- const saved=saveStatus.lastSuccess?
-  esc(saveStatus.backend)+' · '+esc(saveStatus.lastSuccess)+' '+localize("app.world-2")+' '+worldClock(saveStatus.worldSeconds):
-  localize("app.waiting-for-first-save");
  const html=worldTabs()+'<p>'+WORLD_MODES[sim.worldSettings.mode]+'</p>'+townRoamerSetting()+
-  btn(localize("app.clan-tournament"),'tournament')+' '+btn(localize("app.tournament-simulator"),'tournamentSimulator')+
-  '<p>'+localize("app.save-2")+' '+saved+localize("app.errors-this-session")+' '+diagnostics.errors.length+
-  localize("app.diagnostics-includes-error-codes-types-stacks")+'</p>'+
   '<div class="grid"><div class="tile"><h3>'+botLabel+'</h3>'+localize("app.bots-in-the-world")+throneCount+'</div>'+
   '<div class="tile"><h3 id="simulationClock">'+worldClock(sim.time)+'</h3>'+localize("app.world-time-3")+'</div>'+
   '<div class="tile"><h3 id="worldTraveling">'+traveling+'</h3>'+localize("app.traveling-3")+'</div></div>'+
   '<div class="grid world-clan-population"><div class="tile"><h3 id="worldClanBots">'+clanBots+'</h3>'+localize("app.bots-in-clans")+'</div>'+
-  '<div class="tile"><h3 id="worldUnaffiliatedBots">'+(bots-clanBots)+'</h3>'+localize("app.unaffiliated-bots")+'</div>'+retirementTile+'</div>'+
-  '<p>'+localize("app.population-cap")+' '+limit+' '+localize("app.bots-plus-your-hero-clan-cap")+' '+sim.worldSettings.maxClans+
-  localize("app.one-bot-enters-every-game-minute")+'</p><p>'+localize("app.your-hero-and-the-bot-you")+
-  '</p><p>'+localize("app.monster-rewards-are-1-on-pve")+'</p><p>'+localize("app.mines-100-have-no-upper-level")+'</p>'+
-  '<div class="toolbar">'+btn(localize("app.download-diagnostics"),'diagnostics')+'</div>'+worldLocationsMarkup(locations);
+  '<div class="tile"><h3 id="worldUnaffiliatedBots">'+(bots-clanBots)+'</h3>'+localize("app.unaffiliated-bots")+'</div>'+retirementTile+'</div>'+worldLocationsMarkup(locations);
  panel(localize("app.living-world-2"),localize("app.maps-and-travelers"),html);
 }
+
 async function exportDiagnostics(){let storageEstimate;try{storageEstimate=await navigator.storage?.estimate();}catch(e){storageEstimate={error:e.name};}const data={performance:performanceMonitor.summary(),errors:diagnostics.errors,saveStatus,botLimit:sim.worldSettings.maxPopulation,worldSettings:sim.worldSettings,retiredBots:sim.retiredBots,alliances:sim.alliances,townRoamerLimit:sim.townRoamerLimit,storageEstimate,browser:{userAgent:navigator.userAgent,viewport:[innerWidth,innerHeight],pixelRatio:devicePixelRatio},version:GAME_VERSION,time:sim.time,paused:sim.paused,metrics:sim.metrics,epicHistory:sim.epicHistory,epicHistoryStartedAt:sim.epicHistoryStartedAt,spiderEvent:sim.spiderEvent,cryptEvent:sim.cryptEvent,ghostHunt:sim.ghostHunt,castleEvent:sim.castleEvent,lateEvents:sim.lateEvents,dungeons:sim.dungeons,maps:Object.keys(MAPS).map(id=>({id,mode:MAPS[id].shared?'shared':sim.isDetailed(id)?'detailed':'minute',actors:sim.allActors.filter(a=>a.mapId===id&&!a.journey).length})),actors:sim.allActors.map(a=>({id:a.id,name:a.name,level:a.level,xp:a.xp,coins:a.coins,mapId:a.mapId,hp:a.hp,mp:a.mp,alive:a.alive,traits:a.traits,economyModel:a.economyModel,createdAt:a.createdAt,retireAt:a.retireAt,pvpPoints:a.pvpPoints,manualTarget:a.manualTarget,spiderParticipation:a.spiderParticipation,spiderLockUntil:a.spiderLockUntil,cryptParticipation:a.cryptParticipation,cryptLockUntil:a.cryptLockUntil,castleParticipation:a.castleParticipation,castleLockUntil:a.castleLockUntil,clanOfficerId:a.clanOfficerId,townUntil:a.townUntil,activityAt:a.activityAt,journey:a.journey,decision:a.mapDecision,preySearch:a.preySearch,wounded:a.wounded,woundRank:a.woundRank,mentalProtection:a.buffs.mentalProtection,lastDebuff:a.lastDebuff,debuffGuard:a.skills.debuffGuard,auctionBank:a.auctionBank,clanGoldContributed:a.clanGoldContributed,clanPvpPoints:a.clanPvpPoints,enchantAI:a.enchantAI,enchantLedger:a.enchantLedger,enchantJob:a.enchantJob,lastJunkSale:a.lastJunkSale,autonomous:a.autonomous,autonomyMap:a.autonomyMap,autonomyReviveAt:a.autonomyReviveAt,safeFarm:a.safeFarm,autoTargetMode:a.autoTargetMode,mode:a.mode,resting:a.resting,restReason:a.restReason,dungeonPartyId:a.dungeonPartyId,dungeonFloor:a.dungeonFloor,target:a.target?{id:a.target.id,type:a.target.type,isMob:!!a.target.isMob,hp:a.target.hp}:null,needsRecovery:a.needsRecovery,kills:a.totalKills,deaths:a.deaths,clanDeaths:a.clanDeaths,deathPain:a.deathPain})),note:localize("app.current-world-status-and-character-statistics")};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='ashenford-'+GAME_VERSION+'-diagnostics-'+Math.floor(sim.time)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function endObservation(){sim.stopObserving();selected=null;renderer.selected=null;updateUI();}
 
-function help(){
+let helpTab='basics';
+function help(topic=helpTab){
+ helpTab=['basics','world','clans'].includes(topic)?topic:'basics';
  panelMode='help';
- panel(localize("app.your-journey-begins-in-brightwood"),localize("app.help"),`<div class="help-guide">
+ const tabs=helpTabsMarkup(helpTab);
+ if(helpTab!=='basics'){
+  panel(localize('app.help'),helpSectionTitle(helpTab),tabs+(helpTab==='world'?worldRulesMarkup(sim):clanRulesMarkup(lootRule)));return;
+ }
+  panel(localize("app.help"),localize('interface.help.basics'),`${tabs}<div class="help-guide">
   <section><h3>${localize("app.controls")}</h3>
    <p>${localize("app.click-the-ground-or-use-wasd")}</p>
    <ul><li>${localize("app.use-1-0-for-skills-slots")}</li>
@@ -1495,6 +1502,7 @@ $('panelBody').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&
 $('panelBody').addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');if(!b||b.disabled)return;
  const action=b.dataset.do,v=b.dataset.value,a=sim.player;let ok=true,reason='';
+ if(action==='helpTab'){help(v);return;}
  if(action==='tournament'){tournamentPanel();return;}
  if(action==='masteryPin'){
   const id=sim.mastery.pinned===v?null:v;
@@ -1512,7 +1520,7 @@ $('panelBody').addEventListener('click',e=>{
   if(!MAPS[v]?.city||!askLeaderTravel(v,depart))depart();
   return;
  }
- if(action==='tournamentSimulator'){location.assign('tournament-simulator.html');return;}if(action==='worldFighterExport'){downloadFile(JSON.stringify(exportFighterRoster(sim.allActors)),'ashenford-tournament-fighters.json');return;}if(action==='worldChooseFile'){if(!worldBusy)$('worldImportFile').click();return;}if(action==='worldExport'){downloadWorld();return;}if(action==='worldImport'){applyWorldImport();return;}if(action==='worldWarp'){startWorldWarp();return;}
+ if(action==='worldFighterExport'){downloadFile(JSON.stringify(exportFighterRoster(sim.allActors)),'ashenford-tournament-fighters.json');return;}if(action==='worldChooseFile'){if(!worldBusy)$('worldImportFile').click();return;}if(action==='worldExport'){downloadWorld();return;}if(action==='worldImport'){applyWorldImport();return;}if(action==='worldWarp'){startWorldWarp();return;}
  if(action==='worldTab'){warpConfirmed=false;worldTab=['journal','epics','tournaments','events','dungeons','alliances','transfer','speed'].includes(v)?v:'world';if(worldTab==='journal')journalPage=0;if(worldTab==='tournaments')historyTournamentCycle=null;server();return;}
  if(action==='worldLocationToggle'||action==='worldLocationRefresh'){updateWorldLocationRoster(b,action==='worldLocationRefresh');return;}
  if(action==='epicTab'){epicTab=v==='inheritance'?'inheritance':'awards';epicPage=0;server();return;}
@@ -1966,10 +1974,16 @@ for(const event of ['cancel','close'])$('panelDialog').addEventListener(event,()
 });
 function masteryPanel(){
  panelMode='mastery';
- panel(localize('mastery.title'),localize('engine.wanderer'),masteryMarkup(sim));
+  panel(localize('mastery.title'),localize('engine.wanderer'),masteryMarkup(sim,{openPaths:displaySettings.masteryOpenPaths}));
  masteryViewed={...sim.mastery.metrics};
  $('masteryButton').classList.remove('has-updates');
 }
+$('panelBody').addEventListener('toggle',event=>{
+ if(panelMode!=='mastery'||!event.target.matches('details[data-mastery-path]'))return;
+ const paths=[...$('panelBody').querySelectorAll('details[data-mastery-path][open]')].map(detail=>detail.dataset.masteryPath);
+ if(paths.length===displaySettings.masteryOpenPaths.length&&paths.every(id=>displaySettings.masteryOpenPaths.includes(id)))return;
+ displaySettings.masteryOpenPaths=paths;storeDisplaySettings();
+},true);
 $('masteryButton').onclick=()=>{if(ready&&chosen)masteryPanel();};
 for(const id of ['showMastery','showMasteryTracker'])$(id).onchange=event=>{
  displaySettings[id]=event.target.checked;
@@ -2256,6 +2270,11 @@ function livePanels(dt){
  if(panelMode==='server'&&worldTab==='world'){
   const {locations,bots,clanBots,traveling}=worldOverviewPopulation();
   for(const el of $('panelBody').querySelectorAll('[data-world-location-count]'))setText(el,locations[el.dataset.worldLocationCount]||0);
+  const dungeonsOpen=dungeonWindow(sim).open;
+  for(const el of $('panelBody').querySelectorAll('[data-world-location]')){
+   const event=worldLocationEvent(sim,el.dataset.worldLocation,dungeonsOpen),label=el.querySelector('.world-location-event');
+   setAttribute(el,'data-world-event',event||'');setProperty(label,'hidden',!event);setText(label,worldLocationEventLabel(event));
+  }
   setText($('worldTraveling'),traveling);
   setText($('worldClanBots'),clanBots);
   setText($('worldUnaffiliatedBots'),bots-clanBots);

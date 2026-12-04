@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101916"><title data-i18n="index.ashenford-chronicles-of-a-living-world">Ashenford</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="expedition.css"><link rel="stylesheet" href="world-ui.css"><link rel="stylesheet" href="ui-v046.css"><link rel="stylesheet" href="ui-v047.css"><link rel="stylesheet" href="ui-v049.css"><link rel="stylesheet" href="ui-v052b.css"><link rel="stylesheet" href="ui-v053.css"><link rel="stylesheet" href="ui-v054.css"><link rel="stylesheet" href="ui-v054b.css">
   <link rel="stylesheet" href="ui-v055.css"><link rel="stylesheet" href="ui-v056.css"><link rel="stylesheet" href="ui-v057.css">
-<link rel="stylesheet" href="ui-v060.css"><link rel="stylesheet" href="ui-v061.css"><link rel="stylesheet" href="ui-v062.css"><link rel="stylesheet" href="ui-v063.css"><link rel="stylesheet" href="ui-v064.css"><link rel="stylesheet" href="ui-v065.css"><link rel="stylesheet" href="ui-v066.css"><link rel="stylesheet" href="ui-v067.css"><link rel="stylesheet" href="ui-v069.css"><link rel="stylesheet" href="ui-v070.css"><link rel="stylesheet" href="ui-v071.css"><link rel="stylesheet" href="ui-v072.css"><link rel="stylesheet" href="ui-v077.css"><link rel="stylesheet" href="ui-v080.css"><link rel="stylesheet" href="ui-v082.css"><link rel="stylesheet" href="ui-v084.css"><link rel="stylesheet" href="ui-v085.css"><link rel="stylesheet" href="ui-v091.css"><link rel="stylesheet" href="ui-v092.css"><link rel="stylesheet" href="language/settings.css"><link rel="stylesheet" href="ui-v096.css"><link rel="stylesheet" href="ui-v098.css"><link rel="stylesheet" href="ui-v098b.css"><link rel="stylesheet" href="ui-v098c.css"><link rel="stylesheet" href="ui-v099a.css"><link rel="stylesheet" href="ui-v099d.css"><link rel="stylesheet" href="ui-v099f.css"></head><body>
+<link rel="stylesheet" href="ui-v060.css"><link rel="stylesheet" href="ui-v061.css"><link rel="stylesheet" href="ui-v062.css"><link rel="stylesheet" href="ui-v063.css"><link rel="stylesheet" href="ui-v064.css"><link rel="stylesheet" href="ui-v065.css"><link rel="stylesheet" href="ui-v066.css"><link rel="stylesheet" href="ui-v067.css"><link rel="stylesheet" href="ui-v069.css"><link rel="stylesheet" href="ui-v070.css"><link rel="stylesheet" href="ui-v071.css"><link rel="stylesheet" href="ui-v072.css"><link rel="stylesheet" href="ui-v077.css"><link rel="stylesheet" href="ui-v080.css"><link rel="stylesheet" href="ui-v082.css"><link rel="stylesheet" href="ui-v084.css"><link rel="stylesheet" href="ui-v085.css"><link rel="stylesheet" href="ui-v091.css"><link rel="stylesheet" href="ui-v092.css"><link rel="stylesheet" href="language/settings.css"><link rel="stylesheet" href="ui-v096.css"><link rel="stylesheet" href="ui-v098.css"><link rel="stylesheet" href="ui-v098b.css"><link rel="stylesheet" href="ui-v098c.css"><link rel="stylesheet" href="ui-v099a.css"><link rel="stylesheet" href="ui-v099d.css"><link rel="stylesheet" href="ui-v099f.css"><link rel="stylesheet" href="ui-v099i.css"></head><body>
 <header class="topbar"><div class="brand"><span class="sigil">ᛉ</span><span><!--i18n:index.ashenford--><small><!--i18n:index.chronicles-of-a-living-world-0--> · <span data-game-version></span></small></span></div><div id="locationTitle"><!--i18n:index.brightwood--> <small><!--i18n:app.town-2--></small></div><nav><button id="clansButton"><!--i18n:index.clans--></button><button id="ratingsButton"><!--i18n:index.rankings--></button><button id="masteryButton" type="button"><!--i18n:mastery.title--></button><button id="serverButton"><!--i18n:app.world--></button><button id="atlasButton"><!--i18n:app.world-atlas--></button><button id="pauseButton" aria-pressed="false"><!--i18n:app.pause--></button><button id="helpButton">?</button><button id="soundButton" data-i18n-aria-label="app.enable-music-and-sound">♪</button><button id="resetButton" data-i18n-title="index.reset-world" data-i18n-aria-label="index.reset-world">↺</button></nav></header>
 <main id="game"><canvas id="scene" tabindex="0" data-i18n-aria-label="index.game-world-click-to-move-or"></canvas><div class="vignette"></div><progress id="backgroundAssetProgress" max="1" value="0" data-i18n-aria-label="index.loading-graphics" hidden></progress>
 <div id="loading"><span class="loading-sigil">ᛉ</span><h1><!--i18n:index.chronicles-of-a-new-frontier--></h1><p id="loadMessage"><!--i18n:index.waking-the-world--></p><div class="loading-progress"><progress id="loadProgress" max="100" value="0" data-i18n-aria-label="index.loading-game"></progress><span id="loadPercent" aria-hidden="true">0%</span></div></div>
@@ -251,6 +251,8 @@
  <h2 id="displaySettingsTitle"><!--i18n:index.settings--></h2>
  <div id="settingsTabs" class="settings-tabs" role="group" data-i18n-aria-label="index.settings-section">
   <button id="generalSettingsTab" type="button" aria-pressed="true" aria-controls="generalSettings"><!--i18n:index.general--></button>
+  <button id="clanSettingsTab" type="button" aria-pressed="false" aria-controls="clanSettings"><!--i18n:interface.settings.clans--></button>
+  <button id="panelsSettingsTab" type="button" aria-pressed="false" aria-controls="panelsSettings"><!--i18n:interface.settings.panels--></button>
   <button id="appearanceSettingsTab" type="button" aria-pressed="false" aria-controls="appearanceSettings"><!--i18n:index.appearance--></button>
   <button id="customizationSettingsTab" type="button" aria-pressed="false" aria-controls="customizationSettings"><!--i18n:customization.tab--></button>
   <button id="dungeonSettingsTab" type="button" aria-pressed="false" aria-controls="dungeonSettings"><!--i18n:app.dungeons--></button>
@@ -258,14 +260,16 @@
   <button id="aboutSettingsTab" type="button" aria-pressed="false" aria-controls="aboutSettings"><!--i18n:about.tab--></button>
  </div>
  <div id="generalSettings">
- <label class="autosave-setting" for="showMastery"><!--i18n:mastery.show-menu--> <input id="showMastery" type="checkbox" checked></label>
- <label class="autosave-setting" for="showMasteryTracker"><!--i18n:mastery.show-guide--> <input id="showMasteryTracker" type="checkbox" checked></label>
- <p class="mastery-settings-hint"><!--i18n:mastery.visibility-hint--></p>
- <label class="autosave-setting" for="enableTutorial"><!--i18n:tutorial.enable--> <input id="enableTutorial" type="checkbox" checked></label>
- <label class="autosave-setting" for="autosaveSeconds"><!--i18n:index.autosave-interval-seconds--> <input id="autosaveSeconds" type="number" min="1" max="3600" step="1" value="60"></label>
- <label class="autosave-setting" for="pauseBeforeEvent" data-i18n-title="index.before-the-first-beetle-hunt"><!--i18n:index.pause-one-minute-before-the-event--> <input id="pauseBeforeEvent" type="checkbox"></label>
- <label class="autosave-setting" for="confirmFlaggedLeaderTravel"><!--i18n:index.confirm-travel-when-someone-has-a--> <input id="confirmFlaggedLeaderTravel" type="checkbox"></label>
- <label class="autosave-setting" for="tournamentHeroInfluence" data-i18n-title="index.roster-changes-apply-to-the-next"><!--i18n:index.hero-influence-in-tournaments--> <input id="tournamentHeroInfluence" type="checkbox"></label>
+  <label class="autosave-setting" for="autosaveSeconds"><!--i18n:index.autosave-interval-seconds--> <input id="autosaveSeconds" type="number" min="1" max="3600" step="1" value="60"></label>
+  <label class="autosave-setting" for="pauseBeforeEvent" data-i18n-title="index.before-the-first-beetle-hunt"><!--i18n:index.pause-one-minute-before-the-event--> <input id="pauseBeforeEvent" type="checkbox"></label>
+  <label class="autosave-setting" for="tournamentHeroInfluence" data-i18n-title="index.roster-changes-apply-to-the-next"><!--i18n:index.hero-influence-in-tournaments--> <input id="tournamentHeroInfluence" type="checkbox"></label>
+  <section class="settings-diagnostics"><h3><!--i18n:interface.settings.diagnostics--></h3>
+   <p id="settingsSaveStatus"></p><p><!--i18n:interface.settings.diagnostics-hint--></p>
+   <button id="downloadDiagnostics" type="button"><!--i18n:app.download-diagnostics--></button>
+  </section>
+ </div>
+ <div id="clanSettings" hidden>
+  <label class="autosave-setting" for="confirmFlaggedLeaderTravel"><!--i18n:index.confirm-travel-when-someone-has-a--> <input id="confirmFlaggedLeaderTravel" type="checkbox"></label>
  <fieldset id="journalAlertSettings">
   <legend><!--i18n:index.journal-alerts--></legend>
   <div><label><input type="checkbox" name="clanDeparture"> <!--i18n:index.leaving-my-clan--></label><label><!--i18n:index.above-lv--> <input type="number" name="clanDepartureLevel" min="0" max="150" step="1" value="0" data-i18n-aria-label="index.alert-when-a-member-above-this"></label></div>
@@ -285,6 +289,23 @@
   <div><label><input type="checkbox" name="pauseOnTrigger"> <!--i18n:index.pause-the-game-when-an-alert--></label></div>
  </fieldset>
  </div>
+ <div id="panelsSettings" hidden>
+  <label class="autosave-setting" for="showMastery"><!--i18n:mastery.show-menu--> <input id="showMastery" type="checkbox" checked></label>
+  <label class="autosave-setting" for="showMasteryTracker"><!--i18n:mastery.show-guide--> <input id="showMasteryTracker" type="checkbox" checked></label>
+  <p class="mastery-settings-hint"><!--i18n:mastery.visibility-hint--></p>
+  <label class="autosave-setting" for="enableTutorial"><!--i18n:tutorial.enable--> <input id="enableTutorial" type="checkbox" checked></label>
+  <fieldset id="hudSettings"><legend><!--i18n:index.game-panels--></legend>
+   <label><input type="checkbox" name="showAssist"> <!--i18n:index.target-assist-2--></label>
+   <label><input type="checkbox" name="showParty"> <!--i18n:index.party-panel--></label>
+   <label><input type="checkbox" name="showMap"> <!--i18n:index.minimap--></label>
+   <label><input type="checkbox" name="showJournal"> <!--i18n:index.world-journal--></label>
+   <label><input type="checkbox" name="showPerformance"> <!--i18n:performance.show--></label>
+   <label><input type="checkbox" name="showHero"> <!--i18n:index.character-panel--></label>
+   <label class="hero-panel-mode"><!--i18n:index.panel-mode-->
+    <select id="heroPanelMode"><option value="standard"><!--i18n:index.standard--></option><option value="controls"><!--i18n:index.controls-only--></option></select>
+   </label>
+  </fieldset>
+ </div>
   <div id="customizationSettings" hidden>
    <form id="playerNameForm">
     <fieldset><legend><!--i18n:customization.hero-name--></legend>
@@ -301,17 +322,7 @@
   </fieldset>
   </div>
   <div id="appearanceSettings" hidden>
-  <fieldset id="hudSettings"><legend><!--i18n:index.game-panels--></legend>
-   <label><input type="checkbox" name="showAssist"> <!--i18n:index.target-assist-2--></label>
-   <label><input type="checkbox" name="showParty"> <!--i18n:index.party-panel--></label>
-   <label><input type="checkbox" name="showMap"> <!--i18n:index.minimap--></label>
-   <label><input type="checkbox" name="showJournal"> <!--i18n:index.world-journal--></label>
-   <label><input type="checkbox" name="showPerformance"> <!--i18n:performance.show--></label>
-   <label><input type="checkbox" name="showHero"> <!--i18n:index.character-panel--></label>
-   <label class="hero-panel-mode"><!--i18n:index.panel-mode-->
-    <select id="heroPanelMode"><option value="standard"><!--i18n:index.standard--></option><option value="controls"><!--i18n:index.controls-only--></option></select>
-   </label>
-  </fieldset>
+
   <fieldset id="displayLabelSettings"><legend><!--i18n:index.character-labels--></legend></fieldset>
   <fieldset id="overheadSettings"><legend><!--i18n:index.effect-icons-above-characters--></legend>
    <label><input type="checkbox" name="hideAllyBuffs"> <!--i18n:index.hide-on-hero-and-allies--></label>

@@ -6,7 +6,9 @@ import equipmentAppearance from './equipment-appearance.mjs';
 import miniPatchV099d from './mini-patch-v099d.mjs';
 import combatV099f from './combat-v099f.mjs';
 import journalV099g from './journal-v099g.mjs';
+import interfaceV099i from './interface-v099i.mjs';
 export default Object.freeze({
+  ...interfaceV099i,
   ...journalV099g,
   ...combatV099f,
   ...miniPatchV099d,

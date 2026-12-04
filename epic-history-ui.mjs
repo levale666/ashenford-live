@@ -56,10 +56,9 @@ function historicalClan(clan,id,name){
 
 export function epicHistoryMarkup(sim,page=0){
  const view=epicHistoryPage(sim,'awards',page),records=view.records;
- const note=("<p class=\"epic-history-note\">" + localize("epic-history-ui.drop-and-recipient-history-times-are") + "</p>");
- if(!records.length)return note+("<p class=\"notification\">" + localize("epic-history-ui.no-epic-drops-yet") + "</p>");
+ if(!records.length)return ("<p class=\"notification\">" + localize("epic-history-ui.no-epic-drops-yet") + "</p>");
  const cycles=new Set(sim.tournament?.history?.map(result=>result.cycle));
- return note+'<p>'+view.length+(" " + localize("epic-history-ui.entries-in-storage") + " ")+view.vault+'</p>'+historyPaging(view)+epicAwardTable(sim,records,cycles);
+ return '<p>'+view.length+(" " + localize("epic-history-ui.entries-in-storage") + " ")+view.vault+'</p>'+historyPaging(view)+epicAwardTable(sim,records,cycles);
 }
 export function epicAwardTable(sim,records,tournamentLinks=new Set()){
  const actors=new Map(sim.allActors.map(actor=>[actor.id,actor])),clans=new Map(sim.clans.map(clan=>[clan.id,clan]));

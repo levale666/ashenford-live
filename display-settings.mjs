@@ -2,6 +2,7 @@ import{t as localize}from'./language/index.mjs';
 import{mapRelation}from'./map-presentation.mjs';
 import{MAX_LEVEL}from'./progression-limits.mjs';
 import{WORLD_POPULATION_MAX}from'./world-settings.mjs';
+import{MASTERY_PATHS}from'./mastery-catalog.mjs';
 
 export const DISPLAY_DEFAULTS=Object.freeze({
  allyClan:false,enemyClan:true,allyName:true,enemyName:true,enemyLevelsOnly:false,
@@ -48,7 +49,8 @@ export function normalizeDisplaySettings(saved){
  const heroPanelMode=saved?.heroPanelMode==='controls'?'controls':'standard';
  const dungeonPreferences=Object.fromEntries(['automaticFloors','pauseBetweenRooms','pauseBetweenFloors','expandRosters'].map(key=>
   [key,saved?.dungeonPreferences?.[key]===true]));
- return {...flags,buffDisplayVersion:BUFF_DISPLAY_VERSION,heroPanelMode,autosaveSeconds:normalizeAutosaveSeconds(saved?.autosaveSeconds),journalAlerts:normalizeJournalAlerts(saved?.journalAlerts),dungeonPreferences};
+ const masteryOpenPaths=MASTERY_PATHS.filter(path=>Array.isArray(saved?.masteryOpenPaths)&&saved.masteryOpenPaths.includes(path.id)).map(path=>path.id);
+ return {...flags,buffDisplayVersion:BUFF_DISPLAY_VERSION,heroPanelMode,autosaveSeconds:normalizeAutosaveSeconds(saved?.autosaveSeconds),journalAlerts:normalizeJournalAlerts(saved?.journalAlerts),dungeonPreferences,masteryOpenPaths};
 }
 
 export function showActorLabels(viewer,actor,settings=DISPLAY_DEFAULTS,terrain,names,hovered=false,sim=null){

@@ -1,1 +1,1 @@
-export const GAME_VERSION = '0.99ha';
+export const GAME_VERSION = '0.99i';
