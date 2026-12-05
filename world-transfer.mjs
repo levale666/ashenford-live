@@ -232,6 +232,8 @@ export function importWorld(file,{clanNames=[]}={}){
   return {sim,chosen:!sim.player.awaitingClass&&data.chosen!==false};
  }
  const progress=w.eventProgress,s=new Simulation(createTerrain('town'),{bots:0,clanNames});
+ const version=/^(\d+)\.(\d+)/.exec(file.gameVersion||'');
+ const rulesPatch=Number(version?.[1])>0?93:Math.max(78,Number(version?.[2])||0);
  const actors=w.actors.map((a,index)=>{
   const base=createActor(a.id,a.type,0,0,!!a.isPlayer),town=MAPS[a.townId],p=s.terrains[a.townId].nearest(700+index%12*140,650+Math.floor(index/12)%12*65);
   const actor={...base,...pick(a,ACTOR_PROGRESS),mapId:a.townId,...p,auto:false,autonomous:false,alive:!(a.awaitingClass||a.eliminated||a.pendingSongDeath),buffs:{},contributors:[],townVisit:(a.townVisit||0)+1,enchantPreparedVisit:-1,backgroundAt:w.time,nextFarmAt:w.time+60,nextPvpAt:w.time+30,activityAt:w.time+180,friendAt:Number.isFinite(a.friendAt)?a.friendAt:w.time+60,clanAt:Number.isFinite(a.clanAt)?a.clanAt:w.time+900,loyaltyAt:Number.isFinite(a.loyaltyAt)?a.loyaltyAt:w.time+3600,painAt:Number.isFinite(a.painAt)?a.painAt:w.time+3600,townArrivedAt:w.time,townUntil:w.time+townStaySeconds(a.traits.urban||1),mode:localize("world-transfer.town-world-imported")};
@@ -242,7 +244,7 @@ export function importWorld(file,{clanNames=[]}={}){
   return actor;
  });
  const spiderEvent={...newSpiderEvent(),cycle:progress.spiderCycle||0,nextAt:w.time+3600},cryptEvent={...newCryptEvent(),cycle:progress.cryptCycle||0},castleEvent={...newCastleEvent(),cycle:progress.castleCycle||0,ashesUnlocked:!!progress.ashesUnlocked},tournament={...newTournament(),cycle:progress.tournamentCycle||0,history:progress.tournamentHistory||[]};
- if(!s.restore({...pick(w,WORLD_PROGRESS),randomState:w.randomState,issuedBotNames:w.issuedBotNames,version:5,rulesPatch:Math.max(78,Number(/^0\.(\d+)/.exec(file.gameVersion||'')?.[1])||0),rulesHotfix:0,paused:true,actors,mobs:[],spiderEvent,cryptEvent,ghostHunt:newGhostHunt(),castleEvent,tournament,dungeons:{record:progress.dungeonRecord,firstClears:progress.dungeonFirstClears},lateEvents:progress.lateEvents&&pick(progress.lateEvents,['completedTournaments','lastTournament','nextEvent','run','lastResult'])}))fail(localize("world-transfer.could-not-restore-the-world"));
+ if(!s.restore({...pick(w,WORLD_PROGRESS),randomState:w.randomState,issuedBotNames:w.issuedBotNames,version:5,rulesPatch,rulesHotfix:0,paused:true,actors,mobs:[],spiderEvent,cryptEvent,ghostHunt:newGhostHunt(),castleEvent,tournament,dungeons:{record:progress.dungeonRecord,firstClears:progress.dungeonFirstClears},lateEvents:progress.lateEvents&&pick(progress.lateEvents,['completedTournaments','lastTournament','nextEvent','run','lastResult'])}))fail(localize("world-transfer.could-not-restore-the-world"));
  if(s.alliances?.pendingCycle)delete s.alliances.pendingCycle.autoPaused;
  // A pending battlefield resurrection ends when the battlefield is cleared.
  if(s.player.pendingSongDeath){

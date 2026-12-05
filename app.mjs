@@ -197,7 +197,7 @@ function updateAllies(viewer=sim.viewActor,observing=viewer!==sim.player){
  $('alliesHud').dataset.collapsed=String(alliesCollapsed);setAttribute($('toggleAllies'),'aria-expanded',String(!alliesCollapsed));setText($('alliesArrow'),alliesCollapsed?'▸':'▾');setProperty($('alliesList'),'hidden',alliesCollapsed);
  if(alliesCollapsed)return;
  const html=allies.length?allies.map(a=>'<button class="local-ally" data-ally="'+esc(a.id)+'"><strong>'+esc(actorDisplayName(a))+'<span>'+esc(heroName(a))+' · '+a.level+(" " + localize("app.lv") + "</span></strong><span class=\"local-ally-status\">")+(a.alive?'HP '+Math.ceil(a.hp)+' / '+a.maxHp:localize("app.unconscious"))+'</span><span class="ally-bar"><i style="width:'+Math.max(0,100*a.hp/a.maxHp)+'%"></i></span><span class="ally-bar mana"><i style="width:'+Math.max(0,100*a.mp/stats(a).maxMp)+'%"></i></span></button>').join(''):'<p class="allies-empty">'+(squad?localize("app.no-other-party-members-here-yet"):viewer.clanId?localize("app.no-clanmates-here-yet"):observing?localize("app.unaffiliated-character"):localize("app.you-haven-t-joined-a-clan"))+'</p>';
- if($('alliesList').innerHTML!==html)setHTML($('alliesList'),html);
+ setHTML($('alliesList'),html);
 }
 $('alliesList').onclick=e=>{const b=e.target.closest('[data-ally]');if(b){const a=sim.allActors.find(a=>a.id===b.dataset.ally);if(a)inspect(a);}};
 bindListResize($('resizeAllies'),$('alliesList'),'ashenford-allies-height');
@@ -779,7 +779,7 @@ function marketPanel(){
    count++;
    const attempt=usedMarketListings(a,id)+1,exhausted=attempt>MARKET_LISTING_LIMIT;
    const detail=itemDetail(item)+(exhausted?(" " + localize("app.listing-limit-reached")):(" " + localize("app.listing-2") + " ")+attempt+'/'+MARKET_LISTING_LIMIT+(" " + localize("app.guide-price") + " ")+marketGuidePrice(item)+' ◉');
-   const controls=exhausted?'':'<input type="number" min="1" value="'+Math.max(1,marketGuidePrice(item)-1)+(localize("app.price") + " ")+esc(item.name)+'" id="price_'+esc(id)+'">'+btn(localize("app.list"),'list',id);
+   const controls=exhausted?'':'<input type="number" min="1" value="'+Math.max(1,marketGuidePrice(item)-1)+'" aria-label="'+esc(localize("app.price")+' '+item.name)+'" id="price_'+esc(id)+'">'+btn(localize("app.list"),'list',id);
    html+=itemCard(item,item.name+' ×'+n,detail,controls);
   }
   html+='</div>';if(!count)html+=("<p class=\"notification\">" + localize("app.no-spare-gear-to-sell-you") + "</p>");
@@ -2467,7 +2467,7 @@ document.addEventListener('resume',()=>{
  uiTime=.21;lastWarpPaint=-Infinity;syncWorldVisibility();
 });
 function closeWorldSession(){
- pageLeaving=true;worldWakeups.dispose();
+ pageLeaving=true;worldWakeups.dispose();renderer?.dispose?.();
  if(worldWelcome.open)worldWelcome.close();
  if($('quickWorldResetDialog').open)$('quickWorldResetDialog').close();
  finishWorldSetup(null);

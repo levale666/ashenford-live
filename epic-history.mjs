@@ -83,7 +83,9 @@ export function restoreEpicHistory(sim,saved){
  }
  if(Array.isArray(saved.epicHistory)){
   for(const e of saved.epicHistory)if(EPIC_ORIGINS[e.item]&&Number.isFinite(e.at)&&e.at>=0)sim.epicHistory.push({...tournamentAwards.get([e.at,e.clanId,e.item].join('|')),...e});
-  sim.nextEpicRecord=Math.max(Number(saved.nextEpicRecord)||0,...sim.epicHistory.map(e=>Number(e.id)||0));return;
+  sim.nextEpicRecord=Number(saved.nextEpicRecord)||0;
+  for(const entry of sim.epicHistory)sim.nextEpicRecord=Math.max(sim.nextEpicRecord,Number(entry.id)||0);
+  return;
  }
  // Older worlds retained only the last award per clan and latest event results.
  // Recover those facts, never infer recipients from present ownership.

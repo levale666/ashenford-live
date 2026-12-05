@@ -1046,7 +1046,9 @@ export class Simulation{
  }
  if(s.version<5)for(const a of this.allActors)for(const id in a.skills)if(!SKILLS[id]?.universal)a.skills[id]=Math.min(a.skills[id],maxSkillRank(a.level));
  for(const a of this.allActors){if(a.isPlayer)normalizeHotbar(a);{const currentStats=stats(a);a.maxHp=currentStats.maxHp;a.maxMp=currentStats.maxMp;}a.hp=Math.min(a.hp,a.maxHp);a.mp=Math.min(a.mp,a.maxMp);}
- this.nextItem=Math.max(this.nextItem,...this.allActors.flatMap(a=>Object.keys(a.gearInstances||{})).concat(this.market.map(l=>l.item)).map(id=>/^gear[0-9]+$/.test(id)?Number(id.slice(4)):0));
+ const rememberGearId=id=>{this.nextItem=Math.max(this.nextItem,/^gear[0-9]+$/.test(id)?Number(id.slice(4)):0);};
+ for(const actor of this.allActors)for(const id of Object.keys(actor.gearInstances||{}))rememberGearId(id);
+ for(const lot of this.market)rememberGearId(lot.item);
  restoreNecromageGear(this);
  const clanUsed=new Set(this.clans.map(c=>c.name.toLowerCase()));for(const c of this.clans){const leader=this.allActors.find(a=>a.id===c.leader);if(c.generated!==false&&leader&&!leader.isPlayer&&LEGACY_CLAN_NAMES.has(c.name)){const name=randomClanName(this.rng,clanUsed,this.clanNames);if(name){clanUsed.delete(c.name.toLowerCase());c.name=name;c.generated=true;clanUsed.add(name.toLowerCase());}}}const reserved=new Set(this.clans.filter(c=>c.generated===false).map(c=>c.name.toLowerCase()));
  if((s.rulesPatch||0)<44)for(const c of this.clans.filter(c=>c.generated!==false).sort((a,b)=>a.id-b.id)){if([...reserved].some(name=>similarClanName(c.name,name))){const name=randomClanName(this.rng,reserved);if(name)c.name=name;}reserved.add(c.name.toLowerCase());}
@@ -1080,7 +1082,7 @@ for(const name of ['reviveActor','reviveWithSong','flyToCity','setAutonomy','set
  const original=Simulation.prototype[name];if(!original)continue;
  Simulation.prototype[name]=function(...args){const reason=tournamentActionReason(this);if(reason){this.player.actionError=reason;return false;}return original.apply(this,args);};
 }
-for(const name of ['skillReason','learnReason','purchaseReason','enchantReason','clanTransferReason','clanCreationReason']){
+for(const name of ['skillReason','learnReason','purchaseReason','enchantReason','unequipReason','clanTransferReason','clanCreationReason']){
  const original=Simulation.prototype[name];Simulation.prototype[name]=function(...args){return tournamentActionReason(this)||original.apply(this,args);};
 }
 const admission=Simulation.prototype.clanJoinPlan;
