@@ -245,7 +245,6 @@ export function importWorld(file,{clanNames=[]}={}){
  });
  const spiderEvent={...newSpiderEvent(),cycle:progress.spiderCycle||0,nextAt:w.time+3600},cryptEvent={...newCryptEvent(),cycle:progress.cryptCycle||0},castleEvent={...newCastleEvent(),cycle:progress.castleCycle||0,ashesUnlocked:!!progress.ashesUnlocked},tournament={...newTournament(),cycle:progress.tournamentCycle||0,history:progress.tournamentHistory||[]};
  if(!s.restore({...pick(w,WORLD_PROGRESS),randomState:w.randomState,issuedBotNames:w.issuedBotNames,version:5,rulesPatch,rulesHotfix:0,paused:true,actors,mobs:[],spiderEvent,cryptEvent,ghostHunt:newGhostHunt(),castleEvent,tournament,dungeons:{record:progress.dungeonRecord,firstClears:progress.dungeonFirstClears},lateEvents:progress.lateEvents&&pick(progress.lateEvents,['completedTournaments','lastTournament','nextEvent','run','lastResult'])}))fail(localize("world-transfer.could-not-restore-the-world"));
- if(s.alliances?.pendingCycle)delete s.alliances.pendingCycle.autoPaused;
  // A pending battlefield resurrection ends when the battlefield is cleared.
  if(s.player.pendingSongDeath){
   s.resolveSongDeath();

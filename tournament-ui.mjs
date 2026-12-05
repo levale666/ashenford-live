@@ -4,6 +4,7 @@ import{ITEMS}from'./rules.mjs';
 import{heroName}from'./hero-appearance.mjs';
 import{escapeHtml as esc,clanChartColor}from'./ui-presentation.mjs';
 import{itemIcon}from'./icons.mjs';
+import{tournamentNextMarkup}from'./world-cycle-ui.mjs';
 const clock=s=>{const n=Math.max(0,Math.ceil(s||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
 const clanName=(sim,id)=>sim.clans.find(c=>c.id===id)?.name||'—';
 const clanLink=(sim,id)=>'<button class="tournament-link" data-do="eventClan" data-value="'+esc(id)+'">'+esc(clanName(sim,id))+'</button>';
@@ -36,6 +37,7 @@ function prizeDetails(item){return[item.defense?(localize("app.defense-2") + " "
 export function tournamentMarkup(sim){
  const e=sim.tournament,v=tournamentView(sim);if(!v)return("<p class=\"notification\">" + localize("tournament-ui.the-tournament-begins-after-the-next") + "</p>");
  let html='<section class="tournament-summary"><h3>'+esc(v.label)+'</h3><p>'+esc(v.detail)+'</p>'+(v.stage?'<p>'+esc([v.stage,v.format].filter(Boolean).join(' · '))+'</p>':'')+'<p class="muted">'+(v.locked?localize("tournament-ui.the-world-and-its-timers-are"):e.phase==='finished'?localize("tournament-ui.the-world-has-resumed-the-next"):''+(TOURNAMENT.preparation/60)+(" " + localize("tournament-ui.minutes-of-preparation-after-the-dark")))+'</p></section>';
+ if(e.phase==='finished')html+=tournamentNextMarkup(sim);
  html+='<div class="tournament-prizes">'+tournamentPrizeIds(e.cycle).map((id,index)=>'<article>'+itemIcon(ITEMS[id])+'<div><small>'+(!index?localize("tournament-history-ui.winner"):localize("tournament-history-ui.runner-up"))+'</small><strong>'+esc(ITEMS[id].name)+'</strong><p>'+esc(prizeDetails(ITEMS[id]))+'</p></div></article>').join('')+'</div>';
  if(e.rewards.length)html+=("<section class=\"tournament-awards\"><h3>" + localize("tournament-ui.reward-recipients") + "</h3>")+e.rewards.map(r=>'<p>'+r.place+(" " + localize("tournament-ui.place") + " ")+clanLink(sim,r.clanId)+' · '+esc(ITEMS[r.item].name)+' → '+(r.actorId?'<button class="tournament-link" data-do="inspect" data-value="'+esc(r.actorId)+'">'+esc(r.actorName)+'</button>':localize("tournament-ui.in-clan-storage-awaiting-recipient"))+'</p>').join('')+'</section>';
  if(e.rounds.length){html+=("<h3>" + localize("tournament-ui.tournament-bracket") + "</h3>");

@@ -9,7 +9,9 @@ import journalV099g from './journal-v099g.mjs';
 import interfaceV099i from './interface-v099i.mjs';
 import clanHiring from './clan-hiring.mjs';
 import clientStartup from './client-startup.mjs';
+import worldCycle from './world-cycle.mjs';
 export default Object.freeze({
+  ...worldCycle,
   ...clientStartup,
   ...clanHiring,
   ...interfaceV099i,

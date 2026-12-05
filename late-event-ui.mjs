@@ -4,6 +4,8 @@ import{LATE_EVENTS,lateEvent,lateEventMap}from'./late-event-policy.mjs';
 import{ITEMS,MOB_TYPES}from'./rules.mjs';
 import{bossDamageGroups}from'./alliances.mjs';
 import{escapeHtml as esc,effectTime}from'./ui-presentation.mjs';
+import{worldCycleMarkup}from'./world-cycle-ui.mjs';
+import{worldCycleState}from'./world-cycle.mjs';
 
 const names={
  eggs:localize("late-event-ui.golden-egg-clutch"),goldStag:localize("late-event-ui.golden-stag-beetle"),
@@ -31,8 +33,8 @@ export function lateAlert(sim){
 }
 
 export function lateEventMarkup(sim,{button,bossMeter,routeReason}){
- const state=sim.lateEvents,e=lateEvent(sim),next=LATE_EVENTS[state.nextEvent],result=state.lastResult;
- let html='';
+ const state=sim.lateEvents,e=lateEvent(sim),result=state.lastResult;
+ let html=worldCycleMarkup(sim);
  if(e){
   const spec=LATE_EVENTS.find(s=>s.id===e.kind),map=lateEventMap(e),terrain=sim.terrains[map];
   const boss=sim.allMobs.find(m=>m.mapId===map&&m.alive&&MOB_TYPES[m.type].boss);
@@ -59,7 +61,6 @@ export function lateEventMarkup(sim,{button,bossMeter,routeReason}){
   const allianceRule=e.kind==='ellie'&&sim.worldSettings.alliances&&sim.alliances?(" " + localize("late-event-ui.damage-is-added-up-by-alliance")):'';
   html+='<p>'+esc(rules[e.kind]+allianceRule)+("</p><p><strong>" + localize("late-event-ui.reward-2") + "</strong> · ")+esc(ITEMS[spec.reward].name)+'</p>';
  }
- html+=("<p class=\"notification\">" + localize("late-event-ui.next-event") + " ")+esc(next.name)+(" " + localize("late-event-ui.tournaments-remaining") + " ")+(2-state.completedTournaments%2)+'</p>';
  if(result){
   const spec=LATE_EVENTS.find(s=>s.id===result.kind);
   html+=("<h3>" + localize("late-event-ui.latest-result") + " ")+esc(spec.name)+'</h3>';
@@ -87,5 +88,5 @@ export function lateEventPanelState(sim){
  const boss=map&&sim.allMobs.find(m=>m.alive&&m.mapId===map&&MOB_TYPES[m.type].boss);
  const fighters=e?.roster&&sim.allActors.filter(a=>a.alive&&a.mapId===map&&!a.journey);
  return [state.completedTournaments,state.nextEvent,state.lastResult,e?.phase,e?.kills,e?.remaining,e?.damage,boss?.hp,
-  fighters?.map(a=>[a.id,a.clanId]),sim.player.mapId,sim.player.ellieLockUntil,Math.floor(sim.time)];
+  fighters?.map(a=>[a.id,a.clanId]),sim.player.mapId,sim.player.ellieLockUntil,Math.floor(sim.time),worldCycleState(sim)];
 }

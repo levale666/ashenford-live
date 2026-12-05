@@ -286,7 +286,6 @@ export function allianceCycleDecision(sim){
 export function pauseAllianceDecision(sim){
  const cycle=pendingAlliancePlan(sim)?.cycle;
  if(!cycle||sim.paused)return false;
- cycle.autoPaused=true;
  sim.paused=true;
  return true;
 }
