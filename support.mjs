@@ -2,12 +2,26 @@ import{t as localize}from'./language/index.mjs';
 import{SKILLS,itemFor,skillFactor,skillMatches,skillMana}from'./rules.mjs';
 import{healingMultiplier}from'./debuffs.mjs';
 import{changeBuffs}from'./actor-effects.mjs';
-import{alliedClans,allianceEventMap}from'./alliances.mjs';
+import{alliedClans,allianceEventMap,fieldAllianceMap}from'./alliances.mjs';
 import{DUNGEON_MAP,sameDungeonInstance}from'./dungeon-rules.mjs';
 import{dungeonUpgradeValue}from'./dungeon-upgrades.mjs';
 import{actorsOnMap,clanActorsOnMap}from'./actor-lookup.mjs';
-export const supportCandidates=(sim,actor)=>actor.mapId===DUNGEON_MAP||allianceEventMap(sim,actor.mapId)
+export const supportCandidates=(sim,actor)=>actor.mapId===DUNGEON_MAP||allianceEventMap(sim,actor.mapId)||fieldAllianceMap(sim,actor.mapId)
  ?actorsOnMap(sim,actor.mapId):clanActorsOnMap(sim,actor.mapId,actor.clanId);
+
+export const HEAL_XP_WINDOW=10;
+const helpCleanupAt=new WeakMap();
+export function compactLastHelp(actor,at){
+ const history=actor.lastHelp&&typeof actor.lastHelp==='object'&&!Array.isArray(actor.lastHelp)?actor.lastHelp:(actor.lastHelp={});
+ for(const key of Object.keys(history))if(!key.endsWith('_heal')||!Number.isFinite(history[key])||at-history[key]>=HEAL_XP_WINDOW)delete history[key];
+ return history;
+}
+function healingHistory(actor,at){
+ if(at>=(helpCleanupAt.get(actor)??-Infinity)){
+  compactLastHelp(actor,at);helpCleanupAt.set(actor,at+HEAL_XP_WINDOW);
+ }
+ return actor.lastHelp??(actor.lastHelp={});
+}
 
 const fieldClanBuffs=['might','shield','windwalk','health'];
 const clanBuffs=[...fieldClanBuffs,'mentalProtection'];
@@ -59,7 +73,7 @@ export function autoClanBuff(sim,a,allies){
   if(!rank||!skillMatches(a,spec)||a.cooldowns[id]>0||a.mp<skillMana(id,rank,a))continue;
   for(const ally of allies){
    const buff=ally.buffs[spec.buff];
-   const sameGroup=a.mapId===DUNGEON_MAP?ally.mapId===DUNGEON_MAP&&sameDungeonInstance(a,ally):ally.clanId===a.clanId;
+   const sameGroup=a.mapId===DUNGEON_MAP?ally.mapId===DUNGEON_MAP&&sameDungeonInstance(a,ally):ally.clanId===a.clanId||alliedClans(sim,a,ally);
    if(!ally.alive||!sameGroup||ally.journey||buff?.left>0&&buff.rank>=rank||Math.hypot(a.x-ally.x,a.y-ally.y)>380)continue;
    if(sim.skill(id,a,ally))return true;
   }
@@ -77,14 +91,14 @@ export function buffEffect(sim,source,target,id,{refresh=false,cityGrant=false,a
  const buff={rank,...(id==='mentalProtection'?{charges:rank}:{}),value:id==='health'?.1+.02*rank:spec.base*skillFactor(rank),left:duration};
  if(seconds)buff.dungeonExtraSeconds=seconds;
  if(id==='health')changeBuffs(target,()=>{target.buffs.health=buff;});else target.buffs[spec.buff]=buff;
- if(sim&&source!==target){const xp=Math.round(10*rank*added/duration);if(xp)sim.awardXp(source,xp);source.lastHelp[target.id+'_'+id]=at;}
+ if(sim&&source!==target){const xp=Math.round(10*rank*added/duration);if(xp)sim.awardXp(source,xp);}
  return true;
 }
 export function healEffect(sim,source,target,amount,{at=sim?.time||0}={}){
  const healed=Math.max(0,Math.min(target.maxHp-target.hp,amount*healingMultiplier(target)));if(healed<1)return 0;
  target.hp+=healed;
  sim?.trackHealing?.(source,healed,target);
- if(sim&&source!==target&&target.combat>0&&at-(source.lastHelp[target.id+'_heal']??-Infinity)>=10){sim.awardXp(source,Math.max(1,Math.floor(healed/15)));source.lastHelp[target.id+'_heal']=at;}
+ if(sim&&source!==target&&target.combat>0){const history=healingHistory(source,at),key=target.id+'_heal';if(at-(history[key]??-Infinity)>=HEAL_XP_WINDOW){sim.awardXp(source,Math.max(1,Math.floor(healed/15)));history[key]=at;}}
  return healed;
 }
 export function grantClanBuffs(sim,target){

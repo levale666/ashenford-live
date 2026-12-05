@@ -2,6 +2,7 @@ import { compactInventory } from './inventory-counts.mjs';
 import { restoreFieldClashes } from './clan-combat.mjs';
 import { tournamentLocked } from './tournament-rules.mjs';
 import { MAPS } from './world.mjs';
+import { compactLastHelp } from './support.mjs';
 
 export function snapshotWorldRuntime(sim) {
  const groups = new Map();
@@ -19,7 +20,7 @@ export function snapshotWorldRuntime(sim) {
   };
   return state;
  };
- const actors = sim.allActors.map(actor => ({ ...packEntity(actor), ...compactInventory(actor) }));
+ const actors = sim.allActors.map(actor => { compactLastHelp(actor, sim.time); return { ...packEntity(actor), ...compactInventory(actor) }; });
  const mobs = sim.allMobs.map(packEntity);
  const order = sim.leaderOrder;
  return {

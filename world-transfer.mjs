@@ -68,7 +68,7 @@ export function exportWorld(sim,{chosen=true,language,now=new Date().toISOString
   if(!towns.has(actor.mapId))towns.set(actor.mapId,closestTown(MAPS,actor.mapId));
   return {...actor,townId:towns.get(actor.mapId)};
  })};
- world.eventProgress={spiderCycle:sim.spiderEvent.cycle,cryptCycle:sim.cryptEvent.cycle,castleCycle:sim.castleEvent.cycle,ashesUnlocked:!!sim.castleEvent.ashesUnlocked,tournamentCycle:sim.tournament.cycle,tournamentHistory:sim.tournament.history||[],lateEvents:lateEventsProgress(sim),dungeonRecord:sim.dungeons?.record??null,dungeonFirstClears:sim.dungeons?.firstClears??{}};
+ world.eventProgress={spiderCycle:sim.spiderEvent.cycle,cryptCycle:sim.cryptEvent.cycle,castleCycle:sim.castleEvent.cycle,ashesUnlocked:!!sim.castleEvent.ashesUnlocked,tournamentCycle:sim.tournament.cycle,lateEvents:lateEventsProgress(sim),dungeonRecord:sim.dungeons?.record??null,dungeonFirstClears:sim.dungeons?.firstClears??{}};
  return structuredClone({format:TRANSFER_FORMAT,formatVersion:TRANSFER_VERSION,gameVersion:GAME_VERSION,createdAt:now,chosen:!!chosen,
   ...(isLanguage(language)&&{language}),world});
 }
@@ -157,7 +157,7 @@ export function inspectWorldTransfer(file){
  if(!integer(w.nextMaxLevelOrder??0))fail(localize("world-transfer.invalid-level-150-achievement-order"));
  if(!number(w.spawnAt)||!object(w.eventProgress))fail(localize("world-transfer.invalid-world-timers"));
  for(const key of ['spiderCycle','cryptCycle','castleCycle','tournamentCycle'])if(!integer(w.eventProgress[key]??0))fail(localize("world-transfer.invalid-event-number"));
- if(!validTournamentHistory(w.eventProgress.tournamentHistory))fail(localize("world-transfer.invalid-tournament-history"));
+ if(!validTournamentHistory(legacy?w.eventProgress.tournamentHistory:(w.tournament?.history??w.eventProgress.tournamentHistory)))fail(localize("world-transfer.invalid-tournament-history"));
  if(w.eventProgress.dungeonRecord!=null&&!validDungeonRecord(w.eventProgress.dungeonRecord))fail(localize("world-transfer.invalid-dungeon-record"));
  if(w.eventProgress.dungeonFirstClears!=null&&!validDungeonFirstClears(w.eventProgress.dungeonFirstClears))fail(localize("world-transfer.invalid-dungeon-clear-history"));
  const late=w.eventProgress.lateEvents;
@@ -228,7 +228,7 @@ export function importWorld(file,{clanNames=[]}={}){
  if(!legacy){
   const sim=new Simulation(createTerrain('town'),{bots:0,mobs:0,clanNames,worldSettings:w.worldSettings});
   const actors=w.actors.map(({townId,...actor})=>actor);
-  if(!sim.restore({...w,actors,paused:true}))fail(localize("world-transfer.could-not-restore-the-world"));
+  if(!sim.restore({...w,tournament:{...w.tournament,history:w.tournament?.history??w.eventProgress.tournamentHistory},actors,paused:true}))fail(localize("world-transfer.could-not-restore-the-world"));
   return {sim,chosen:!sim.player.awaitingClass&&data.chosen!==false};
  }
  const progress=w.eventProgress,s=new Simulation(createTerrain('town'),{bots:0,clanNames});

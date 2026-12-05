@@ -3,6 +3,7 @@ import{MAX_LEVEL}from'./progression-limits.mjs';
 import{itemFor,gearRatingPower}from'./rules.mjs';
 
 export const CLAN_JOIN_INTERVAL=900,CLAN_LOYALTY_INTERVAL=3600,BOT_SPAWN_INTERVAL=60,MAX_CLANS=10,BOT_POPULATION_LIMIT=400;
+export const CLAN_PAID_LOYALTY_INTERVAL=3*CLAN_LOYALTY_INTERVAL;
 export const clanCapacity=level=>Math.min(40,9+Math.max(1,Math.floor(Number(level)||1)));
 export const nextClanPopulation=(count,limit=MAX_CLANS)=>count>=limit?null:(count+1)*10;
 export function loyaltyStayChance(loyalty,count,position){

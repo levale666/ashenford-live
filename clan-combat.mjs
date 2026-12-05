@@ -9,6 +9,7 @@ import{CLASSES,SKILLS,skillMana,skillFactor,stats}from'./rules.mjs';
 import{attackChoice,attackDamage,useSupport,tickCombatResources}from'./combat-math.mjs';
 import{advanceHiddenPve}from'./background.mjs';
 import{autoFieldAbility}from'./class-abilities.mjs';
+import{cappedFarmDebt,normalizeFarmDebt}from'./farm-debt.mjs';
 import{openClanMap,newOpenClash,clearOpenClash,invalidateOpenClash,managesOpenClash,openClanTurn,firstOpenEnemy}from'./open-clan-combat.mjs';
 export function clanTeam(sim,leader,group){if(!group||!leader.clanId)return[leader];return clanActorsOnMap(sim,leader.mapId,leader.clanId).filter(a=>a.alive&&!a.journey&&a.mapId===leader.mapId&&a.clanId===leader.clanId&&(!a.isPlayer||a.joinClanEvents!==false||a===leader));}
 function interruptFarm(a){a.manualTarget=null;a.target=null;a.path=[];a.queuedSkill=null;a.resting=false;a.restReason='';a.think=0;}
@@ -189,7 +190,7 @@ export function hiddenClanBattle(sim,initiator,victim){
    numericalAttack(sim,a,b,attackChoice(a,b),sim.time+elapsed);attackLeft.set(a.id,attackLeft.get(a.id)+attackPeriod(a));
   }
  }
- for(const a of actors){a.target=null;a.clash=null;a.farmDebt=(a.farmDebt||0)+elapsed;a.pvpBusyUntil=sim.time+elapsed;a.nextPvpAt=sim.time+elapsed+30;a.hiddenFarm=null;}
+ for(const a of actors){a.target=null;a.clash=null;normalizeFarmDebt(a,MAPS[a.mapId]?.city);if(a.alive&&!MAPS[a.mapId]?.city)a.farmDebt=cappedFarmDebt(a.farmDebt+elapsed);a.pvpBusyUntil=sim.time+elapsed;a.nextPvpAt=sim.time+elapsed+30;a.hiddenFarm=null;}
  sim.metrics.hiddenClashes++;sim.metrics.hiddenBattleSeconds+=elapsed;return{elapsed,attack:attack.map(a=>a.id),defend:defend.map(a=>a.id),survivors:actors.filter(a=>a.alive).map(a=>a.id)};
 }
 export function maybeHiddenPvp(sim,a){if(!(sim.terrains?.[a.mapId]||MAPS[a.mapId])?.pvp||!a.alive||a.journey||sim.time<(a.nextPvpAt||0)||sim.time<(a.pvpBusyUntil||0))return false;a.nextPvpAt=sim.time+30;if(sim.rng()>=a.traits.aggression/10)return false;const enemies=sim.allActors.filter(b=>!b.isPlayer&&sim.canAttack(a,b)&&sim.time>=(b.pvpBusyUntil||0));if(!enemies.length)return false;return hiddenClanBattle(sim,a,enemies[Math.floor(sim.rng()*enemies.length)]);}

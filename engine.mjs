@@ -1,3 +1,4 @@
+import{normalizeFarmDebt}from'./farm-debt.mjs';
 import{newMastery,restoreMastery,masteryEvent,masteryGear,masterySkills,masteryLevelRank,masteryHire,masteryProgress,masteryLeadership}from'./mastery.mjs';
 import{restingFor,restingForMana,restLabel,restCode}from'./rest-state.mjs';
 import{t as localize,canonicalText}from'./language/index.mjs';
@@ -56,7 +57,7 @@ import{tickCombatResources}from'./combat-math.mjs';
 import{mobHealth,mobArmor,mobAttack,worldBossHpPerLevel}from'./mob-rules.mjs';
 import{newSpiderEvent,tickSpiderEvent,eventParticipant,eventActive,checkSpiderParticipation,spiderEntryReason,spiderLockRemaining,clearSpiderLocks,sealSpiderBoss,SPIDER_EVENT,recordBossDamage,finishSpiderEvent,mobCanRespawn}from'./spider-event.mjs';
 import{journeyArrival,entryPoint,eventEntryPoint}from'./spawn-policy.mjs';
-import{buffEffect,healEffect,healPower,autoHeal,grantClanBuffs,extendCarriedDungeonBuffs,clearDungeonBuffTime}from'./support.mjs';
+import{compactLastHelp,buffEffect,healEffect,healPower,autoHeal,grantClanBuffs,extendCarriedDungeonBuffs,clearDungeonBuffTime}from'./support.mjs';
 import{farmCoins,distributeClanGold,CLAN_GOLD_INTERVAL,setClanMembership,recordClanPvp,payClanRecruit,restoreClanGoldRouting,updateClanGoldLevel,decayClanRating}from'./clan-finance.mjs';
 import{skillTotal,normalizeHotbar}from'./ui-policy.mjs';
 import{inventoryMethods}from'./inventory.mjs';
@@ -326,6 +327,7 @@ export class Simulation{
   }
   if(a.isPlayer&&!toCity&&!eventTransfer&&(!a.destination||a.destination===to)){a.lastFarmMap=to;if(a.autonomous)a.autonomyMap=to;}
   if(toCity){
+   a.farmDebt=0;
    rearmLifeSong(a);
    a.wounded=0;a.woundRank=null;
    if(a.isPlayer){grantClanBuffs(this,a);transferCityEpicDuplicates(this,a);}
@@ -463,7 +465,7 @@ export class Simulation{
   }
   return true;
  }
- #finishKill(target,killer,deathMap=target.mapId){resetOnKill(killer);target.hp=0;target.alive=false;target.selfDefense=null;target.manualTarget=null;target.lastSimAt=this.time;target.dead=target.isMob?45+this.rng()*30:target.isPlayer?60:0;target.diedAt=this.time;if(target.isPlayer&&target.autonomous)target.autonomyReviveAt=this.time+30;target.path=[];target.target=null;target.moving=false;target.returnCast=null;target.queuedSkill=null;target.destination=null;target.resting=false;target.journey=null;target.clash=null;target.hiddenFarm=null;target.manaRestGoal=null;if(target.isPlayer)target.auto=false;target.rooted=0;target.cocooned=0;target.stunned=0;target.silenced=0;target.silenceRank=null;target.wounded=0;target.woundRank=null;target.rootDuration=0;if(!target.isMob&&target.mapId==='spiders')target.spiderLockUntil=eventActive(this)?this.time+(this.spiderEvent.phase==='boss'?SPIDER_EVENT.bossReentry:SPIDER_EVENT.reentry):0;
+ #finishKill(target,killer,deathMap=target.mapId){resetOnKill(killer);target.hp=0;target.alive=false;target.selfDefense=null;target.manualTarget=null;target.lastSimAt=this.time;target.dead=target.isMob?45+this.rng()*30:target.isPlayer?60:0;target.diedAt=this.time;if(target.isPlayer&&target.autonomous)target.autonomyReviveAt=this.time+30;target.path=[];target.target=null;target.moving=false;target.returnCast=null;target.queuedSkill=null;target.destination=null;target.resting=false;target.journey=null;target.clash=null;target.hiddenFarm=null;target.farmDebt=0;target.manaRestGoal=null;if(target.isPlayer)target.auto=false;target.rooted=0;target.cocooned=0;target.stunned=0;target.silenced=0;target.silenceRank=null;target.wounded=0;target.woundRank=null;target.rootDuration=0;if(!target.isMob&&target.mapId==='spiders')target.spiderLockUntil=eventActive(this)?this.time+(this.spiderEvent.phase==='boss'?SPIDER_EVENT.bossReentry:SPIDER_EVENT.reentry):0;
  if(target.isMob){
   clearMobAggro(target);target.returningHome=false;
   if(killer===this.player)tutorialMobKilled(this,killer);
@@ -720,14 +722,15 @@ export class Simulation{
   if(admitted)masteryHire(this,member,rank);
   return admitted;
  }
- joinClan(a,id,{recruitment=false,epicPriority=false}={}){
+ joinClan(a,id,{recruitment=false,epicPriority=false,payment}={}){
   const clan=this.clans.find(c=>c.id===id);
   if(!clan)return false;
   const plan=this.clanJoinPlan(a,id,{epicPriority:recruitment&&epicPriority});
   if(plan.reason)return false;
-  if(a.isPlayer)recruitment=plan.recruitment;
+  if(a.isPlayer){recruitment=plan.recruitment;payment=undefined;}
   if(recruitment&&(clan.level<2||!(clan.bank>=a.level*1000)||clanHiringReason(a,clan,this.members(clan),plan.replace)))return false;
-  return this.#admitClanMember(a,clan,plan.replace,recruitment);
+  if(payment&&(!Number.isSafeInteger(payment.bankContribution)||payment.bankContribution<a.level*1000+1||payment.bankContribution>clan.bank||payment.playerContribution!==0))return false;
+  return this.#admitClanMember(a,clan,plan.replace,recruitment,null,payment);
  }
  #admitClanMember(a,clan,replaced,recruitment,recruiter=null,payment){
   if(replaced){
@@ -1028,6 +1031,7 @@ export class Simulation{
  const hydrate=({navigation,unreachableTargets,enchantTargets,targetId,clashIndex,...a})=>{const base=actorV4State(),r=random([...a.id].reduce((n,c)=>n*31+c.charCodeAt(0),40)),traits={...Object.fromEntries(Object.keys(TRAITS).map(k=>[k,1+Math.floor(r()*10)])),...a.traits};return{...base,...a,gender:['male','female'].includes(a.gender)?a.gender:DEFAULT_GENDER[a.type],joinClanEvents:a.joinClanEvents!==false,autoTargetMode:['pve','pvp','both'].includes(a.autoTargetMode)?a.autoTargetMode:'mixed',safeFarm:!!a.safeFarm,needsRecovery:!!a.needsRecovery,resting:a.cocooned>0||a.stunned>0?false:a.resting,restReason:a.cocooned>0||a.stunned>0?'':restCode(a.restReason),...compactInventory(a),traits,createdAt:Number.isFinite(a.createdAt)?a.createdAt:null,economyModel:a.economyModel||Object.keys(ECONOMY_MODELS)[Math.floor(r()*4)],totalKills:a.totalKills??a.kills??0,auto:a.isPlayer&&!a.alive?false:a.auto,returnCast:null,skills:a.awaitingClass?{}:{returnTown:1,...a.skills},selfDefense:null,queuedSkill:null,target:null,manualTarget:null,path:[],clash:null,farmProfile:null,contributors:new Map(a.contributors||[])};};
  this.allActors=s.actors.map(hydrate);this.player=this.allActors.find(a=>a.id==='player');normalizePlayerAuto(this.player);for(const a of this.allActors){restoreAuctionReserve(a,s.walletVersion);a.clanGoldContributed=a.clanId?Math.max(0,a.clanGoldContributed||0):0;a.clanPvpPoints=a.clanId?Math.max(0,a.clanPvpPoints||0):0;const seed=[...a.id].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,53);a.enchantAI=[1,2,3].includes(a.enchantAI)&&s.rulesPatch>=53?a.enchantAI:1+seed%3;a.autonomous=!!a.isPlayer&&!!a.autonomous;if(a.autonomous&&!a.alive&&!Number.isFinite(a.autonomyReviveAt))a.autonomyReviveAt=(s.time||0)+30;}this.allMobs=(s.mobs||[]).map(({navigation,unreachableTargets,taunt,targetId,clashIndex,...a})=>({...a,name:MOB_TYPES[a.type]?.name??a.name,target:null,taunt:null,path:[],contributors:new Map(a.contributors||[])}));if(!s.runtime)for(const mapId of Object.keys(MAPS).filter(k=>!MAPS[k].city))if(!this.allMobs.some(m=>m.mapId===mapId))this.allMobs.push(...defaults.filter(m=>m.mapId===mapId));
  for(const k of ['time','spawnAt','nextBot','nextClan','nextListing','nextItem','clans','market'])if(s[k]!==undefined)this[k]=s[k];
+ for(const actor of this.allActors){normalizeFarmDebt(actor,MAPS[actor.mapId]?.city);compactLastHelp(actor,this.time);}
  this.worldSettings=normalizeWorldSettings({...s.worldSettings,longAlliances:s.worldSettings?.longAlliances===true});this.botDeaths=Number.isSafeInteger(s.botDeaths)&&s.botDeaths>=0?s.botDeaths:0;this.pendingRebirths=rebirthWorld(this)&&Array.isArray(s.pendingRebirths)?structuredClone(s.pendingRebirths):[];this.leaderOrder=null;
  this.worldJournal=restoreWorldJournal(s.worldJournal,this.allActors,this.time);
  restoreClanGoldRouting(this,s.clanGoldBankOnly);

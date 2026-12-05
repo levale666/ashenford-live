@@ -14,12 +14,14 @@ import{farmProfile,attackDamage,mobDamage,attackChoice,useSupport,tickCombatReso
 // Minute batches deliberately assume an available PvE target. Scarcity is a future switch.
 import{canRest}from'./rest-policy.mjs';
 import{autoFieldAbility}from'./class-abilities.mjs';
+import{normalizeFarmDebt}from'./farm-debt.mjs';
 
 export const BACKGROUND_PVE={period:60,step:.25,scarcity:false,maxBatchesPerFrame:2};
 // Runtime combat always uses Maps; legacy save arrays are normalized on acquisition.
 function prepareContributors(mob,actor){if(mob&&!(mob.contributors instanceof Map))mob.contributors=new Map(Array.isArray(mob.contributors)?mob.contributors:[[actor.id,Math.max(0,mob.maxHp-mob.hp)]]);return mob;}
 export function newFarmMob(sim,a){if(a.mapId==='phantom'||MAPS[a.mapId]?.persistentPopulation){for(const m of sim.allMobs)if(m.mapId===a.mapId&&!m.alive){const gap=Math.max(0,sim.time-(m.lastSimAt??sim.time));m.dead-=gap;m.lastSimAt=sim.time;if(m.dead<=0&&mobCanRespawn(sim,m))sim.respawnMob(m);}const band=preyBand(a,sim.allMobs.filter(m=>m.mapId===a.mapId&&m.alive));a.preySearch={tolerance:band.tolerance,at:sim.time};const pool=band.candidates;return pool.length?pool[Math.floor(sim.rng()*pool.length)]:null;}const map=MAPS[a.mapId],choices=map.mobTypes.map((type,index)=>({type,min:map.mobLevels?.[type]?.[0]??(map.tier===2?map.minLevel+index:MOB_TYPES[type].min),max:map.mobLevels?.[type]?.[1]??(map.tier===2?map.minLevel+index+3:MOB_TYPES[type].max)}));const band=preyBand(a,choices,m=>m.min);a.preySearch={tolerance:band.tolerance,at:sim.time};if(!band.candidates.length)return null;const pick=band.candidates[Math.floor(sim.rng()*band.candidates.length)],{type,min}=pick,spec=MOB_TYPES[type],max=Math.min(pick.max,a.level+band.tolerance),level=min+Math.floor(sim.rng()*(max-min+1)),hp=mobHealth(spec,level),p=sim.terrains[a.mapId].nearest(a.x,a.y);return{id:'farm_'+a.id,type,name:spec.name,isMob:true,mapId:a.mapId,x:p.x,y:p.y,hp,maxHp:hp,level,alive:true,dead:0,generation:(a.farmSerial=(a.farmSerial||0)+1),stunned:0,rooted:0,contributors:new Map()};}
 export function advanceHiddenPve(sim,a,seconds){
+ normalizeFarmDebt(a,MAPS[a.mapId]?.city);
  if(a.mapId===DUNGEON_MAP||a.mapId===lateDetailedMap(sim)||MAPS[a.mapId]?.shared||a.mapId==='crypt'&&cryptActive(sim)||a.mapId==='castle'&&castleActive(sim)||seconds<=0||!a.alive||a.journey||MAPS[a.mapId].city)return;
  const debt=Math.min(seconds,a.farmDebt||0);a.farmDebt=Math.max(0,(a.farmDebt||0)-debt);seconds-=debt;
  const farmMap=a.mapId,applied=seconds;let state=a.hiddenFarm||{moveLeft:0,attackLeft:0,mobAttackLeft:1.6,mob:null};

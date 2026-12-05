@@ -16,7 +16,7 @@ function paidAdmission(sim,actor,clan,amount,epicPriority,{manual=false}={}){
 
 export function canHireForClan(hero,clan,members){
  return !!(hero.alive&&clan&&hero.clanId===clan.id&&(hero.id===clan.leader||isClanOfficer(hero,clan)||
-  bestClanSupport(members,'mage')===hero||bestClanSupport(members,'priestess')===hero));
+  bestClanSupport(members,'mage')===hero||bestClanSupport(members,'priestess')===hero||bestClanSupport(members,'bard')===hero));
 }
 
 export function clanKickReason(sim,member){
@@ -58,26 +58,29 @@ export function playerRecruitmentPlan(sim,actor,mode='full'){
 
 function recruitmentOffer(sim,actor){
  const minimum=actor.level*1000;
- const funded=sim.clans.filter(clan=>clan.level>=2&&clan.bank>=minimum);
+ const funded=sim.clans.filter(clan=>clan.level>=2&&clan.bank>=minimum+1);
  if(!funded.length)return null;
  const epicPriority=hasEpic(actor);
- let best=0,offers=[];
+ let best=0,offers=[],eligible=[];
  for(const clan of funded){
-  if(clan.bank<best)continue;
   if(paidAdmission(sim,actor,clan,clan.bank,epicPriority).reason)continue;
+  eligible.push(clan);
+  if(clan.bank<best)continue;
   if(clan.bank>best){best=clan.bank;offers=[];}
   offers.push(clan);
  }
  if(!offers.length)return null;
  const clan=offers.length===1?offers[0]:offers[Math.floor(sim.rng()*offers.length)];
- return {clan,epicPriority};
+ const rival=eligible.reduce((maximum,other)=>other===clan?maximum:Math.max(maximum,other.bank),0);
+ const amount=Math.min(clan.bank,Math.floor(Math.max(minimum,rival))+1);
+ return {clan,epicPriority,payment:{bankContribution:amount,playerContribution:0}};
 }
 
 export function attemptClanApplication(sim,actor,bonus=0){
  if(actor.isPlayer||actor.clanId||!sim.clans.length)return false;
  if(sim.rng()>=clanJoinChance(actor,sim.clans.length,bonus))return false;
  const offer=recruitmentOffer(sim,actor);
- if(offer)return sim.joinClan(actor,offer.clan.id,{recruitment:true,epicPriority:offer.epicPriority});
+ if(offer)return sim.joinClan(actor,offer.clan.id,{recruitment:true,epicPriority:offer.epicPriority,payment:offer.payment});
  const clan=sim.clans[Math.floor(sim.rng()*sim.clans.length)];
  return sim.joinClan(actor,clan.id);
 }

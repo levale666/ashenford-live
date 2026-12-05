@@ -8,7 +8,7 @@ import{clanPvpRate}from'./rewards.mjs';
 import{MAPS}from'./world.mjs';
 import{recordClanAlert}from'./world-journal.mjs';
 import{creditCoins}from'./wallet.mjs';
-import{ownedEpicCount,CLAN_LOYALTY_INTERVAL}from'./clan-policy.mjs';
+import{ownedEpicCount,CLAN_LOYALTY_INTERVAL,CLAN_PAID_LOYALTY_INTERVAL}from'./clan-policy.mjs';
 
 import{clearOpenClash}from'./open-clan-combat.mjs';
 
@@ -122,6 +122,7 @@ export function payClanRecruit(clan,actor,at,replaced,recruiter,payment){
  clan.bank=(clan.bank||0)-bank;
  if(recruiter)recruiter.coins-=cash;
  creditCoins(actor,amount);
+ actor.loyaltyAt=at+CLAN_PAID_LOYALTY_INTERVAL;
  const membership=actor.clanHistory?.at(-1);
  if(membership?.reason==='recruitment'&&membership.at===at&&membership.to?.id===clan.id)membership.paid=amount;
 }

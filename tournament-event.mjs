@@ -26,7 +26,7 @@ export function prepareTournament(sim) {
   sim.emit('tournamentPreparation',{cycle,startsAt:e.startsAt,format:e.format});return true;
 }
 function parkInCity(sim,a,index) {
-  Object.assign(a,townArrivalByLevel(sim,a,index),{alive:true,dead:0,journey:null,destination:null,target:null,path:[],manualTarget:null,queuedSkill:null,selfDefense:null,clash:null,hiddenFarm:null,returnCast:null,moving:false,resting:true,restReason:localize("tournament-event.clan-tournament-waiting"),mode:localize("tournament-event.clan-tournament-resting-in-town"),rooted:0,rootDuration:0,cocooned:0,stunned:0,silenced:0,wounded:0,woundRank:null,combat:0,pvpRestUntil:0});
+  Object.assign(a,townArrivalByLevel(sim,a,index),{alive:true,dead:0,farmDebt:0,journey:null,destination:null,target:null,path:[],manualTarget:null,queuedSkill:null,selfDefense:null,clash:null,hiddenFarm:null,returnCast:null,moving:false,resting:true,restReason:localize("tournament-event.clan-tournament-waiting"),mode:localize("tournament-event.clan-tournament-resting-in-town"),rooted:0,rootDuration:0,cocooned:0,stunned:0,silenced:0,wounded:0,woundRank:null,combat:0,pvpRestUntil:0});
   if(!a.isPlayer){a.townVisit=(a.townVisit||0)+1;a.tournamentTownVisit=true;}{const currentStats=stats(a);a.maxHp=currentStats.maxHp;a.maxMp=currentStats.maxMp;}a.hp=a.maxHp;a.mp=a.maxMp;armImmortal(a);
   // Do not call travel/shopBot: they would buy/learn/enchant at the freeze boundary.
 }
@@ -100,7 +100,7 @@ function finishTournament(sim,winnerId,runnerUpId,reason='') {
   sim.tournamentArena=null;sim.observedId=null;
   worldParticipants(sim).forEach((a,index)=>{
     Object.assign(a,townArrivalByLevel(sim,a,index),{
-      resting:false,restReason:'',mode:localize("beetle-pit.town"),think:0,townSeat:null,finalFarmChoice:null,
+      resting:false,restReason:'',farmDebt:0,mode:localize("beetle-pit.town"),think:0,townSeat:null,finalFarmChoice:null,
       townArrivedAt:sim.time,backgroundAt:sim.time,nextFarmAt:Math.max(a.nextFarmAt||0,sim.time+60)
     });
     if(a.isPlayer){

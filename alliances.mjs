@@ -31,6 +31,7 @@ export function validAlliances(state){
   (state.independent==null||Array.isArray(state.independent)&&state.independent.every(validClanId))&&
   (state.pendingCycle==null||validPendingCycle(state.pendingCycle))&&
   (state.playerControl==null||typeof state.playerControl==='boolean')&&
+  (state.fieldAllies==null||typeof state.fieldAllies==='boolean')&&
   (state.clanOptions==null||typeof state.clanOptions==='object'&&!Array.isArray(state.clanOptions)&&
    Object.entries(state.clanOptions).every(([id,options])=>/^[1-9]\d*$/.test(id)&&validClanOptions(options)));
 }
@@ -40,7 +41,7 @@ export function foundAlliances(sim){
  const ranked=sim.clanRank();
  const cutoff=Math.min(3,Math.max(1,ranked.length-1));
  const clans=Object.fromEntries(ranked.slice(0,10).map((clan,index)=>[clan.id,index<cutoff?'strong':'weak']));
- sim.alliances={foundedAt:sim.time,clans,independent:ranked.slice(10).map(clan=>clan.id),wins:[],lastCycle:null};
+ sim.alliances={foundedAt:sim.time,clans,independent:ranked.slice(10).map(clan=>clan.id),wins:[],lastCycle:null,fieldAllies:false};
  return true;
 }
 
@@ -88,6 +89,7 @@ export function restoreAlliances(sim,saved){
  sim.alliances=sim.worldSettings.alliances&&validAlliances(saved)?structuredClone(saved):null;
  if(sim.alliances){
   const state=sim.alliances,ranked=sim.clanRank();
+  fieldAlliesEnabled(sim);
   if(!Array.isArray(state.wins))state.wins=restoreLegacyWins(sim,state);
   state.independent??=ranked.filter(clan=>!state.clans[clan.id]&&clan.ledger?.startedAt<state.foundedAt).map(clan=>clan.id);
   const assigned=new Set(Object.values(state.clans));
@@ -101,7 +103,13 @@ export function restoreAlliances(sim,saved){
 
 export function allianceClanOptions(sim,clanId=sim.player?.clanId){
  const options=sim.alliances?.clanOptions?.[clanId];
- return Object.fromEntries(OPTION_KEYS.map(key=>[key,options?.[key]===true]));
+ return {fieldAllies:fieldAlliesEnabled(sim),jointDungeons:options?.jointDungeons===true};
+}
+
+export function fieldAlliesEnabled(sim){
+ const state=sim.alliances;if(!sim.worldSettings?.alliances||!state)return false;
+ if(typeof state.fieldAllies!=='boolean')state.fieldAllies=Object.values(state.clanOptions||{}).some(options=>options?.fieldAllies===true);
+ return state.fieldAllies;
 }
 
 export const alliancePlayerControl=sim=>sim.alliances?.playerControl!==false;
@@ -124,6 +132,7 @@ export function setAllianceOption(sim,key,value,clanId=sim.player?.clanId){
   if(!value)settlePendingAllianceCycle(sim);
   return true;
  }
+ if(key==='fieldAllies'){sim.alliances.fieldAllies=value;return true;}
  const options=allianceClanOptions(sim,clanId);
  (sim.alliances.clanOptions??={})[clanId]={...options,[key]:value};
  return true;
@@ -147,18 +156,19 @@ function ordinaryAllianceMap(sim,mapId){
  return true;
 }
 
+export const fieldAllianceMap=(sim,mapId)=>fieldAlliesEnabled(sim)&&ordinaryAllianceMap(sim,mapId);
+
 export function allianceEventMap(sim,mapId){
  if(!sim.worldSettings?.alliances||!sim.alliances)return false;
  if(isEllieMap(sim,mapId))return true;
  const phase=mapId==='spiders'?sim.spiderEvent?.phase:mapId==='crypt'?sim.cryptEvent?.phase:mapId==='castle'?sim.castleEvent?.phase:null;
- return phase==='boss'||phase==='wave'&&mapId!=='castle';
+ return phase==='boss'||phase==='wave'||mapId==='castle'&&phase==='armed';
 }
 
 export function allianceAllies(sim,a,b){
  if(!a?.clanId||!b?.clanId||a.clanId===b.clanId||a.mapId!==b.mapId||!sameAlliance(sim,a.clanId,b.clanId))return false;
  if(allianceEventMap(sim,a.mapId))return true;
- const options=sim.alliances.clanOptions;
- return !!((options?.[a.clanId]?.fieldAllies||options?.[b.clanId]?.fieldAllies)&&ordinaryAllianceMap(sim,a.mapId));
+ return fieldAllianceMap(sim,a.mapId);
 }
 
 export const alliedClans=(sim,a,b)=>a?.mapId===DUNGEON_MAP&&b?.mapId===DUNGEON_MAP
@@ -290,7 +300,6 @@ export function chooseAllianceCycle(sim,choice,expectedClanId){
  if((choice==='remove'||choice==='add')&&!move)return false;
  if(expectedClanId!==undefined&&(move?.clan.id??null)!==expectedClanId)return false;
  commitAllianceCycle(state,ranked,cycle,plan,choice);
- if(cycle.autoPaused===true)sim.paused=false;
  return true;
 }
 
@@ -299,7 +308,6 @@ export function settlePendingAllianceCycle(sim){
  if(!cycle)return;
  const ranked=rankedAtCycle(sim,cycle);
  commitAllianceCycle(state,ranked,cycle,planAllianceCycle(sim,ranked,cycle),'auto');
- if(cycle.autoPaused===true)sim.paused=false;
 }
 
 export function recordAllianceWin(sim,boss,faction){
