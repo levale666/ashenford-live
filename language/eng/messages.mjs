@@ -1,4 +1,5 @@
 import v101 from './v101.mjs';
+import v102 from './v102.mjs';
 import clanAlchemy from './clan-alchemy.mjs';
 import allianceOptions from './alliance-options.mjs';
 import mastery from './mastery.mjs';
@@ -12,6 +13,7 @@ import clanHiring from './clan-hiring.mjs';
 import clientStartup from './client-startup.mjs';
 import worldCycle from './world-cycle.mjs';
 export default Object.freeze({
+  ...v102,
   ...v101,
   ...worldCycle,
   ...clientStartup,

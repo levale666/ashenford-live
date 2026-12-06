@@ -7,6 +7,7 @@ export function clanLedger(clan,at){
  ledger.bankIncome??=0;
  ledger.recruitmentPaid??=0;
  ledger.enhancementsPaid??=0;
+ ledger.juniorOfficerUpkeep??=0;
  ledger.inheritance??=0;
  return ledger;
 }

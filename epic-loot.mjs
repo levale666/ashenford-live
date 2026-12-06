@@ -74,7 +74,7 @@ export function giveEpic(sim,clan,baseId,{store=true,journalAwards=null,tourname
   contributeClanGold(sim,clan,a,result.selection.paid,'auction');
   a.coins=0;if(!a.isPlayer)a.auctionBank=0;a.clanPvpPoints=0;
   a.inventory[baseId]=(a.inventory[baseId]||0)+1;
-  a.clanOfficerId=clan.id;if(a===sim.player)masteryClan(sim);
+  a.clanOfficerId=clan.id;delete a.clanJuniorOfficerId;if(a===sim.player)masteryClan(sim);
   (a.clanEpicRewards??={})[baseId]=clan.id;
   clan.lastAuction={at:sim.time,item:baseId,actorId:a.id,actorName:a.name,...result.selection,...tournament};
   recordClanAuction(clan,clan.lastAuction,{fromVault:!store});

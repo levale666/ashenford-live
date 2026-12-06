@@ -60,7 +60,7 @@ function deliverEpic(sim,clan,record,result,fromVault=false){
  contributeClanGold(sim,clan,a,result.selection.paid,'auction');
  a.coins=0;if(!a.isPlayer)a.auctionBank=0;a.clanPvpPoints=0;
  addCopy(a,record);
- a.clanOfficerId=clan.id;if(a===sim.player)masteryClan(sim);
+ a.clanOfficerId=clan.id;delete a.clanJuniorOfficerId;if(a===sim.player)masteryClan(sim);
  const entry={...itemEntry(sim,record,i),actorId:a.id,actorName:a.name,...result.selection};
  recordClanAuction(clan,entry,{fromVault});
  clan.lastAuction={...entry,transfer:true};
@@ -178,7 +178,7 @@ export function inheritEquipment(sim,clan,owner,members,listings){
     transfers.push({...entry,actorId:actor.id,actorName:actor.name});
     if(item.epic){
      const promoted=!isClanOfficer(actor,clan);
-     actor.clanOfficerId=clan.id;if(actor===sim.player)masteryClan(sim);
+     actor.clanOfficerId=clan.id;delete actor.clanJuniorOfficerId;if(actor===sim.player)masteryClan(sim);
      recordEpicInheritance(sim,clan,entry,actor,1,promoted);
      if(!actor.isPlayer){applyBotClanAlchemy(sim,actor,record.item);actor.clanTransferPending=true;}
      cascadeEpicReplacement(sim,clan,actor,replaced,base);

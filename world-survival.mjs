@@ -44,7 +44,7 @@ function removeClanMember(sim,actor){
  setClanMembership(actor,null,sim,'death');
  if(clan?.leader!==actor.id)return;
  const successor=sim.members(clan).sort(compareLevelRank)[0];
- if(successor){clan.leader=successor.id;masteryClan(sim);}
+ if(successor){clan.leader=successor.id;delete successor.clanJuniorOfficerId;masteryClan(sim);}
  else sim.clans=sim.clans.filter(c=>c!==clan);
 }
 

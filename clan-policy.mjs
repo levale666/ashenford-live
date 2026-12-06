@@ -14,6 +14,7 @@ const bardSongs=['songStone','songWind','songRecovery','songHeroes','songLife'];
 export const clanBuffPower=a=>a.type==='mage'?(a.skills?.might||0):a.type==='priestess'?(a.skills?.shield||0)+(a.skills?.windwalk||0)+(a.skills?.health||0)+(a.skills?.mentalProtection||0):
  a.type==='bard'?bardSongs.reduce((sum,id)=>sum+(a.skills?.[id]||0),0):0;
 export const isClanOfficer=(actor,clan)=>!!clan&&actor.clanId===clan.id&&actor.clanOfficerId===clan.id;
+export const isJuniorOfficer=(actor,clan)=>!!clan&&actor.clanId===clan.id&&actor.clanJuniorOfficerId===clan.id&&actor.id!==clan.leader&&!isClanOfficer(actor,clan);
 export function bestClanSupport(members,type){
  return members.filter(a=>a.type===type).sort((a,b)=>clanBuffPower(b)-clanBuffPower(a)||b.level-a.level||(b.xp||0)-(a.xp||0)||a.id.localeCompare(b.id))[0];
 }

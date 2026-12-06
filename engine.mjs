@@ -64,7 +64,7 @@ import{skillTotal,normalizeHotbar}from'./ui-policy.mjs';
 import{inventoryMethods}from'./inventory.mjs';
 import{rewardRates}from'./rewards.mjs';
 import{actorV4State,decayDeathPain}from'./state-v4.mjs';
-import{clanCapacity,nextClanPopulation,loyaltyStayChance,clanAdmission,clanHiringReason,isClanOfficer,CLAN_JOIN_INTERVAL,CLAN_LOYALTY_INTERVAL,BOT_SPAWN_INTERVAL}from'./clan-policy.mjs';
+import{clanCapacity,nextClanPopulation,loyaltyStayChance,clanAdmission,clanHiringReason,isClanOfficer,isJuniorOfficer,CLAN_JOIN_INTERVAL,CLAN_LOYALTY_INTERVAL,BOT_SPAWN_INTERVAL}from'./clan-policy.mjs';
 import{normalizeWorldSettings,initialWorldPopulation}from'./world-settings.mjs';
 import{newWorldJournal,restoreWorldJournal,recordLevelMilestone,recordClanAlert,tickWorldJournal}from'./world-journal.mjs';
 import{nextMarketCleanupAt,restoreMarketCleanup,tickClassicMarket}from'./market-cleanup.mjs';
@@ -76,6 +76,7 @@ import{managesOpenClash,reactOpenClanHit,reconsiderOpenClanKill,clearOpenClash,o
 import{createTerrain,MAPS,random,distance,clamp,routeMaps,closestTown}from'./world.mjs';
 import{CLASSES,ITEMS,SKILLS,MOB_TYPES,TRAITS,GRADE_LEVELS,stats,fieldEffect,ghostFormActive,itemFor,itemBaseId,marketItem,maxSkillRank,mitigated,skillFactor,skillLevel,skillPrice,skillCooldown,isAttackSkill,skillMatches,freeCount,purchaseLimit,skillMana,gearRatingPower,junkSummary,REVIVE_FRACTION,townStaySeconds,bestEquipSlot}from'./rules.mjs';
 import{clanLedger,restoreClanLedgers}from'./clan-ledger.mjs';
+import{appointJuniorOfficer,chargeJuniorOfficerLoyalty,restoreJuniorOfficers}from'./clan-junior-officers.mjs';
 import{restoreClanEnhancements,tickClanEnhancementPurchases}from'./clan-enhancements.mjs';
 import{DUNGEON_MAP,sameDungeonInstance}from'./dungeon-rules.mjs';
 import{newDungeons,restoreDungeons,tickDungeons,dungeonPartyOf,dungeonTravelWanted,dungeonTravelTurn,dungeonActorTurn,dungeonMobTarget,dungeonMobDefeated,dungeonActorDefeated}from'./dungeons.mjs';
@@ -706,7 +707,8 @@ export class Simulation{
   }
   return plan;
  }
- loyaltyChance(a){const c=this.clans.find(c=>c.id===a.clanId);if(!c)return null;return isClanOfficer(a,c) ? .99 : loyaltyStayChance(a.traits.loyalty,this.clans.length,this.clanRank().indexOf(c)+1);}
+ loyaltyChance(a){const c=this.clans.find(c=>c.id===a.clanId);if(!c)return null;return isClanOfficer(a,c) ? .99 : isJuniorOfficer(a,c) ? .95 : loyaltyStayChance(a.traits.loyalty,this.clans.length,this.clanRank().indexOf(c)+1);}
+ appointJuniorOfficer(actor,quote){return appointJuniorOfficer(this,actor,quote);}
  createClan(a,name){if(this.clanCreationReason(a))return false;const generated=!name;name=String(name||randomClanName(this.rng,new Set(this.clans.map(c=>c.name.toLowerCase())),this.clanNames)||'').trim().replace(/^Order of (?:the )?/i,'').slice(0,40);if(!name||this.clans.some(c=>similarClanName(name,c.name)))return false;const c={id:++this.nextClan,name,generated,leader:a.id,level:1,points:0,currency:0,gold:0,bank:0,goldPayAt:this.time+CLAN_GOLD_INTERVAL};clanLedger(c,this.time);this.clans.push(c);setClanMembership(a,c.id,this,'founding');return c;}
  kickClanMember(member){
   const reason=clanKickReason(this,member);
@@ -761,7 +763,7 @@ export class Simulation{
    const clan=this.clans.find(c=>c.id===a.clanId),canLeave=clan&&clan.leader!==a.id;
    if(!canLeave||this.tournament?.phase!=='preparation'){
     a.loyaltyAt+=CLAN_LOYALTY_INTERVAL;
-    if(canLeave&&this.rng()>=this.loyaltyChance(a))this.leaveClan(a,'loyalty');
+    if(canLeave){const stayed=this.rng()<this.loyaltyChance(a);chargeJuniorOfficerLoyalty(this,a,stayed);if(!stayed)this.leaveClan(a,'loyalty');}
    }
   }
   this.upgradeClan(a);
@@ -1079,6 +1081,7 @@ export class Simulation{
  restoreLateEvents(this,s.lateEvents,{keepIntent:!!s.runtime});if(lateEvent(this)?.kind!=='gold')restoreClosedBeetlePit(this);
  restoreDungeons(this,s.dungeons);
  restoreClanEnhancements(this);
+  restoreJuniorOfficers(this);
  restoreWorldRuntime(this,s);
  restoreMastery(this,s.mastery);
  for(const actor of [...this.allActors,...(this.tournamentArena?.allActors||[])])refreshEquipmentAppearance(actor);

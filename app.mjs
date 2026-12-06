@@ -56,7 +56,8 @@ import{worldMapMarkup}from'./world-map-art.mjs';
 import{epicHistoryMarkup,epicInheritanceMarkup,historicalActor,epicHistoryPage}from'./epic-history-ui.mjs';
 import{tournamentHistoryMarkup}from'./tournament-history-ui.mjs';
 import{canHireForClan,clanKickReason,playerRecruitmentPlan}from'./clan-recruitment.mjs';
-import{bestClanSupport,clanBuffPower,isClanOfficer}from'./clan-policy.mjs';
+import{bestClanSupport,clanBuffPower,isClanOfficer,isJuniorOfficer}from'./clan-policy.mjs';
+import{juniorOfficerPlan}from'./clan-junior-officers.mjs';
 import{availableLifeSong}from'./class-abilities.mjs';
 import{ENCHANT_AI}from'./bot-enchant.mjs';
 import{auctionFunds,WALLET_VERSION}from'./wallet.mjs';
@@ -637,7 +638,13 @@ function clanHistoryMarkup(actor){
 function clanInspectionAction(actor){
  const hero=sim.player;
  if(!hero.clanId||!hero.alive||actor.isPlayer||actor.retiredLife||actor.eliminated||tournamentLocked(sim))return '';
- if(actor.clanId===hero.clanId&&!clanKickReason(sim,actor))return btn(localize("app.expel-from-clan"),'clanKickOpen',actor.id);
+ if(actor.clanId===hero.clanId){
+  const actions=[];
+  if(!clanKickReason(sim,actor))actions.push(btn(localize("app.expel-from-clan"),'clanKickOpen',actor.id));
+  const offer=juniorOfficerPlan(sim,actor);
+  if(offer.visible)actions.push(btn(localize('junior-officers.button')+' · '+clanBidAmount(offer.cost),'clanJuniorOpen',actor.id,!!offer.reason,offer.reason));
+  return actions.join('');
+ }
  const hireOrigin=inspectionReturn?.kind==='ratings'||inspectionReturn?.kind==='journalHud'||inspectionReturn?.tab==='journal';
  if(actor.clanId||!actor.alive||!hireOrigin)return '';
  const clan=sim.clans.find(c=>c.id===hero.clanId);
@@ -1024,7 +1031,8 @@ function clanMemberBadges(member,clan,mage,priestess,bard,compact=false){
  if(member===priestess)badges.push(['priestess',compact?localize("app.clan-cleric"):localize("app.top-cleric")]);
  if(member===bard)badges.push(['bard',compact?localize("app.clan-bard"):localize("app.top-bard")]);
  if(!leader&&isClanOfficer(member,clan))badges.push(['officer',localize("app.officer")]);
- return badges.map(([role,label])=>'<small class="clan-role clan-role-'+role+'">'+label+(compact?'':(" " + localize("app.protected")))+'</small>').join('');
+ if(!compact&&isJuniorOfficer(member,clan))badges.push(['junior',localize('junior-officers.badge'),false]);
+ return badges.map(([role,label,protectedRole=true])=>'<small class="clan-role clan-role-'+role+'">'+label+(compact||!protectedRole?'':(" " + localize("app.protected")))+'</small>').join('');
 }
 const clanBidAmount=n=>Number(n||0).toLocaleString(localeTag())+' ◉';
 function closeClanAction(){
@@ -1042,8 +1050,15 @@ function clanActionPanel(refresh=false){
    (officer?(" " + localize("app.the-officer-will-lose-their-rank")):'')+(" " + localize("app.the-member-s-clan-pvp-points") + "</p></div>")+
    (reason?'<p class="notification">'+esc(reason)+'</p>':'')+
    '<div class="toolbar">'+btn(localize("app.confirm-removal"),'clanActionConfirm',actor.id,!!reason,reason)+btn(localize("app.cancel"),'clanActionCancel')+'</div>';
- }else{
-  if(refresh||!clanAction.quote)clanAction.quote=playerRecruitmentPlan(sim,actor,clanAction.paymentMode);
+  }else if(kind==='junior'){
+   if(refresh||!clanAction.quote)clanAction.quote=juniorOfficerPlan(sim,actor);
+   const q=clanAction.quote;
+   html='<section class="junior-officer-offer"><p><strong>'+esc(actorDisplayName(actor))+'</strong></p><dl class="recruitment-offer"><div><dt>'+esc(localize('junior-officers.personal-cost'))+'</dt><dd>'+clanBidAmount(q.cost)+'</dd></div><div><dt>'+esc(localize('app.clan-bank'))+'</dt><dd>'+clanBidAmount(q.bank)+'</dd></div></dl>'+
+    '<p>'+esc(localize('junior-officers.chance'))+'</p><p>'+esc(localize('junior-officers.upkeep'))+'</p><p>'+esc(localize('junior-officers.limits'))+'</p>'+
+    (q.reason?'<p class="notification">'+esc(q.reason)+'</p>':'')+
+    '<div class="toolbar">'+btn(localize('junior-officers.confirm',{amount:clanBidAmount(q.cost)}),'clanActionConfirm',actor.id,!!q.reason,q.reason)+btn(localize('app.cancel'),'clanActionCancel')+'</div></section>';
+  }else{
+   if(refresh||!clanAction.quote)clanAction.quote=playerRecruitmentPlan(sim,actor,clanAction.paymentMode);
   const q=clanAction.quote,offered=Math.min(q.total,q.available);
   const paymentModes=[['minimum',localize("app.minimum-bid"),q.minimumBid],['full',localize("app.full-amount"),q.available]].map(([id,label,amount])=>{
    const selected=q.mode===id;
@@ -1063,7 +1078,7 @@ function clanActionPanel(refresh=false){
    '<div class="toolbar">'+btn(localize("app.confirm-recruitment"),'clanActionConfirm',actor.id,!!q.reason,q.reason)+
    btn(localize("app.refresh-bid"),'clanActionRefresh')+btn(localize("app.cancel"),'clanActionCancel')+'</div>';
  }
- panel(kind==='kick'?localize("app.remove-from-clan"):localize("app.clan-recruitment"),localize("app.clan-management"),html);
+  panel(kind==='kick'?localize("app.remove-from-clan"):kind==='junior'?localize('junior-officers.title'):localize("app.clan-recruitment"),localize("app.clan-management"),html);
 }
 let clanEnhancementId=null,clanEnhancementReturn=null;
 function clanEnhancementPanel(id=clanEnhancementId){
@@ -1431,7 +1446,7 @@ function serverOverview(){
  panel(localize("app.living-world-2"),localize("app.maps-and-travelers"),html);
 }
 
-async function exportDiagnostics(){let storageEstimate;try{storageEstimate=await navigator.storage?.estimate();}catch(e){storageEstimate={error:e.name};}const data={performance:performanceMonitor.summary(),errors:diagnostics.errors,saveStatus,botLimit:sim.worldSettings.maxPopulation,worldSettings:sim.worldSettings,retiredBots:sim.retiredBots,alliances:sim.alliances,townRoamerLimit:sim.townRoamerLimit,storageEstimate,browser:{userAgent:navigator.userAgent,viewport:[innerWidth,innerHeight],pixelRatio:devicePixelRatio},version:GAME_VERSION,time:sim.time,paused:sim.paused,metrics:sim.metrics,epicHistory:sim.epicHistory,epicHistoryStartedAt:sim.epicHistoryStartedAt,spiderEvent:sim.spiderEvent,cryptEvent:sim.cryptEvent,ghostHunt:sim.ghostHunt,castleEvent:sim.castleEvent,lateEvents:sim.lateEvents,dungeons:sim.dungeons,maps:Object.keys(MAPS).map(id=>({id,mode:MAPS[id].shared?'shared':sim.isDetailed(id)?'detailed':'minute',actors:sim.allActors.filter(a=>a.mapId===id&&!a.journey).length})),actors:sim.allActors.map(a=>({id:a.id,name:a.name,level:a.level,xp:a.xp,coins:a.coins,mapId:a.mapId,hp:a.hp,mp:a.mp,alive:a.alive,traits:a.traits,economyModel:a.economyModel,createdAt:a.createdAt,retireAt:a.retireAt,pvpPoints:a.pvpPoints,manualTarget:a.manualTarget,spiderParticipation:a.spiderParticipation,spiderLockUntil:a.spiderLockUntil,cryptParticipation:a.cryptParticipation,cryptLockUntil:a.cryptLockUntil,castleParticipation:a.castleParticipation,castleLockUntil:a.castleLockUntil,clanOfficerId:a.clanOfficerId,townUntil:a.townUntil,activityAt:a.activityAt,journey:a.journey,decision:a.mapDecision,preySearch:a.preySearch,wounded:a.wounded,woundRank:a.woundRank,mentalProtection:a.buffs.mentalProtection,lastDebuff:a.lastDebuff,debuffGuard:a.skills.debuffGuard,auctionBank:a.auctionBank,clanGoldContributed:a.clanGoldContributed,clanPvpPoints:a.clanPvpPoints,enchantAI:a.enchantAI,enchantLedger:a.enchantLedger,enchantJob:a.enchantJob,lastJunkSale:a.lastJunkSale,autonomous:a.autonomous,autonomyMap:a.autonomyMap,autonomyReviveAt:a.autonomyReviveAt,safeFarm:a.safeFarm,autoTargetMode:a.autoTargetMode,mode:a.mode,resting:a.resting,restReason:a.restReason,dungeonPartyId:a.dungeonPartyId,dungeonFloor:a.dungeonFloor,target:a.target?{id:a.target.id,type:a.target.type,isMob:!!a.target.isMob,hp:a.target.hp}:null,needsRecovery:a.needsRecovery,kills:a.totalKills,deaths:a.deaths,clanDeaths:a.clanDeaths,deathPain:a.deathPain})),note:localize("app.current-world-status-and-character-statistics")};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='ashenford-'+GAME_VERSION+'-diagnostics-'+Math.floor(sim.time)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function exportDiagnostics(){let storageEstimate;try{storageEstimate=await navigator.storage?.estimate();}catch(e){storageEstimate={error:e.name};}const data={performance:performanceMonitor.summary(),errors:diagnostics.errors,saveStatus,botLimit:sim.worldSettings.maxPopulation,worldSettings:sim.worldSettings,retiredBots:sim.retiredBots,alliances:sim.alliances,townRoamerLimit:sim.townRoamerLimit,storageEstimate,browser:{userAgent:navigator.userAgent,viewport:[innerWidth,innerHeight],pixelRatio:devicePixelRatio},version:GAME_VERSION,time:sim.time,paused:sim.paused,metrics:sim.metrics,epicHistory:sim.epicHistory,epicHistoryStartedAt:sim.epicHistoryStartedAt,spiderEvent:sim.spiderEvent,cryptEvent:sim.cryptEvent,ghostHunt:sim.ghostHunt,castleEvent:sim.castleEvent,lateEvents:sim.lateEvents,dungeons:sim.dungeons,maps:Object.keys(MAPS).map(id=>({id,mode:MAPS[id].shared?'shared':sim.isDetailed(id)?'detailed':'minute',actors:sim.allActors.filter(a=>a.mapId===id&&!a.journey).length})),actors:sim.allActors.map(a=>({id:a.id,name:a.name,level:a.level,xp:a.xp,coins:a.coins,mapId:a.mapId,hp:a.hp,mp:a.mp,alive:a.alive,traits:a.traits,economyModel:a.economyModel,createdAt:a.createdAt,retireAt:a.retireAt,pvpPoints:a.pvpPoints,manualTarget:a.manualTarget,spiderParticipation:a.spiderParticipation,spiderLockUntil:a.spiderLockUntil,cryptParticipation:a.cryptParticipation,cryptLockUntil:a.cryptLockUntil,castleParticipation:a.castleParticipation,castleLockUntil:a.castleLockUntil,clanOfficerId:a.clanOfficerId,clanJuniorOfficerId:a.clanJuniorOfficerId,townUntil:a.townUntil,activityAt:a.activityAt,journey:a.journey,decision:a.mapDecision,preySearch:a.preySearch,wounded:a.wounded,woundRank:a.woundRank,mentalProtection:a.buffs.mentalProtection,lastDebuff:a.lastDebuff,debuffGuard:a.skills.debuffGuard,auctionBank:a.auctionBank,clanGoldContributed:a.clanGoldContributed,clanPvpPoints:a.clanPvpPoints,enchantAI:a.enchantAI,enchantLedger:a.enchantLedger,enchantJob:a.enchantJob,lastJunkSale:a.lastJunkSale,autonomous:a.autonomous,autonomyMap:a.autonomyMap,autonomyReviveAt:a.autonomyReviveAt,safeFarm:a.safeFarm,autoTargetMode:a.autoTargetMode,mode:a.mode,resting:a.resting,restReason:a.restReason,dungeonPartyId:a.dungeonPartyId,dungeonFloor:a.dungeonFloor,target:a.target?{id:a.target.id,type:a.target.type,isMob:!!a.target.isMob,hp:a.target.hp}:null,needsRecovery:a.needsRecovery,kills:a.totalKills,deaths:a.deaths,clanDeaths:a.clanDeaths,deathPain:a.deathPain})),note:localize("app.current-world-status-and-character-statistics")};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='ashenford-'+GAME_VERSION+'-diagnostics-'+Math.floor(sim.time)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function endObservation(){sim.stopObserving();selected=null;renderer.selected=null;updateUI();}
 
 let helpTab='basics';
@@ -1624,10 +1639,10 @@ $('panelBody').addEventListener('click',e=>{
  }
  if(heroOutOfPlay(sim))return;
  if(action.startsWith('dungeon')){dungeonAction(action,v);return;}
- if(action==='clanHireOpen'||action==='clanKickOpen'){
+ if(action==='clanHireOpen'||action==='clanKickOpen'||action==='clanJuniorOpen'){
   const actor=actorById(v);
   if(!actor||actor!==panelActor)return;
-  clanAction={kind:action==='clanHireOpen'?'hire':'kick',actor,paymentMode:'minimum',scroll:$('panelBody').scrollTop};
+  clanAction={kind:action==='clanHireOpen'?'hire':action==='clanJuniorOpen'?'junior':'kick',actor,paymentMode:'minimum',scroll:$('panelBody').scrollTop};
   clanActionPanel();return;
  }
  if(action==='clanActionCancel'){closeClanAction();return;}
@@ -1641,9 +1656,9 @@ $('panelBody').addEventListener('click',e=>{
   if(!clanAction||v!==clanAction.actor.id)return;
   const {actor,kind,quote,officer}=clanAction;
   if(kind==='kick'&&officer!==isClanOfficer(actor,sim.clans.find(clan=>clan.id===a.clanId))){clanActionPanel();return;}
-  const ok=kind==='kick'?sim.kickClanMember(actor):sim.hireClanMember(actor,quote);
+  const ok=kind==='kick'?sim.kickClanMember(actor):kind==='junior'?sim.appointJuniorOfficer(actor,quote):sim.hireClanMember(actor,quote);
   if(!ok){toast(a.actionError||localize("app.this-character-has-already-left-the"));clanActionPanel(true);return;}
-  toast(actorDisplayName(actor)+(kind==='kick'?(" " + localize("app.was-removed-from-the-clan")):(" " + localize("app.joined-the-clan") + " ")+clanBidAmount(quote.total)));
+  toast(kind==='junior'?localize('junior-officers.appointed',{name:actorDisplayName(actor)}):actorDisplayName(actor)+(kind==='kick'?(" " + localize("app.was-removed-from-the-clan")):(" " + localize("app.joined-the-clan") + " ")+clanBidAmount(quote.total)));
   closeClanAction();updateUI();save();return;
  }
  if(action==='assignSkill'){
@@ -2312,14 +2327,14 @@ function panelSignature(){
  if(panelMode==='server'&&worldTab==='events')return JSON.stringify(lateEventPanelState(sim));
  if(panelMode==='server'&&worldTab==='world')return JSON.stringify([sim.townRoamerLimit,saveStatus.lastSuccess,diagnostics.errors.length,sim.allActors.length,sim.botDeaths,sim.retiredBots]);
  const a=panelMode==='inventory'&&panelActor?(actorById(panelActor.id)||panelActor):sim.player;
- if(panelMode==='inventory')return JSON.stringify([panelMode,inspectTab,a.id,a.type,a.level,a.inventory,a.equipment,a.gearInstances,a.skills,a.dungeonUpgrades,a.clanId,a.clanHistory?.length,a.alive,sim.player.clanId,sim.player.clanOfficerId,Object.entries(a.buffs).map(([id,b])=>[id,b.rank,b.value,b.charges]),sim.clans.map(c=>[c.id,c.name])]);
+ if(panelMode==='inventory')return JSON.stringify([panelMode,inspectTab,a.id,a.type,a.level,a.inventory,a.equipment,a.gearInstances,a.skills,a.dungeonUpgrades,a.clanId,a.clanOfficerId,a.clanJuniorOfficerId,a.clanHistory?.length,a.alive,sim.player.clanId,sim.player.clanOfficerId,sim.player.coins,juniorOfficerPlan(sim,a).count,Object.entries(a.buffs).map(([id,b])=>[id,b.rank,b.value,b.charges]),sim.clans.map(c=>[c.id,c.name,c.leader,c.bank])]);
   const state=[panelMode,a.type,a.level,a.xp,a.kills,a.coins,a.createdAt,a.alive,a.mapId,a.inventory,a.equipment,a.gearInstances,a.skills,a.proficiency,a.pvpPoints,Object.entries(a.buffs).map(([id,b])=>[id,b.rank,b.value])];
  if(panelMode==='smith'){const bonus=clanAlchemyBonus(sim);state.push(a.clanId,bonus?.learner.id,bonus?.enchant);}
  if(panelMode==='event')state.push(Math.floor(sim.time),eventKind,sim.spiderEvent,sim.cryptEvent,sim.ghostHunt,sim.castleEvent,sim.allMobs.filter(m=>['spiders','crypt','phantom','castle'].includes(m.mapId)).map(m=>[m.id,m.alive,Math.ceil(m.hp)]));
  if(panelMode==='atlas')state.push(a.mapId,sim.castleEvent,sim.spiderEvent,sim.cryptEvent,lateEvent(sim)?.phase,Math.floor(sim.time/5));
   if(panelMode==='flight')state.push(Math.ceil(restRemaining(a,sim.time)),a.rooted>0,a.stunned>0);
  if(panelMode==='market')state.push(sim.market,commonMarketClosed(sim));
- if(panelMode==='clans')state.push(sim.clans.map(c=>[c.id,c.name,c.leader,c.level,c.points,c.currency,c.gold,c.bank,c.lastDividendShare,c.enhancements]),sim.allActors.map(b=>[b.id,b.type,b.level,b.xp,b.clanId,b.clanOfficerId,clanBuffPower(b),b.clanGoldContributed,b.clanPvpPoints,b.coins,b.auctionBank]));
+ if(panelMode==='clans')state.push(sim.clans.map(c=>[c.id,c.name,c.leader,c.level,c.points,c.currency,c.gold,c.bank,c.lastDividendShare,c.enhancements]),sim.allActors.map(b=>[b.id,b.type,b.level,b.xp,b.clanId,b.clanOfficerId,b.clanJuniorOfficerId,clanBuffPower(b),b.clanGoldContributed,b.clanPvpPoints,b.coins,b.auctionBank]));
  if(panelMode==='ratings')state.push(sim.clans.map(c=>[c.id,c.name,c.leader]));
  if(panelMode==='ratings')state.push(sim.allActors.map(b=>[b.id,b.level,b.xp,b.maxLevelOrder,b.pvpKills,b.pvpPoints,b.deathPain,b.equipment,b.gearInstances,b.skills,b.clanId,b.clanOfficerId]));
  return JSON.stringify(state);

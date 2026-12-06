@@ -93,7 +93,7 @@ export function setClanMembership(actor,id,sim,reason){
  actor.clanGoldContributed=0;actor.clanPvpPoints=0;
  delete actor.clanCall;
  if(sim&&actor.isPlayer)for(const member of sim.allActors)delete member.clanCall;
- delete actor.clanEpicRewards;delete actor.clanDisplacedEpics;delete actor.clanTransferPending;delete actor.clanOfficerId;clearOpenClash(actor);actor.clanId=id;
+ delete actor.clanEpicRewards;delete actor.clanDisplacedEpics;delete actor.clanTransferPending;delete actor.clanOfficerId;delete actor.clanJuniorOfficerId;clearOpenClash(actor);actor.clanId=id;
  if(sim&&id!=null)actor.loyaltyAt=sim.time+CLAN_LOYALTY_INTERVAL;
  if(sim){invalidateClanGoldMode(sim,previous);invalidateClanGoldMode(sim,id);}
  if(sim&&actor.type==='necromage'){

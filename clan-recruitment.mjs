@@ -35,7 +35,7 @@ export function clanKickReason(sim,member){
 export function playerRecruitmentPlan(sim,actor,mode='full'){
  mode=mode==='minimum'?'minimum':'full';
  const hero=sim.player,clan=sim.clans.find(c=>c.id===hero.clanId);
- const bank=clan?.bank||0,cash=hero.coins,available=bank+cash,minimum=(actor?.level||0)*1000;
+ const bank=clan?.bank||0,cash=hero.coins,available=Math.max(0,bank)+cash,minimum=(actor?.level||0)*1000;
  const draft={actor,clan,bank,cash,available,minimum,mode,total:mode==='minimum'?minimum+1:available,minimumBid:minimum+1,replace:null,rivals:[],epicPriority:false};
  const blocked=tournamentActionReason(sim);
  if(blocked)return {...draft,reason:blocked};
@@ -52,7 +52,7 @@ export function playerRecruitmentPlan(sim,actor,mode='full'){
  let reason=plan.reason;
  if(!reason&&mode==='minimum'&&total>available)reason=localize("clan-recruitment.insufficient-coins-for-the-minimum-winning");
  if(!reason&&highest>total)reason=localize("clan-recruitment.another-clan-has-a-higher-valid");
- const bankContribution=Math.min(bank,total),payment={bankContribution,playerContribution:total-bankContribution};
+ const bankContribution=Math.min(Math.max(0,bank),total),payment={bankContribution,playerContribution:total-bankContribution};
  return {...draft,...plan,epicPriority,rivals,reason,minimumBid,total,payment};
 }
 

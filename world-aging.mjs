@@ -61,7 +61,7 @@ export function tickAging(sim){
    members=heirs.get(clan.id);
    if(clan.leader===actor.id){
     const successor=members.find(member=>isClanOfficer(member,clan))||members[0];
-    if(successor){clan.leader=successor.id;masteryClan(sim);}
+    if(successor){clan.leader=successor.id;delete successor.clanJuniorOfficerId;masteryClan(sim);}
     else sim.clans=sim.clans.filter(current=>current!==clan);
    }
   }

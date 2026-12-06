@@ -31,7 +31,7 @@ import{CLAN_ENHANCEMENTS,validClanEnhancements}from'./clan-enhancement-rules.mjs
 
 export const TRANSFER_FORMAT='ashenford-world-transfer',TRANSFER_VERSION=2;
 // Fields used to reconstruct worlds from progress-only exports.
-const ACTOR_PROGRESS=['id','name','customName','type','gender','isPlayer','createdAt','level','xp','maxLevelAt','maxLevelOrder','coins','auctionBank','inventory','gearInstances','equipment','skills','proficiency','hotbar','traits','economyModel','enchantAI','townVisit','enchantLedger','lastJunkSale','clanId','clanGoldContributed','clanPvpPoints','clanEpicRewards','clanDisplacedEpics','clanTransferPending','recentlyUnequippedJewelry','clanOfficerId','pvpPoints','pvpKills','mobKills','totalKills','kills','deaths','clanDeaths','deathPain','painAt','clanAt','loyaltyAt','friendAt','joinClanEvents','autoTargetMode','safeFarm','restoreMana','awaitingClass','eliminated','clanHistory','levelReachedAt','retireAt','pendingSongDeath','puppetXpRemainder','dungeonFloor','dungeonAttempts','dungeonUpgrades','bardServices','bardAutoWind','bardWindSource'];
+const ACTOR_PROGRESS=['id','name','customName','type','gender','isPlayer','createdAt','level','xp','maxLevelAt','maxLevelOrder','coins','auctionBank','inventory','gearInstances','equipment','skills','proficiency','hotbar','traits','economyModel','enchantAI','townVisit','enchantLedger','lastJunkSale','clanId','clanGoldContributed','clanPvpPoints','clanEpicRewards','clanDisplacedEpics','clanTransferPending','recentlyUnequippedJewelry','clanOfficerId','clanJuniorOfficerId','pvpPoints','pvpKills','mobKills','totalKills','kills','deaths','clanDeaths','deathPain','painAt','clanAt','loyaltyAt','friendAt','joinClanEvents','autoTargetMode','safeFarm','restoreMana','awaitingClass','eliminated','clanHistory','levelReachedAt','retireAt','pendingSongDeath','puppetXpRemainder','dungeonFloor','dungeonAttempts','dungeonUpgrades','bardServices','bardAutoWind','bardWindSource'];
 const WORLD_PROGRESS=['mastery','tutorial','walletVersion','time','spawnAt','nextBot','nextClan','nextListing','nextItem','clans','market','clanGoldBankOnly','marketCleanupAt','marketExpiryCheckAt','epicHistory','epicInheritance','epicHistoryStartedAt','nextEpicRecord','nextMaxLevelOrder','townRoamerLimit','worldSettings','worldJournal','botDeaths','pendingRebirths','retiredBots','agingCheckAt','alliances'];
 const pick=(value,keys)=>Object.fromEntries(keys.filter(k=>value[k]!==undefined).map(k=>[k,value[k]]));
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
@@ -43,6 +43,8 @@ function validLedgerEntry(entry){
  if(!object(entry)||!number(entry.at))return false;
  if(entry.kind==='enhancement')return Object.hasOwn(CLAN_ENHANCEMENTS,entry.id)&&integer(entry.rank)&&entry.rank>0&&integer(entry.cost)&&typeof entry.automatic==='boolean';
  if(entry.kind==='auction'||entry.kind==='deposit')return typeof entry.item==='string';
+ if(entry.kind==='juniorAppointment'||entry.kind==='juniorLoyalty')return typeof entry.actorId==='string'&&typeof entry.actorName==='string'&&integer(entry.cost)&&entry.cost>0&&
+  (entry.kind==='juniorAppointment'?typeof entry.payerId==='string'&&typeof entry.payerName==='string':typeof entry.stayed==='boolean'&&Number.isSafeInteger(entry.balance));
  if(entry.kind==='recruitment')return integer(entry.amount)&&integer(entry.level)&&typeof entry.actorId==='string'&&typeof entry.actorName==='string'&&
   (entry.replacedId==null||typeof entry.replacedId==='string')&&(entry.replacedName==null||typeof entry.replacedName==='string')&&
   (entry.recruiterId==null||typeof entry.recruiterId==='string'&&typeof entry.recruiterName==='string'&&
@@ -62,7 +64,8 @@ function validLedgerEntry(entry){
 }
 function validLedger(ledger){
  return object(ledger)&&['startedAt','openingGold','tax','auction','paid'].every(k=>number(ledger[k]))&&
-   ['openingBank','bankIncome','recruitmentPaid','enhancementsPaid','inheritance','event'].every(k=>ledger[k]==null||integer(ledger[k]))&&
+    (ledger.openingBank==null||Number.isSafeInteger(ledger.openingBank))&&
+    ['bankIncome','recruitmentPaid','enhancementsPaid','juniorOfficerUpkeep','inheritance','event'].every(k=>ledger[k]==null||integer(ledger[k]))&&
   Array.isArray(ledger.entries)&&ledger.entries.every(validLedgerEntry);
 }
 export function exportWorld(sim,{chosen=true,language,now=new Date().toISOString(),snapshot=sim.snapshot()}={}){
@@ -218,7 +221,7 @@ export function inspectWorldTransfer(file){
   if(!validClanEnhancements(c?.enhancements))fail(localize("world-transfer.invalid-clan-data"));
   if(!object(c)||!integer(c.id)||clans.has(c.id)||typeof c.name!=='string')fail(localize("world-transfer.invalid-clan-data"));
   if(c.recruitmentStage!=null&&![1,2,3].includes(c.recruitmentStage))fail(localize("world-transfer.invalid-clan-data"));
-  if(c.bank!=null&&!integer(c.bank))fail((localize("world-transfer.invalid-clan-bank") + " ")+c.name);
+  if(c.bank!=null&&!Number.isSafeInteger(c.bank))fail((localize("world-transfer.invalid-clan-bank") + " ")+c.name);
   if(c.ledger!=null&&!validLedger(c.ledger))fail((localize("world-transfer.invalid-clan-ledger-data") + " ")+c.name);
   clans.add(c.id);
  }
@@ -243,6 +246,7 @@ export function inspectWorldTransfer(file){
   if(a.retireAt!=null&&(!number(a.retireAt)||a.isPlayer)||a.levelReachedAt!=null&&!number(a.levelReachedAt))fail((localize("world-transfer.invalid-character-time") + " ")+a.id);
   if(a.clanHistory!=null&&!validClanHistory(a.clanHistory))fail((localize("world-transfer.invalid-clan-history") + " ")+a.id);
   if(a.clanOfficerId!=null&&(!integer(a.clanOfficerId)||a.clanOfficerId!==a.clanId))fail((localize("world-transfer.invalid-officer-rank") + " ")+a.id);
+  if(a.clanJuniorOfficerId!=null&&(!integer(a.clanJuniorOfficerId)||a.clanJuniorOfficerId!==a.clanId||a.isPlayer||a.clanOfficerId===a.clanId||w.clans.some(c=>c.leader===a.id)))fail(localize('junior-officers.invalid-save')+' '+a.id);
   if(a.clanEpicRewards!=null&&(!object(a.clanEpicRewards)||Object.entries(a.clanEpicRewards).some(([id,clan])=>!ITEMS[id]?.epic||!epicCopies(a,id)||!integer(clan)||clan!==a.clanId)))fail((localize("world-transfer.invalid-clan-reward") + " ")+a.id);
   if(a.clanDisplacedEpics!=null&&(a.isPlayer||!Array.isArray(a.clanDisplacedEpics)||a.clanDisplacedEpics.some(id=>typeof id!=='string')))fail(localize("world-transfer.invalid-epic-transfer-data"));
   if(a.recentlyUnequippedJewelry!=null&&(!a.isPlayer||!object(a.recentlyUnequippedJewelry)||Object.entries(a.recentlyUnequippedJewelry).some(([slot,id])=>!/^(ring[12]|ear[12]|amulet)$/.test(slot)||typeof id!=='string')))fail(localize("world-transfer.invalid-unequipped-jewelry-data"));

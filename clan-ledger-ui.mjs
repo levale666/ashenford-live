@@ -36,7 +36,8 @@ export function clanLedgerMarkup(clan,{funds,page,clock,button,actorName,legacy=
   [localize("clan-ledger-ui.current-treasury"),clan.gold],[localize("clan-ledger-ui.member-savings"),funds],[localize("clan-ledger-ui.opening-treasury-balance"),ledger?.openingGold],
   [localize("clan-ledger-ui.total-receipts"),(ledger?.tax||0)+(ledger?.auction||0)+(ledger?.inheritance||0)+(ledger?.event||0)],[localize("clan-ledger-ui.loot-taxes"),ledger?.tax],[localize("clan-ledger-ui.golden-eggs"),ledger?.event],[localize("clan-ledger-ui.epic-payments"),ledger?.auction],[localize("clan-ledger-ui.payouts-to-lower-level-members"),ledger?.paid],
   [localize("app.clan-bank-2"),clan.bank],[localize("clan-ledger-ui.bank-deposits"),ledger?.bankIncome],[localize("clan-ledger-ui.recruitment-paid-from-bank"),ledger?.recruitmentPaid],
-  [localize('clan-enhancements.expenses'),ledger?.enhancementsPaid]
+  [localize('clan-enhancements.expenses'),ledger?.enhancementsPaid],
+  [localize('junior-officers.upkeep-total'),ledger?.juniorOfficerUpkeep]
  ];
  let html=("<p class=\"muted\">" + localize("clan-ledger-ui.treasury-tracked-from") + " ")+clock(ledger?.startedAt||0)+(" " + localize("clan-ledger-ui.world-time-member-savings-include-their") + "</p><dl class=\"clan-ledger-totals\">")+summaries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+gold(value)+'</dd></div>').join('')+'</dl>';
  if(ledger?.partialHistory)html+=("<p class=\"notification\">" + localize("clan-ledger-ui.past-auctions-are-shown-from-saved") + "</p>");
@@ -56,6 +57,10 @@ export function clanLedgerMarkup(clan,{funds,page,clock,button,actorName,legacy=
    row=("<strong>" + localize("clan-ledger-ui.treasury-payout") + " ")+gold(e.amount)+'</strong><p>'+gold(e.share)+(" " + localize("clan-ledger-ui.per-member") + " ")+e.members.length+(" " + localize("clan-ledger-ui.recipients-remaining") + " ")+gold(e.balance)+'</p><details data-disclosure="dividend-'+i+("\"><summary>" + localize("clan-ledger-ui.recipients") + "</summary><div class=\"ledger-recipients\">")+e.members.map(a=>actor(a.id,a.name)).join('')+'</div></details>';
   }else if(e.kind==='enhancement'){
    row='<strong>'+esc(localize('clan-enhancements.paid'))+' · '+gold(e.cost)+'</strong><p>'+esc(localize(['clan-enhancements',e.id,'name'].join('.')))+' · '+e.rank+'</p>';
+  }else if(e.kind==='juniorAppointment'){
+   row='<strong>'+esc(localize('junior-officers.appointment-log'))+' · '+gold(e.cost)+'</strong><p>'+actor(e.actorId,e.actorName)+'</p><p>'+esc(localize('junior-officers.payer'))+' · '+actor(e.payerId,e.payerName)+'</p>';
+  }else if(e.kind==='juniorLoyalty'){
+   row='<strong>'+esc(localize('junior-officers.check-log'))+' · −'+gold(e.cost)+'</strong><p>'+actor(e.actorId,e.actorName)+' · '+esc(localize(e.stayed?'junior-officers.stayed':'junior-officers.left'))+'</p><p>'+esc(localize('junior-officers.bank-balance'))+' · '+gold(e.balance)+'</p>';
   }else if(e.kind==='recruitment'){
    row=("<strong>" + localize("clan-ledger-ui.recruitment-auction") + " ")+gold(e.amount)+'</strong><p>'+actor(e.actorId,e.actorName)+' ['+e.level+localize("clan-ledger-ui.joined-the-clan-and-received-the")+(e.replacedId?(" " + localize("clan-ledger-ui.replaced") + " ")+actor(e.replacedId,e.replacedName):'')+'</p>';
    if(e.recruiterId)row+=("<p>" + localize("clan-ledger-ui.invited-by") + " ")+actor(e.recruiterId,e.recruiterName)+(" " + localize("clan-ledger-ui.bank") + " ")+gold(e.bankContribution)+(" " + localize("clan-ledger-ui.personal-contribution") + " ")+gold(e.playerContribution)+'</p>';
