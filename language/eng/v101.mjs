@@ -21,7 +21,7 @@ export default {
  "clan-enhancements.fewerEnemies.name": "Dungeon Reconnaissance",
  "clan-enhancements.fewerEnemies.description": "Fewer ordinary enemies by room: {rooms}. Each rank improves the next room in sequence. The boss remains.",
  "clan-enhancements.dungeonRewards.name": "Treasures of the Depths",
- "clan-enhancements.dungeonRewards.description": "Add {xp}% XP and {coins}% coins to any floor’s reward multipliers. +10% and +5% per rank.",
+ "clan-enhancements.dungeonRewards.description": "Increases any floor’s final rewards by {xp}% XP and {coins}% coins. +10% XP and +5% coins per rank.",
  "clan-enhancements.weakerEnemies.name": "Frailty of the Depths",
  "clan-enhancements.weakerEnemies.description": "After floor scaling, monsters and bosses have −{hp}% HP, −{attack}% attack and −{defense}% defense. Per rank: −4%, −2%, −1%.",
  "clan-enhancements.clericDuration.name": "Cleric’s Blessing",

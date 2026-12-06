@@ -27,10 +27,11 @@ export const dungeonFloorOf=actor=>Math.max(1,actor?.dungeonFloor||1);
 export function dungeonMobStats(type,floor,clan){
  const weak=clanEnhancementRank(clan,'weakerEnemies'),rewards=clanEnhancementRank(clan,'dungeonRewards');
  return Object.fromEntries(Object.entries(baseline[type]).map(([key,value])=>{
-  const rate=floorRates[key]**(floor-1)+(key==='xp'?.1*rewards:key==='coins'?.05*rewards:0);
+  const rate=floorRates[key]**(floor-1);
   const scaled=Math.min(Number.MAX_SAFE_INTEGER,Math.round(value*rate));
+  const rewardMultiplier=key==='xp'?1+.1*rewards:key==='coins'?1+.05*rewards:1;
   const reduction=key==='hp'?.04*weak:key==='attack'?.02*weak:key==='defense'?.01*weak:0;
-  return [key,Math.max(1,Math.round(scaled*(1-reduction)))];
+  return [key,Math.max(1,Math.min(Number.MAX_SAFE_INTEGER,Math.round(scaled*(1-reduction)*rewardMultiplier)))];
  }));
 }
 

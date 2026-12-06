@@ -21,7 +21,7 @@ export default {
  "clan-enhancements.fewerEnemies.name": "Разведка подземелья",
  "clan-enhancements.fewerEnemies.description": "Меньше обычных противников по комнатам: {rooms}. Каждый уровень усиливает следующую комнату по кругу. Босс остаётся.",
  "clan-enhancements.dungeonRewards.name": "Сокровища глубин",
- "clan-enhancements.dungeonRewards.description": "К множителям наград любого этажа добавляются {xp}% опыта и {coins}% монет. +10% и +5% за уровень.",
+ "clan-enhancements.dungeonRewards.description": "Увеличивает итоговую награду любого этажа на {xp}% опыта и {coins}% монет. +10% опыта и +5% монет за уровень.",
  "clan-enhancements.weakerEnemies.name": "Уязвимость глубин",
  "clan-enhancements.weakerEnemies.description": "Уже усиленные монстры и боссы: HP −{hp}%, атака −{attack}%, защита −{defense}%. За уровень: −4%, −2%, −1%.",
  "clan-enhancements.clericDuration.name": "Благословение клериков",
