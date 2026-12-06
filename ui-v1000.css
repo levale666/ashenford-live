@@ -4,7 +4,10 @@
 .cycle-eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:11px;color:#ccba83;font-weight:600}
 .cycle-scale{color:#bec9b3;font-size:14px;text-align:right}.world-cycle .cycle-intro{color:#c4cfba;margin:14px 0;font-size:16px}
 .cycle-total{display:flex;align-items:center;gap:20px;margin:20px 0 16px;color:#e9d39b;font-size:14px}
-.cycle-total progress{width:110px;height:7px;accent-color:#d4bc7c;flex:1;max-width:220px}
+.cycle-total progress{width:110px;height:7px;accent-color:#d4bc7c;flex:1;max-width:220px;appearance:none;-webkit-appearance:none;border:0;border-radius:4px;overflow:hidden;background:#0e1b15}
+.cycle-total progress::-webkit-progress-bar{background:#0e1b15;border-radius:4px}
+.cycle-total progress::-webkit-progress-value{background:#d4bc7c;border-radius:4px}
+.cycle-total progress::-moz-progress-bar{background:#d4bc7c;border-radius:4px}
 .cycle-chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:0}
 .cycle-chapter{min-width:0;padding:16px 14px;border:1px solid #72826a80;border-radius:5px;background:#14231c}
 .cycle-chapter[data-status=future]{background:#15221c;color:#b6c0ae}.cycle-chapter[data-status=future] .cycle-boss .item-icon{opacity:.6}

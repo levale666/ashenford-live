@@ -177,11 +177,11 @@ let extraSlotsOpen;try{const saved=localStorage.getItem('ashenford-extra-hotbar'
 let clanLedgerId=null,clanLedgerPage=0,clanLedgerReturn=null,clanLedgerLegacy=false;
 let ratingReturn=null,mapSelectedActor=null,pendingGender=null;
 function captureRatingReturn(inspectedId){
- const dialog=$('panelDialog'),top=dialog.getBoundingClientRect().top,row=[...$('panelBody').querySelectorAll('[data-rating-actor]')].find(el=>el.getBoundingClientRect().bottom>top+15);
+ const dialog=$('panelBody'),top=dialog.getBoundingClientRect().top,row=[...$('panelBody').querySelectorAll('[data-rating-actor]')].find(el=>el.getBoundingClientRect().bottom>top+15);
  ratingReturn={kind:ratingKind,scroll:dialog.scrollTop,anchorId:row?.dataset.ratingActor,offset:row?row.getBoundingClientRect().top-top:0,inspectedId};
 }
 function returnToRatings(){
- const saved=ratingReturn;if(!saved)return;ratingReturn=null;ratingKind=saved.kind;ratings();const dialog=$('panelDialog');dialog.scrollTop=saved.scroll;
+ const saved=ratingReturn;if(!saved)return;ratingReturn=null;ratingKind=saved.kind;ratings();const dialog=$('panelBody');dialog.scrollTop=saved.scroll;
  const row=[...$('panelBody').querySelectorAll('[data-rating-actor]')].find(el=>el.dataset.ratingActor===saved.anchorId);
  if(row)dialog.scrollTop+=row.getBoundingClientRect().top-dialog.getBoundingClientRect().top-saved.offset;
  const inspected=[...$('panelBody').querySelectorAll('[data-do="inspect"]')].find(b=>b.dataset.value===saved.inspectedId);inspected?.focus({preventScroll:true});
@@ -599,7 +599,7 @@ async function resetWorld(){
 }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.closest('dialog')));
 let liveSignature='',masteryViewed=null;
-function panel(title,eyebrow,html){if(panelMode!=='mastery'&&finishMasteryPanel())save();const samePanel=$('panelDialog').open&&$('panelTitle').textContent===title;const disclosure=samePanel?[...$('panelBody').querySelectorAll('details')].map((el,i)=>[el.dataset.disclosure||el.className||String(i),el.open]):[];$('panelDialog').classList.toggle('smith-panel',panelMode==='smith');$('panelDialog').classList.toggle('training-panel',panelMode==='training');$('smithWallet').hidden=!['smith','training','market'].includes(panelMode);setText($('smithWallet'),'◉ '+sim.player.coins+(" " + localize("app.coins")));$('panelDialog').classList.toggle('inventory-panel',panelMode==='inventory');$('panelDialog').classList.toggle('event-panel',panelMode==='event');$('panelDialog').classList.toggle('ratings-panel',panelMode==='ratings');$('panelDialog').classList.toggle('clans-panel',panelMode==='clans');$('panelDialog').classList.toggle('tournament-panel',panelMode==='tournament');const informationOnly=['mastery','event','ratings','clans','clanLedger','clanAction','inventory','atlas','tournament','smith','training','market','dungeon'].includes(panelMode)||panelMode==='server'&&['journal','tournaments','alliances','events','dungeons','transfer','speed'].includes(worldTab);$('panelBack').hidden=!(panelMode==='clanAction'||panelMode==='clanLedger'||panelMode==='inventory'&&(inspectionReturn||ratingReturn));$('panelDialog').classList.toggle('atlas-panel',panelMode==='atlas');$('panelDialog').classList.toggle('help-panel',panelMode==='help');$('panelWallet').hidden=informationOnly||panelMode==='help';$('panelWorldStatus').hidden=informationOnly;$('panelTitle').textContent=title;$('panelEyebrow').textContent=eyebrow;if(samePanel&&['mastery','ratings','clans','clanLedger','server','inventory','event','atlas','tournament','smith','skills','training','market','dungeon'].includes(panelMode))patchHTML($('panelBody'),html);else $('panelBody').innerHTML=html;[...$('panelBody').querySelectorAll('details')].forEach((el,i)=>{const saved=disclosure.find(([key])=>key===(el.dataset.disclosure||el.className||String(i)));if(saved)el.open=saved[1];});if(!samePanel)$('panelDialog').scrollTop=0;$('panelWallet').textContent='◉ '+sim.player.coins+(" " + localize("app.coins"));liveSignature=panelSignature();if(!$('panelDialog').open)open('panelDialog');}
+function panel(title,eyebrow,html){if(panelMode!=='mastery'&&finishMasteryPanel())save();const samePanel=$('panelDialog').open&&$('panelTitle').textContent===title;const disclosure=samePanel?[...$('panelBody').querySelectorAll('details')].map((el,i)=>[el.dataset.disclosure||el.className||String(i),el.open]):[];$('panelDialog').classList.toggle('smith-panel',panelMode==='smith');$('panelDialog').classList.toggle('training-panel',panelMode==='training');$('smithWallet').hidden=!['smith','training','market'].includes(panelMode);setText($('smithWallet'),'◉ '+sim.player.coins+(" " + localize("app.coins")));$('panelDialog').classList.toggle('inventory-panel',panelMode==='inventory');$('panelDialog').classList.toggle('event-panel',panelMode==='event');$('panelDialog').classList.toggle('ratings-panel',panelMode==='ratings');$('panelDialog').classList.toggle('clans-panel',panelMode==='clans');$('panelDialog').classList.toggle('tournament-panel',panelMode==='tournament');const informationOnly=['mastery','event','ratings','clans','clanLedger','clanAction','inventory','atlas','tournament','smith','training','market','dungeon'].includes(panelMode)||panelMode==='server'&&['journal','tournaments','alliances','events','dungeons','transfer','speed'].includes(worldTab);$('panelBack').hidden=!(panelMode==='clanAction'||panelMode==='clanLedger'||panelMode==='inventory'&&(inspectionReturn||ratingReturn));$('panelDialog').classList.toggle('atlas-panel',panelMode==='atlas');$('panelDialog').classList.toggle('help-panel',panelMode==='help');$('panelWallet').hidden=informationOnly||panelMode==='help';$('panelWorldStatus').hidden=informationOnly;$('panelTitle').textContent=title;$('panelEyebrow').textContent=eyebrow;if(samePanel&&['mastery','ratings','clans','clanLedger','server','inventory','event','atlas','tournament','smith','skills','training','market','dungeon'].includes(panelMode))patchHTML($('panelBody'),html);else $('panelBody').innerHTML=html;[...$('panelBody').querySelectorAll('details')].forEach((el,i)=>{const saved=disclosure.find(([key])=>key===(el.dataset.disclosure||el.className||String(i)));if(saved)el.open=saved[1];});if(!samePanel)$('panelBody').scrollTop=0;$('panelWallet').textContent='◉ '+sim.player.coins+(" " + localize("app.coins"));liveSignature=panelSignature();if(!$('panelDialog').open)open('panelDialog');}
 const itemPercentBonuses=i=>[i.attackBonus?localize("app.attack")+Math.round(i.attackBonus*100)+'%':'',i.defenseBonus?localize("app.defense")+Math.round(i.defenseBonus*100)+'%':'',i.hpPercent?'HP +'+Math.round(i.hpPercent*100)+'%':'',i.mpPercent?'MP +'+Math.round(i.mpPercent*100)+'%':'',i.attackSpeedBonus?localize("app.attack-speed")+Math.round(i.attackSpeedBonus*100)+'%':''].filter(Boolean).join(' · ');
 const itemDetail=i=>[i.slot?SLOTS[i.slot]||{ring:localize("app.ring"),ear:localize("app.earring")}[i.slot]||i.slot:'',i.attack?(localize("app.attack-2") + " ")+Number(i.attack.toFixed(1)):'',i.defense?(localize("app.defense-2") + " ")+Number(i.defense.toFixed(1)):'',i.hpBonus?'HP +'+i.hpBonus:'',i.mpBonus?'MP +'+i.mpBonus:'',itemPercentBonuses(i),i.grade!==undefined?GRADES[i.grade]:'',i.epicTier?(localize("app.epic") + " ")+(i.epicTier===2?'II':'I'):'',i.starter?localize("app.training-item-sells-for-1-coin"):'',itemSetDescription(i)].filter(Boolean).join(' · ');
 const equippedDetail=i=>[i.attack?(localize("app.attack-2") + " ")+Number(i.attack.toFixed(1)):'',i.defense?(localize("app.defense-2") + " ")+Number(i.defense.toFixed(1)):'',i.hpBonus?'HP +'+i.hpBonus:'',i.mpBonus?'MP +'+i.mpBonus:'',itemPercentBonuses(i)].filter(Boolean).join(' · ');
@@ -673,7 +673,7 @@ function inspect(a=sim.player){
 function captureInspectionReturn(id){
  if(panelMode==='ratings'){captureRatingReturn(id);inspectionReturn={kind:'ratings'};}
  else if(panelMode==='clans'||panelMode==='clanLedger')inspectionReturn=captureClanPanel();
- else if(panelMode==='tournament')inspectionReturn={kind:'tournament',scroll:$('panelDialog').scrollTop};
+ else if(panelMode==='tournament')inspectionReturn={kind:'tournament',scroll:$('panelBody').scrollTop};
  else if(panelMode==='dungeon')inspectionReturn={...captureClanPanel(),tab:dungeonTab};
  else if(panelMode==='server')inspectionReturn={...captureClanPanel(),tab:worldTab};
  else if(panelMode!=='inventory'){inspectionReturn=null;ratingReturn=null;}
@@ -688,14 +688,14 @@ function inspectActorButton(button,fromJournalHud=false){
  inspect(actor);
 }
 function captureClanPanel(){
- return{kind:panelMode,scroll:$('panelDialog').scrollTop,details:[...$('panelBody').querySelectorAll('details')].map(el=>[el.dataset.disclosure,el.open])};
+ return{kind:panelMode,scroll:$('panelBody').scrollTop,details:[...$('panelBody').querySelectorAll('details')].map(el=>[el.dataset.disclosure,el.open])};
 }
 function restoreClanPanel(saved){
  if(saved?.kind==='clanLedger')clanLedgerPanel();else clans();
  if(!saved)return;
  const disclosures=new Map(saved.details);
  for(const el of $('panelBody').querySelectorAll('details'))if(disclosures.has(el.dataset.disclosure))el.open=disclosures.get(el.dataset.disclosure);
- $('panelDialog').scrollTop=saved.scroll;
+ $('panelBody').scrollTop=saved.scroll;
 }
 function returnFromInspection(){
  if(panelMode==='clanAction'){closeClanAction();return;}
@@ -704,13 +704,13 @@ function returnFromInspection(){
  if(saved?.kind==='ratings'||ratingReturn){returnToRatings();return;}
  if(saved?.kind==='journalHud'){close($('panelDialog'));return;}
  if(saved?.kind==='clans'||saved?.kind==='clanLedger')restoreClanPanel(saved);
- else if(saved?.kind==='tournament'){tournamentPanel();$('panelDialog').scrollTop=saved.scroll;}
+ else if(saved?.kind==='tournament'){tournamentPanel();$('panelBody').scrollTop=saved.scroll;}
  else if(saved?.kind==='server'||saved?.kind==='dungeon'){
   if(saved.kind==='dungeon'){dungeonTab=saved.tab;dungeonPanel();}
   else{worldTab=saved.tab;server();}
   const disclosures=new Map(saved.details);
   for(const el of $('panelBody').querySelectorAll('details'))if(disclosures.has(el.dataset.disclosure))el.open=disclosures.get(el.dataset.disclosure);
-  $('panelDialog').scrollTop=saved.scroll;
+  $('panelBody').scrollTop=saved.scroll;
  }
 }
 function atlas(){panelMode='atlas';panel(localize("app.world-atlas"),localize("app.areas-and-routes"),worldMapMarkup(sim));}
@@ -815,7 +815,7 @@ function marketPanel(){
   }else html+='<p class="notification">'+(buying?localize("app.no-suitable-upgrades-in-this-category"):localize("app.you-have-no-listings-in-this"))+'</p>';
  }
  panel(SHOPS.market,localize("app.travelers-market"),html);
- if(opening)$('panelDialog').scrollTop=0;
+ if(opening)$('panelBody').scrollTop=0;
 }
 function smithPanel(){
  panelMode='smith';
@@ -887,7 +887,7 @@ function dungeonAction(action,value){
  else if(action==='dungeonTravel')ok=requestDungeonTravel(sim,value==='1');
  if(!ok)toast(localize("app.action-unavailable-the-party-or-entrance"));
  else if(action==='dungeonLaunch'||(action==='dungeonTravel'&&value==='1')){pendingNpc=null;close($('panelDialog'));}
- else if(action==='dungeonJoin'){setDungeonTab('own');$('panelDialog').scrollTop=0;}
+ else if(action==='dungeonJoin'){setDungeonTab('own');$('panelBody').scrollTop=0;}
  if($('panelDialog').open)refreshPanel();
  updateUI();
  if(ok)save();
@@ -1022,7 +1022,7 @@ function clanMemberBadges(member,clan,mage,priestess,bard,compact=false){
 const clanBidAmount=n=>Number(n||0).toLocaleString(localeTag())+' ◉';
 function closeClanAction(){
  const {actor,scroll}=clanAction;clanAction=null;
- panelMode='inventory';inspect(actor);$('panelDialog').scrollTop=scroll;
+ panelMode='inventory';inspect(actor);$('panelBody').scrollTop=scroll;
 }
 function clanActionPanel(refresh=false){
  const {actor,kind}=clanAction,clan=sim.clans.find(c=>c.id===sim.player.clanId);
@@ -1522,7 +1522,7 @@ $('panelBody').addEventListener('click',e=>{
   const id=sim.mastery.pinned===v?null:v;
   if(masteryPin(sim,id)){if(id){guideMode='mastery';displaySettings.showMasteryTracker=true;storeDisplaySettings();}masteryPanel();syncTutorial(tournamentLocked(sim));save();}return;
  }
- if(action==='dungeonTab'){setDungeonTab(v);refreshPanel();$('panelDialog').scrollTop=0;return;}
+ if(action==='dungeonTab'){setDungeonTab(v);refreshPanel();$('panelBody').scrollTop=0;return;}
  if(action==='inspectTab'){inspectTab=['stats','clans','upgrades'].includes(v)?v:'equipment';inspect(panelActor);return;}
  if(action==='atlasTravel'){
   const blocked=atlasTravelReason(sim,v);
@@ -1538,10 +1538,10 @@ $('panelBody').addEventListener('click',e=>{
  if(action==='worldTab'){warpConfirmed=false;worldTab=['journal','epics','tournaments','events','dungeons','alliances','transfer','speed'].includes(v)?v:'world';if(worldTab==='journal')journalPage=0;if(worldTab==='tournaments')historyTournamentCycle=null;if(worldTab==='alliances')allianceTab='overview';server();return;}
  if(action==='worldLocationToggle'||action==='worldLocationRefresh'){updateWorldLocationRoster(b,action==='worldLocationRefresh');return;}
  if(action==='epicTab'){epicTab=v==='inheritance'?'inheritance':'awards';epicPage=0;server();return;}
- if(action==='allianceTab'){allianceTab=v==='settings'?'settings':'overview';server();$('panelDialog').scrollTop=0;return;}
- if(action==='epicPage'){epicPage=+v;server();$('panelDialog').scrollTop=0;return;}
- if(action==='historyTournament'){historyTournamentCycle=v?Number(v):null;worldTab='tournaments';server();$('panelDialog').scrollTop=0;return;}
- if(action==='journalPage'){journalPage=+v;worldJournalPanel();$('panelDialog').scrollTop=0;return;}
+ if(action==='allianceTab'){allianceTab=v==='settings'?'settings':'overview';server();$('panelBody').scrollTop=0;return;}
+ if(action==='epicPage'){epicPage=+v;server();$('panelBody').scrollTop=0;return;}
+ if(action==='historyTournament'){historyTournamentCycle=v?Number(v):null;worldTab='tournaments';server();$('panelBody').scrollTop=0;return;}
+ if(action==='journalPage'){journalPage=+v;worldJournalPanel();$('panelBody').scrollTop=0;return;}
  if(action==='observe'){
   if(sim.observe(v)){close($('panelDialog'));selected=null;renderer.selected=null;updateUI();}
   else if(b.closest('.world-location-roster'))toast(localize("app.world-location-observe-unavailable"));
@@ -1551,8 +1551,8 @@ $('panelBody').addEventListener('click',e=>{
  if(action==='event'){spiderEventPanel();return;}if(action==='eventClan'){clans();const details=$('panelBody').querySelector('[data-disclosure="clan-'+v+'"]');if(details){details.open=true;details.closest('.tile').scrollIntoView({block:'start'});}return;}
  if(action==='ratingExport'){try{const data=ratingExport(sim,ratingKind);downloadFile(JSON.stringify(data,null,2),'ashenford-'+data.version+'-rating-'+ratingKind+'-'+Math.floor(sim.time)+'.json');}catch(e){const entry=diagnose('rating-export',e);toast(localize("app.export")+entry.id+' · '+entry.name+']: '+entry.message);}return;}
  if(action==='clanLedger'){clanLedgerReturn=captureClanPanel();clanLedgerId=+v;clanLedgerPage=0;clanLedgerLegacy=false;clanLedgerPanel();return;}
- if(action==='clanLedgerLegacy'){clanLedgerLegacy=v==='1';clanLedgerPage=0;clanLedgerPanel();$('panelDialog').scrollTop=0;return;}
- if(action==='clanLedgerPage'){clanLedgerPage=+v;clanLedgerPanel();$('panelDialog').scrollTop=0;return;}
+ if(action==='clanLedgerLegacy'){clanLedgerLegacy=v==='1';clanLedgerPage=0;clanLedgerPanel();$('panelBody').scrollTop=0;return;}
+ if(action==='clanLedgerPage'){clanLedgerPage=+v;clanLedgerPanel();$('panelBody').scrollTop=0;return;}
  if(action==='ratingsBack'){returnToRatings();return;}
  if(action==='flyCity'){
   if(heroOutOfPlay(sim))return;
@@ -1573,14 +1573,14 @@ $('panelBody').addEventListener('click',e=>{
   if(action==='marketCategory')marketCategory=v;
   if(action==='marketTab')marketTab=v;
   marketPage=action==='marketPage'?Number(v):0;
-  marketPanel();$('panelDialog').scrollTop=0;return;
+  marketPanel();$('panelBody').scrollTop=0;return;
  }
  if(heroOutOfPlay(sim))return;
  if(action.startsWith('dungeon')){dungeonAction(action,v);return;}
  if(action==='clanHireOpen'||action==='clanKickOpen'){
   const actor=actorById(v);
   if(!actor||actor!==panelActor)return;
-  clanAction={kind:action==='clanHireOpen'?'hire':'kick',actor,paymentMode:'minimum',scroll:$('panelDialog').scrollTop};
+  clanAction={kind:action==='clanHireOpen'?'hire':'kick',actor,paymentMode:'minimum',scroll:$('panelBody').scrollTop};
   clanActionPanel();return;
  }
  if(action==='clanActionCancel'){closeClanAction();return;}
@@ -1644,7 +1644,7 @@ $('panelBody').addEventListener('click',e=>{
    if(!offer){ok=false;reason=lot?localize("app.this-listing-no-longer-improves-your"):localize("app.another-traveler-already-bought-this-listing");break;}
    reason=sim.purchaseReason(a,lot.item,lot.price,offer.item);
    ok=sim.buyListing(a,lot.id);
-   if(ok){marketPage=0;$('panelDialog').scrollTop=0;}
+   if(ok){marketPage=0;$('panelBody').scrollTop=0;}
    break;
   }
   case'clanCreate':reason=sim.clanCreationReason(a);ok=sim.createClan(a,$('clanName').value);break;
@@ -2303,8 +2303,8 @@ function livePanels(dt){
  if(panelSignature()===liveSignature)return;
  const focused=document.activeElement;
  if(focused?.matches('input,select,textarea'))return;
- const scroll=$('panelDialog').scrollTop,act=focused?.dataset?.do,value=focused?.dataset?.value;
- refreshPanel();$('panelDialog').scrollTop=scroll;
+ const scroll=$('panelBody').scrollTop,act=focused?.dataset?.do,value=focused?.dataset?.value;
+ refreshPanel();$('panelBody').scrollTop=scroll;
  if(act)[...$('panelBody').querySelectorAll('[data-do]')].find(b=>b.dataset.do===act&&b.dataset.value===value)?.focus({preventScroll:true});
 }
 function updateWorldWakeups(){
