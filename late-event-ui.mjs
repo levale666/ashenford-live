@@ -40,15 +40,15 @@ export function lateEventMarkup(sim,{button,bossMeter,routeReason}){
   const boss=sim.allMobs.find(m=>m.mapId===map&&m.alive&&MOB_TYPES[m.type].boss);
   html+='<h3>'+esc(boss?.name||names[e.phase])+'</h3><p class="notification">'+esc(terrain.name)+' · '+(terrain.pvp?'PvP':'PvE')+
    (" " + localize("late-event-ui.until-spiders-start") + " ")+effectTime(sim.spiderEvent.nextAt-sim.time)+'</p>';
-  if(e.phase==='eggs')html+=("<p>" + localize("late-event-ui.until-the-stag-beetle-appears") + " ")+effectTime(e.eggEndsAt-sim.time)+("<br>" + localize("late-event-ui.beetles-killed") + " ")+e.kills+
+  if(e.phase==='eggs')html+=("<p>" + localize("late-event-ui.until-the-stag-beetle-appears") + " ")+effectTime(e.eggEndsAt-sim.time)+("<br>" + localize("late-event-ui.beetles-killed") + " ")+esc(e.kills)+
    (" " + localize("late-event-ui.per-egg") + " ")+amounts.format(600*e.kills)+' ◉</p>';
-  if(e.phase==='shadowWave')html+=("<p>" + localize("late-event-ui.guards-remaining") + " ")+e.remaining+' / 100</p>';
+  if(e.phase==='shadowWave')html+=("<p>" + localize("late-event-ui.guards-remaining") + " ")+esc(e.remaining)+' / 100</p>';
   if(boss)html+=bossMeter(boss,e.damage);
   if(e.roster){
    const fighters=sim.allActors.filter(a=>a.mapId===map&&a.alive&&!a.journey);
    html+=("<h3>" + localize("late-event-ui.clans-in-the-arena") + "</h3><div class=\"event-clans\">")+e.roster.map(c=>{
     const count=fighters.filter(a=>a.clanId===c.clanId).length;
-    return '<div class="event-clan-row"><span class="clan-place">'+c.rank+'</span><div><strong>'+esc(c.name)+("</strong><span>" + localize("late-event-ui.alive") + " ")+count+'</span></div></div>';
+    return '<div class="event-clan-row"><span class="clan-place">'+esc(c.rank)+'</span><div><strong>'+esc(c.name)+("</strong><span>" + localize("late-event-ui.alive") + " ")+count+'</span></div></div>';
    }).join('')+'</div>';
    const witness=fighters.find(a=>!a.isPlayer);
    if(witness)html+='<p>'+button(localize("late-event-ui.spectate-battle"),'observe',witness.id)+'</p>';

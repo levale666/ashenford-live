@@ -74,6 +74,50 @@ export function exportWorld(sim,{chosen=true,language,now=new Date().toISOString
 }
 const validPoint=p=>object(p)&&Number.isFinite(p.x)&&Number.isFinite(p.y);
 const validMap=id=>typeof id==='string'&&Object.hasOwn(MAPS,id);
+const validTraits=traits=>object(traits)&&Object.values(traits).every(number);
+const validEventSelection=selection=>selection==null||object(selection)&&
+ (selection.scheme==null||typeof selection.scheme==='string')&&
+ (selection.pending==null||typeof selection.pending==='boolean')&&
+ ['votes','paid','pvpSpent'].every(k=>selection[k]==null||number(selection[k]));
+const validEventResult=result=>result==null||object(result)&&
+ ['at','until','bossMaxHp','damage'].every(k=>result[k]==null||number(result[k]))&&
+ (result.clanId==null||integer(result.clanId))&&
+ (result.clanName==null||typeof result.clanName==='string')&&
+ (result.actorId==null||typeof result.actorId==='string')&&
+ (result.actorName==null||typeof result.actorName==='string')&&
+ (result.allianceId==null||typeof result.allianceId==='string')&&
+ (result.item==null||typeof result.item==='string'&&Object.hasOwn(ITEMS,result.item))&&
+ (result.damageByAlliance==null||Array.isArray(result.damageByAlliance)&&
+  result.damageByAlliance.every(group=>object(group)&&typeof group.name==='string'&&number(group.damage)))&&
+ validEventSelection(result.selection);
+const validLateResult=result=>result==null||object(result)&&LATE_EVENTS.some(e=>e.id===result.kind)&&
+ (result.run==null||integer(result.run))&&(result.at==null||number(result.at))&&
+ (result.bossMaxHp==null||number(result.bossMaxHp))&&(result.kills==null||integer(result.kills))&&
+ (result.clanId==null||integer(result.clanId))&&(result.clanName==null||typeof result.clanName==='string')&&
+ (result.recipientId==null||typeof result.recipientId==='string')&&(result.recipientName==null||typeof result.recipientName==='string')&&
+ (result.reward==null||typeof result.reward==='string'&&Object.hasOwn(ITEMS,result.reward))&&
+ Array.isArray(result.scores)&&result.scores.every(row=>object(row)&&(row.name==null||typeof row.name==='string')&&number(row.damage));
+const validLateEvent=late=>late===null||object(late)&&LATE_EVENTS.some(e=>e.id===late.kind)&&
+ ['eggs','giantEgg','goldStag','shadowWave','lastClan','shadowKing','ellie'].includes(late.phase)&&
+ (late.run==null||integer(late.run))&&
+ (late.phase==='eggs'?integer(late.kills):late.kills==null||integer(late.kills))&&
+ (late.phase==='shadowWave'?integer(late.remaining):late.remaining==null||integer(late.remaining))&&
+ (late.eggEndsAt==null||number(late.eggEndsAt))&&
+ (late.bossMaxHp==null||number(late.bossMaxHp))&&
+ (late.winnerClanId==null||integer(late.winnerClanId))&&
+ (late.damage==null||object(late.damage)&&Object.values(late.damage).every(number))&&
+ (late.roster==null||Array.isArray(late.roster)&&late.roster.every(c=>object(c)&&
+  integer(c.clanId)&&typeof c.name==='string'&&integer(c.rank)));
+const validTournamentReward=reward=>object(reward)&&integer(reward.place)&&integer(reward.clanId)&&
+ typeof reward.item==='string'&&Object.hasOwn(ITEMS,reward.item)&&
+ (reward.clanName==null||typeof reward.clanName==='string')&&
+ (reward.actorId==null||typeof reward.actorId==='string')&&
+ (reward.actorName==null||typeof reward.actorName==='string')&&
+ validEventSelection(reward.selection);
+const validTournamentRound=round=>object(round)&&integer(round.number)&&(round.bye==null||integer(round.bye))&&
+ Array.isArray(round.matches)&&round.matches.every(match=>object(match)&&integer(match.left)&&integer(match.right)&&
+  (match.winner==null||integer(match.winner))&&
+  (match.appearances==null||Array.isArray(match.appearances)&&match.appearances.every(p=>p==null||object(p)&&integer(p.number)&&integer(p.total))));
 const validEntityState=a=>validPoint(a)&&typeof a.alive==='boolean'&&number(a.hp)&&number(a.maxHp)&&
  Array.isArray(a.path)&&a.path.every(validPoint)&&Array.isArray(a.contributors)&&
  a.contributors.every(entry=>Array.isArray(entry)&&entry.length===2);
@@ -106,13 +150,14 @@ function inspectLiveWorld(w,actorIds){
   if(!object(event)||!integer(event.cycle)||!phases.includes(event.phase))invalid();
  }
  if(!number(w.spiderEvent.nextAt)||!object(w.spiderEvent.damage)||!object(w.cryptEvent.damage)||!object(w.castleEvent.damage)||
+    !validEventResult(w.spiderEvent.result)||!validEventResult(w.cryptEvent.result)||!validEventResult(w.castleEvent.result)||
     !object(w.ghostHunt)||typeof w.ghostHunt.active!=='boolean'||
-    !object(w.lateEvents)||!Object.hasOwn(w.lateEvents,'event'))invalid();
- const late=w.lateEvents.event;
- if(late!==null&&(!object(late)||!LATE_EVENTS.some(e=>e.id===late.kind)||
-    !['eggs','giantEgg','goldStag','shadowWave','lastClan','shadowKing','ellie'].includes(late.phase)))invalid();
+    !object(w.lateEvents)||!Object.hasOwn(w.lateEvents,'event')||!validLateResult(w.lateEvents.lastResult))invalid();
+ if(!validLateEvent(w.lateEvents.event))invalid();
  const tournament=w.tournament;
- if(!Array.isArray(tournament.rounds)||!object(tournament.rosters)||!object(tournament.squads)||!number(tournament.elapsed))invalid();
+ if(!Array.isArray(tournament.rounds)||!tournament.rounds.every(validTournamentRound)||!object(tournament.rosters)||!object(tournament.squads)||!number(tournament.elapsed)||
+    tournament.rewards!=null&&(!Array.isArray(tournament.rewards)||!tournament.rewards.every(validTournamentReward))||
+    tournament.clanIds!=null&&(!Array.isArray(tournament.clanIds)||!tournament.clanIds.every(integer)))invalid();
  if(tournament.phase==='preparation'&&!number(tournament.startsAt))invalid();
  if(tournament.phase==='roster'){
   const ids=tournament.squads[tournament.rosterClanId],hero=w.actors.find(a=>a.isPlayer);
@@ -163,8 +208,7 @@ export function inspectWorldTransfer(file){
  const late=w.eventProgress.lateEvents;
  if(late!=null&&(!object(late)||!integer(late.completedTournaments)||!integer(late.nextEvent)||
     late.nextEvent>=LATE_EVENTS.length||!integer(late.run)||late.lastTournament!=null&&!integer(late.lastTournament)||
-    late.lastResult!=null&&(!object(late.lastResult)||!LATE_EVENTS.some(e=>e.id===late.lastResult.kind)||
-      !Array.isArray(late.lastResult.scores)||late.lastResult.scores.some(row=>!object(row)||!number(row.damage)))))
+    !validLateResult(late.lastResult)))
   fail(localize("world-transfer.invalid-late-event-cycle-progress"));
  const ids=new Set(),clans=new Set();let players=0;
  for(const c of w.clans){
@@ -188,7 +232,7 @@ export function inspectWorldTransfer(file){
   if(a.awaitingClass!=null&&typeof a.awaitingClass!=='boolean'||a.eliminated!=null&&typeof a.eliminated!=='boolean')fail(localize("world-transfer.invalid-hero-state"));
   if(a.awaitingClass&&(!a.isPlayer||w.worldSettings?.mode!=='rebirth')||a.eliminated&&(!a.isPlayer||w.worldSettings?.mode!=='throne'))fail(localize("world-transfer.invalid-hero-death-mode"));
   if(a.isPlayer){players++;if(a.id!=='player')fail(localize("world-transfer.invalid-hero-id"));}else if(a.id==='player')fail(localize("world-transfer.the-hero-is-not-marked-as"));
-  if(!integer(a.level)||a.level<1||!number(a.xp)||!number(a.coins)||!number(a.auctionBank)||!object(a.inventory)||!object(a.gearInstances)||!object(a.equipment)||!object(a.skills)||!object(a.traits))fail((localize("world-transfer.invalid-character-progress") + " ")+a.id);
+  if(!integer(a.level)||a.level<1||!number(a.xp)||!number(a.coins)||!number(a.auctionBank)||!object(a.inventory)||!object(a.gearInstances)||!object(a.equipment)||!object(a.skills)||!validTraits(a.traits))fail((localize("world-transfer.invalid-character-progress") + " ")+a.id);
   if(a.clanId!=null&&!clans.has(a.clanId))fail((localize("world-transfer.the-character-s-clan-was-not") + " ")+a.id);
   if(a.retireAt!=null&&(!number(a.retireAt)||a.isPlayer)||a.levelReachedAt!=null&&!number(a.levelReachedAt))fail((localize("world-transfer.invalid-character-time") + " ")+a.id);
   if(a.clanHistory!=null&&!validClanHistory(a.clanHistory))fail((localize("world-transfer.invalid-clan-history") + " ")+a.id);
@@ -214,7 +258,7 @@ export function inspectWorldTransfer(file){
   }
   const a=entry.identity;
   if(!object(a)||typeof a.id!=='string'||!a.id||ids.has(a.id)||queuedIds.has(a.id)||!Object.hasOwn(CLASSES,a.type)||
-     typeof a.name!=='string'||!a.name||!['male','female'].includes(a.gender)||!object(a.traits)||
+     typeof a.name!=='string'||!a.name||!['male','female'].includes(a.gender)||!validTraits(a.traits)||
      ![1,2,3].includes(a.enchantAI)||typeof a.economyModel!=='string'||!integer(a.generation)||a.retireAt!=null&&!number(a.retireAt)||a.clanHistory!=null&&!validClanHistory(a.clanHistory))fail(localize("world-transfer.invalid-character-in-rebirth-queue"));
   queuedIds.add(a.id);
  }
