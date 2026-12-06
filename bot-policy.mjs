@@ -14,6 +14,7 @@ import{eventParticipant,spiderEntryReason}from'./spider-event.mjs';
 import{MAPS,clamp,routeMaps}from'./world.mjs';
 import{grantClanBuffs}from'./support.mjs';
 import{DUNGEON_MAP}from'./dungeon-rules.mjs';
+import{consumeBardTravel}from'./bard-services.mjs';
 import{CLASSES,ITEMS,SKILLS,SLOTS,GRADE_LEVELS,skillMatches,skillPrice,maxSkillRank,gradeForLevel,freeCount,itemFor,marketItem,itemStat,compareEquipment,equipmentPriority,uniqueEquipReason,compatibleItem,stats}from'./rules.mjs';
 export const ECONOMY_MODELS={balanced:localize("bot-policy.weakest-item"),hunter:localize("bot-policy.weapon-and-damage"),guardian:localize("bot-policy.defense-and-survival"),scholar:localize("bot-policy.skills-and-magic")};
 export const travelSeconds=trait=>Math.max(10,Math.min(100,(Number(trait)||1)*10));
@@ -57,9 +58,9 @@ export function startJourney(sim,a,to){
  const plan=botJourneyPlan(a,to,sim);
  if(!plan.route.length||routeReason(sim,a,plan.route))return false;
  if(a.leaderRelease){a.leaderRelease.returnRequested=true;return true;}
- const duration=plan.crossings*travelSeconds(a.traits.travel);
+ const bardTravelRank=consumeBardTravel(a),duration=plan.crossings*travelSeconds(a.traits.travel)/(1+bardTravelRank/6);
  if(MAPS[a.mapId].city&&!a.isPlayer){grantClanBuffs(sim,a);armImmortal(a);sim.townCrowdsAt=0;}
- a.journey={from:a.mapId,to,...plan,start:sim.time,until:sim.time+duration,travelModel:64};
+ a.journey={from:a.mapId,to,...plan,start:sim.time,until:sim.time+duration,travelModel:64,...(bardTravelRank&&{bardTravelRank})};
  a.townSeat=null;a.resting=false;a.restReason='';a.target=null;a.path=[];a.queuedSkill=null;a.destination=to;a.moving=false;a.mode=(localize("app.traveling") + " ")+MAPS[to].name;return true;
 }
 const necromageKit={

@@ -1,3 +1,5 @@
+import{clanEnhancementRank,dungeonEnemyReduction,dungeonFirstRoom}from'./clan-enhancement-rules.mjs';
+import{unlockClanEnhancements}from'./clan-enhancements.mjs';
 import{masteryProgress,masteryMonster}from'./mastery.mjs';
 import{jointDungeonAllies}from'./alliances.mjs';
 import{t as localize}from'./language/index.mjs';
@@ -41,7 +43,8 @@ export const dungeonRoomChoice=sim=>dungeonPartyOf(sim,sim.player)?.roomChoice??
 export const dungeonMembers=(sim,party)=>party.members.map(id=>actorById(sim,id)).filter(Boolean);
 export const dungeonRoomMobs=party=>roomMobs.get(party)||[];
 const positiveInteger=value=>Number.isSafeInteger(value)&&value>=1;
-const roomNumberAfter=room=>room===DUNGEON_ROOMS.length?1:room+1;
+const dungeonClan=(sim,party)=>sim.clans.find(c=>c.id===party.clanId);
+const nextRoom=(sim,party)=>party.room===DUNGEON_ROOMS.length?dungeonFirstRoom(dungeonClan(sim,party),party.floor+1):party.room+1;
 const validTimestamp=at=>at==null||Number.isFinite(at)&&at>=0;
 
 export function validDungeonAttempts(attempts){
@@ -322,10 +325,10 @@ export function exitHeroDungeon(sim,partyId){
  return true;
 }
 
-function roomCompositions(sim,room){
+function roomCompositions(sim,room,clan){
  const [min,max]=DUNGEON_ROOMS[room-1],seen=new Set();
  return Array.from({length:3},()=>{
-  const count=min+Math.floor(sim.rng()*(max-min+1));
+  const count=Math.max(1,min+Math.floor(sim.rng()*(max-min+1))-dungeonEnemyReduction(clan,room));
   const types=Array.from({length:count},()=>DUNGEON_ROOM_TYPES[Math.floor(sim.rng()*DUNGEON_ROOM_TYPES.length)]);
   const composition=()=>[...types].sort().join(',');
   // Rotating one enemy gives three distinct compositions even with identical random rolls.
@@ -336,26 +339,29 @@ function roomCompositions(sim,room){
 }
 
 function pauseForRoomChoice(sim,party,floor,room,manual=true){
- party.roomChoice??={floor,room,options:manual?roomCompositions(sim,room):null};
+ const clan=dungeonClan(sim,party),enhancementRank=clanEnhancementRank(clan,'fewerEnemies');
+ if(!party.roomChoice||party.roomChoice.floor!==floor||party.roomChoice.room!==room||(party.roomChoice.enhancementRank||0)!==enhancementRank)
+  party.roomChoice={floor,room,enhancementRank,options:manual?roomCompositions(sim,room,clan):null};
  sim.paused=true;
  return true;
 }
 
-function placeRoom(sim,party,members,chosenTypes){
- if(party.room===1)startDungeonFloorMeter(sim,party);
+function placeRoom(sim,party,members,chosenTypes,floorStart=false){
+ if(floorStart)startDungeonFloorMeter(sim,party);
  const {home}=sim.terrains[DUNGEON_MAP];
  for(const [index,a]of members.entries()){
   sim.travel(a,DUNGEON_MAP,{x:home.x+(index%5-2)*64,y:home.y+Math.floor(index/5)*65},{eventTransfer:true});
   delete a.dungeonAutoTravel;
  }
  const [min,max]=DUNGEON_ROOMS[party.room-1];
- const count=chosenTypes?.length??min+Math.floor(sim.rng()*(max-min+1)),mobs=[];
+ const clan=dungeonClan(sim,party);
+ const count=chosenTypes?.length??Math.max(1,min+Math.floor(sim.rng()*(max-min+1))-dungeonEnemyReduction(clan,party.room)),mobs=[];
  for(let index=0;index<count+Number(party.room===DUNGEON_ROOMS.length);index++){
   const keeper=index===count;
   const type=keeper?DUNGEON_BOSS:chosenTypes?.[index]??DUNGEON_ROOM_TYPES[Math.floor(sim.rng()*DUNGEON_ROOM_TYPES.length)];
   const point=keeper?{x:1536,y:610}:{x:1040+(index%5)*240+sim.rng()*70,y:870+Math.floor(index/5)*166+sim.rng()*85};
   const m=sim.createMapMob('dungeon_'+party.id+'_'+party.floor+'_'+party.room+'_'+index,type,DUNGEON_MAP,point);
-  const base=dungeonMobStats(type,party.floor);
+  const base=dungeonMobStats(type,party.floor,clan);
   Object.assign(m,{dungeonPartyId:party.id,dungeonStats:base,hp:base.hp,maxHp:base.hp,
    target:members[index%members.length],temporary:true});
   mobs.push(m);
@@ -364,7 +370,7 @@ function placeRoom(sim,party,members,chosenTypes){
  roomMobs.set(party,mobs);
  sim.allMobs.push(...mobs);
  const {record}=sim.dungeons,{floor,room,leaderId}=party;
- if(room===1)party.attempt=countDungeonAttempt(actorById(sim,leaderId,a=>present(a)&&a.dungeonPartyId===party.id),floor);
+ if(floorStart)party.attempt=countDungeonAttempt(actorById(sim,leaderId,a=>present(a)&&a.dungeonPartyId===party.id),floor);
  if(!record||floor>record.floor||floor===record.floor&&room>record.room){
   sim.dungeons.record=captureDungeonRecord(sim,party,members);
  }
@@ -377,12 +383,12 @@ export function canLaunchDungeon(sim,party){
 
 function launch(sim,party,chosenTypes){
  const organizer=actorById(sim,party.leaderId);
- const floor=dungeonFloorOf(organizer);
+ const floor=dungeonFloorOf(organizer),room=dungeonFirstRoom(dungeonClan(sim,party),floor);
  if(chosenTypes===undefined&&party.members.includes(sim.player.id)&&
-    (party.roomChoice||!sim.dungeonPreferences?.automaticFloors))return pauseForRoomChoice(sim,party,floor,1);
+    (party.roomChoice||!sim.dungeonPreferences?.automaticFloors))return pauseForRoomChoice(sim,party,floor,room);
  delete party.roomChoice;
- Object.assign(party,{phase:'active',floor,startFloor:floor,room:1,startsAt:null});
- placeRoom(sim,party,dungeonMembers(sim,party),chosenTypes);
+ Object.assign(party,{phase:'active',floor,startFloor:floor,room,startsAt:null});
+ placeRoom(sim,party,dungeonMembers(sim,party),chosenTypes,true);
 }
 
 export function launchHeroDungeon(sim){
@@ -471,6 +477,7 @@ export function dungeonMobDefeated(sim,mob,killer){
  if(!alive.length)return;
  if(party.remaining===0&&party.room===DUNGEON_ROOMS.length){
   sim.dungeons.firstClears[party.floor]??=captureDungeonRecord(sim,party,alive);
+  unlockClanEnhancements(sim,party.clanId);
   if(alive.includes(sim.player))masteryProgress(sim,{dungeonEnter:1,dungeonFloor:party.floor});
  }
  const base=mob.dungeonStats;
@@ -491,7 +498,7 @@ function advanceParty(sim,party,allowReturn,chosenTypes){
  const roster=dungeonMembers(sim,party),survivors=roster.filter(a=>inRoom(a,party));
  if(!survivors.length){closeParty(sim,party);return;}
  if(party.remaining>0)return;
- const room=roomNumberAfter(party.room),nextFloor=room===1;
+ const nextFloor=party.room===DUNGEON_ROOMS.length,room=nextRoom(sim,party);
  if(nextFloor)unlockNextFloor(sim,party);
  if(chosenTypes===undefined&&survivors.includes(sim.player)){
   const preferences=sim.dungeonPreferences;
@@ -508,7 +515,7 @@ function advanceParty(sim,party,allowReturn,chosenTypes){
   party.floor++;
   if(allowReturn)survivors.push(...roster.filter(atDungeonEntrance));
  }
- placeRoom(sim,party,survivors,chosenTypes);
+ placeRoom(sim,party,survivors,chosenTypes,nextFloor);
  for(const a of survivors)if(inRoom(a,party))restoreDungeonResources(a,nextFloor);
 }
 
@@ -524,14 +531,24 @@ function validRoomChoice(sim,party){
  const window=dungeonWindow(sim);
  if(gathering?!canLaunchDungeon(sim,party):
     party.remaining!==0||!inRoom(hero,party)||(!window.open&&!window.closing))return false;
- const room=gathering?1:roomNumberAfter(party.room);
- const floor=gathering?dungeonFloorOf(actorById(sim,party.leaderId)):party.floor+Number(room===1);
+ const floor=gathering?dungeonFloorOf(actorById(sim,party.leaderId)):party.floor+Number(party.room===DUNGEON_ROOMS.length);
+ const room=gathering?dungeonFirstRoom(dungeonClan(sim,party),floor):nextRoom(sim,party);
  if(choice.floor!==floor||choice.room!==room)return false;
  if(choice.options===null)return !gathering;
  const [min,max]=DUNGEON_ROOMS[room-1];
  return room!==DUNGEON_ROOMS.length&&
   Array.isArray(choice.options)&&choice.options.length===3&&choice.options.every(types=>
-   Array.isArray(types)&&types.length>=min&&types.length<=max&&types.every(type=>DUNGEON_ROOM_TYPES.includes(type)));
+   Array.isArray(types)&&types.length>=Math.max(1,min-dungeonEnemyReduction(dungeonClan(sim,party),room))&&types.length<=Math.max(1,max-dungeonEnemyReduction(dungeonClan(sim,party),room))&&types.every(type=>DUNGEON_ROOM_TYPES.includes(type)));
+}
+
+export function refreshClanDungeonChoices(sim,clanId){
+ for(const party of dungeonParties(sim)){
+  if(party.clanId!==clanId||!party.roomChoice)continue;
+  const gathering=party.phase==='gathering';
+  const floor=gathering?dungeonFloorOf(actorById(sim,party.leaderId)):party.floor+Number(party.room===DUNGEON_ROOMS.length);
+  const room=gathering?dungeonFirstRoom(dungeonClan(sim,party),floor):nextRoom(sim,party);
+  pauseForRoomChoice(sim,party,floor,room,party.roomChoice.options!==null);
+ }
 }
 
 export function chooseDungeonRoom(sim,index){

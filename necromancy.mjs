@@ -23,11 +23,9 @@ function addAlchemyInstance(sim,actor,baseId,enchant,record){
 export function upgradeAlchemyGear(sim,actor,{learnedRank=false}={}){
  const rank=actor.type==='necromage'&&actor.skills.alchemy;
  if(!rank)return false;
- const tiers=QUALITIES.length-1,lastTier=GRADES.length*tiers;
+ const tiers=QUALITIES.length-1;
  const target=Math.min(rank,(gradeForLevel(actor.level)+1)*tiers);
  const grade=Math.floor((target-1)/tiers),tier=(target-1)%tiers+1;
- const alchemyEnchant=target===lastTier?Math.min(MAX_ENCHANT,rank-lastTier):0;
- const advance=learnedRank&&alchemyEnchant>0?1:0;
  const upgrades=[];
  for(const [slot,id] of Object.entries(actor.equipment)){
   const item=itemFor(actor,id);
@@ -39,11 +37,10 @@ export function upgradeAlchemyGear(sim,actor,{learnedRank=false}={}){
    baseId=`${prefix}_${grade}_${tier}`;
   }
   const existing=item.enchant||0;
-  const enchant=converting?Math.max(existing,alchemyEnchant):Math.max(existing,alchemyEnchant,Math.min(MAX_ENCHANT,existing+advance));
+  const enchant=existing;
   if(ITEMS[baseId]&&(converting||enchant!==existing))upgrades.push({slot,id,baseId,enchant});
  }
- if(!upgrades.length)return false;
- changeBuffs(actor,()=>{
+ if(upgrades.length)changeBuffs(actor,()=>{
   for(const {slot,id,baseId,enchant} of upgrades){
    const instance=actor.gearInstances?.[id];
    if(instance&&actor.inventory[id]===1){
@@ -57,13 +54,31 @@ export function upgradeAlchemyGear(sim,actor,{learnedRank=false}={}){
    actor.equipment[slot]=replacement;
   }
  });
- actor.farmProfile=null;
- refreshEquipmentAppearance(actor);
- masteryGear(sim,actor);
- return true;
+ if(upgrades.length){actor.farmProfile=null;refreshEquipmentAppearance(actor);masteryGear(sim,actor);}
+ let enchanted=0;
+ if(learnedRank&&rank>=19&&rank<=21){
+  const cap=rank-16,items=Object.entries(actor.inventory).filter(([id,count])=>count>0&&itemFor(actor,id)?.slot&&!itemFor(actor,id).starter);
+  const total=items.reduce((sum,[,count])=>sum+count,0);
+  if(total){
+   let pick=Math.floor(sim.rng()*total),selected;
+   for(const entry of items){pick-=entry[1];if(pick<0){selected=entry;break;}}
+   const id=selected[0],item=itemFor(actor,id);
+   if((item.enchant||0)<cap){
+    changeBuffs(actor,()=>{
+     if(actor.gearInstances?.[id])actor.gearInstances[id].enchant=cap;
+     else enchantInventoryCopies(sim,actor,id,1,cap);
+    });
+    actor.farmProfile=null;masteryGear(sim,actor);enchanted=1;
+   }
+  }
+ }else if(learnedRank&&rank>=22){
+  enchanted=enchantAlchemyItems(sim,actor,rank<=25?rank-21:Math.min(5,rank-25));
+ }
+ return !!(upgrades.length||enchanted);
 }
 
 function enchantInventoryCopies(sim,actor,id,count,enchant){
+ const partial=(actor.inventory[id]||0)>count;
  const slots=Object.keys(actor.equipment).filter(slot=>actor.equipment[slot]===id);
  const spare=[];
  for(let copy=0;copy<count;copy++){
@@ -74,16 +89,16 @@ function enchantInventoryCopies(sim,actor,id,count,enchant){
  }
  // Preserve pending gifts, listings and the previous jewelry selection.
  for(const key of ['pendingListings','clanDisplacedEpics']){
-  if(actor[key]?.includes(id))actor[key]=actor[key].flatMap(queued=>queued===id?spare:[queued]);
+  if(!partial&&actor[key]?.includes(id))actor[key]=actor[key].flatMap(queued=>queued===id?spare:[queued]);
  }
  let freeIndex=0;
  for(const [slot,former]of Object.entries(actor.recentlyUnequippedJewelry||{})){
-  if(former===id&&spare[freeIndex])actor.recentlyUnequippedJewelry[slot]=spare[freeIndex++];
+  if(!partial&&former===id&&spare[freeIndex])actor.recentlyUnequippedJewelry[slot]=spare[freeIndex++];
  }
  removeInventoryCopies(actor,id,count);
 }
 
-const clanAlchemyEnchant=rank=>rank>=30?5:rank===29?3:0;
+const clanAlchemyEnchant=rank=>rank>=26?Math.min(5,rank-25):0;
 
 export function clanAlchemyBonus(sim,actor=sim.player){
  if(sim.isTournamentArena||!actor?.clanId||!sim.clans.some(c=>c.id===actor.clanId))return null;
@@ -145,7 +160,7 @@ export function applyBotClanAlchemy(sim,actor,id){
 }
 
 export function enchantClanWithAlchemy(sim,learner,rank){
- const enchant=rank===29?3:rank===30?5:0;
+ const enchant=clanAlchemyEnchant(rank);
  if(learner.type!=='necromage'||!enchant||!learner.clanId)return;
  const clan=sim.clans.find(c=>c.id===learner.clanId);
  if(!clan)return;
@@ -160,7 +175,7 @@ export function restoreNecromageGear(sim){
   if(a.type!=='necromage')continue;
   upgradeAlchemyGear(sim,a);
   if(a.isPlayer)continue;
-  a.enchantJob=null;
+  if((a.skills.alchemy||0)<30)a.enchantJob=null;
   a.pendingListings=[];
  }
 }

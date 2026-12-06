@@ -1,0 +1,27 @@
+#panelDialog>#panelTitle{min-width:0;overflow-wrap:anywhere}
+.clan-card .clan-card-title{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.clan-card-title>.clan-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.clan-card .clan-totals,.clan-card .clan-finances{display:flex;flex-wrap:wrap;gap:8px 24px;margin:8px 0}
+.clan-card .clan-totals>span,.clan-card .clan-finances>span{width:auto;white-space:nowrap}
+.clan-card .clan-finances{margin:12px 0 18px;color:#bdc8b0}
+.clan-card .clan-card-actions .clan-upgrade-manage{border-color:#d2ba77;background:#4a5731;color:#f4e5b8;font-weight:700}
+.clan-upgrade-bank{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px 18px;margin:0 0 20px;background:#24372a;border:1px solid #a38c56;color:#dfd3ad;font-size:17px}
+.clan-upgrade-bank strong{color:#f2d593;font-size:22px;font-variant-numeric:tabular-nums}
+.clan-upgrade-auto{display:flex;align-items:center;gap:10px;font-size:16px;color:#dbdfc9}
+.clan-upgrade-auto input{accent-color:#bbcb86;width:18px;height:18px;flex:0 0 auto}
+.clan-upgrade-list{display:grid;gap:12px}
+.clan-upgrade-card{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:start;padding:17px;border:1px solid #a18f5b66;background:#17291f}
+.clan-upgrade-icon{display:grid;place-items:center;width:40px;height:42px;color:#dbc48c;border:1px solid #b4a26a55;background:#2a3827}
+.clan-upgrade-icon svg{width:28px;height:28px}
+.clan-upgrade-card h4{font:22px Georgia,serif;color:#f0dfb4;margin:0 0 10px}
+.clan-upgrade-card p{font-size:15px;line-height:1.6;color:#c3ceb7;margin:0 0 10px}
+.clan-upgrade-card strong{font-size:14px;color:#e3cf91}
+.clan-upgrade-purchase{display:grid;gap:12px;text-align:right;min-width:150px;color:#efd695;font-size:16px;white-space:nowrap}
+.clan-upgrade-purchase button{padding:10px 13px;border:1px solid #a68e54;background:#364a30;color:#e8ddbd;font-size:15px;white-space:normal;min-height:42px}
+.clan-upgrade-purchase button:disabled{cursor:default}
+.bard-services-intro{font-size:17px;line-height:1.6;color:#d8ddc3}
+.bard-source{display:flex;align-items:center;gap:12px;margin:18px 0;font-size:16px;flex-wrap:wrap}
+.bard-source select{font-size:15px}
+.bard-service-card{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:600px){.clan-upgrade-card.bard-service-card{grid-template-columns:minmax(0,1fr)}.bard-service-card .clan-upgrade-purchase{grid-column:1}}
+@media(max-width:600px){.clan-card .clan-totals,.clan-card .clan-finances{gap:8px 16px}.clan-upgrade-card{grid-template-columns:32px minmax(0,1fr);padding:13px;gap:10px}.clan-upgrade-icon{width:32px;height:36px}.clan-upgrade-purchase{grid-column:2;min-width:0;text-align:left}.clan-upgrade-card h4{font-size:20px}}

@@ -1,4 +1,5 @@
 import{t as localize}from'./language/index.mjs';
+import{actorClanEnhancement}from'./clan-enhancement-rules.mjs';
 import{SKILLS,SONG_RANGE,MANA_TRANSFER_RANGE,skillCooldown,skillMana,stats,fieldEffect}from'./rules.mjs';
 import{canUse}from'./advanced-combat.mjs';
 import{alliedClans}from'./alliances.mjs';
@@ -30,10 +31,10 @@ export function fieldAbilityReason(sim,a,id,at=sim.time){
  return'';
 }
 
-function setSong(a,id,rank,at,extend=false){
+function setSong(a,id,rank,at,extend=false,extra=0){
  const {basePercent=0,duration}=SKILLS[id];
  const previous=extend?fieldEffect(a,id,at):null;
- const added=id==='songHeroes'?(rank+1)*5:id==='songLife'?rank:duration;
+ const added=(id==='songHeroes'?(rank+1)*5:id==='songLife'?rank:duration)+extra;
  const remaining=previous?(Number.isFinite(previous.endsAt)?previous.endsAt-at:previous.left):0;
  rank=Math.max(rank,previous?.rank||0);
  const value=(id==='songHeroes'?rank*30:basePercent+rank)/100;
@@ -88,7 +89,8 @@ export function castFieldAbility(sim,a,id,at=sim.time,candidates=sim.allActors){
    }
   }else{
    // Cast whenever ready. Recipients are checked only here, when the song is sung.
-   for(const listener of [a,...allies])setSong(listener,id,rank,at,true);
+   const extra=id==='songHeroes'?actorClanEnhancement(sim,a,'heroSong'):0;
+   for(const listener of [a,...allies])setSong(listener,id,rank,at,true,extra);
   }
  }
  a.mp-=cost;
@@ -100,7 +102,7 @@ export function castFieldAbility(sim,a,id,at=sim.time,candidates=sim.allActors){
   a.attackSerial++;
   sim.emit('attack',{actor:a,style:a.type==='bard'?'lute':'rune',skillId:id});
  }
- if(a.type==='bard')sim.awardXp(a,rank*(SKILLS[id].maxRank===3?10:2));
+ if(a.type==='bard')sim.awardXp(a,rank*(id==='songHeroes'?50:5));
  return true;
 }
 

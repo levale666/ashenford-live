@@ -11,6 +11,7 @@ import{shuffleTournament}from'./tournament-rules.mjs';
 import{autoFieldAbility,availableLifeSong,reviveBySong}from'./class-abilities.mjs';
 import{bindArenaPuppets}from'./necromancy.mjs';
 import{refreshEquipmentAppearance}from'./equipment-appearance.mjs';
+import{prepareHeroBardWind,carryBardWindToArena}from'./bard-services.mjs';
 
 export const ARENA_ID = 'tournamentArena';
 const heroMatch=phase=>phase==='countdown'||phase==='fighting';
@@ -110,13 +111,20 @@ export function createTournamentArena(world, match, saved=null, {standalone=fals
     if(standalone)for(const id of [match.left,match.right])for(const actorId of world.tournament.squads[id])teams.set(actorId,id);
     const sources=world.allActors.filter(a=>!standalone||teams.has(a.id))
       .map(a=>({...a,clanId:standalone?teams.get(a.id):a.clanId,lastHelp:{}}));
-    const sourcesById=new Map(sources.map(a=>[a.id,a])),buffContext={allActors:sources,awardXp(){}};
+    const sourcesById=new Map(sources.map(a=>[a.id,a])),buffContext={allActors:sources,clans:world.clans,awardXp(){}};
     const placement={rngState:arena.rngState};
     for(const[side,clanId]of[match.left,match.right].entries()){
       const squad=shuffleTournament(world.tournament.squads[clanId]||[],placement);
       for(const[index,id]of squad.entries()){
         const original=sourcesById.get(id);if(!original)continue;
         const a=fighter(original,side,index);
+        if(!standalone){
+          const source=world.allActors.find(actor=>actor.id===id);
+          if(source){
+            if(world.terrains[source.mapId]?.city)prepareHeroBardWind(world,source);
+            carryBardWindToArena(world,source,a,arena);
+          }
+        }
         if(standalone&&squad.length>40)wideFormation(a,side,index,squad.length);
         grantClanBuffs(buffContext,a);
         const currentStats=stats(a);a.hp=a.maxHp=currentStats.maxHp;a.mp=a.maxMp=currentStats.maxMp;armImmortal(a);arena.allActors.push(a);

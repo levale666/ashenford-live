@@ -5,6 +5,7 @@ import{changeBuffs}from'./actor-effects.mjs';
 import{alliedClans,allianceEventMap,fieldAllianceMap}from'./alliances.mjs';
 import{DUNGEON_MAP,sameDungeonInstance}from'./dungeon-rules.mjs';
 import{dungeonUpgradeValue}from'./dungeon-upgrades.mjs';
+import{actorClanEnhancement}from'./clan-enhancement-rules.mjs';
 import{actorsOnMap,clanActorsOnMap}from'./actor-lookup.mjs';
 export const supportCandidates=(sim,actor)=>actor.mapId===DUNGEON_MAP||allianceEventMap(sim,actor.mapId)||fieldAllianceMap(sim,actor.mapId)
  ?actorsOnMap(sim,actor.mapId):clanActorsOnMap(sim,actor.mapId,actor.clanId);
@@ -87,7 +88,8 @@ export function buffEffect(sim,source,target,id,{refresh=false,cityGrant=false,a
  const old=target.buffs[spec.buff],previous=old?.left>0?old.rank:0;
  if(previous>rank||previous===rank&&!refresh)return false;
  const seconds=target.mapId===DUNGEON_MAP&&clanBuffs.includes(id)?dungeonBuffSeconds(target,id):0;
- const duration=900+seconds,added=previous===rank?Math.max(0,duration-old.left):duration;
+ const clanSeconds=60*actorClanEnhancement(sim,source,spec.class==='mage'?'mageDuration':'clericDuration');
+ const duration=900+seconds+clanSeconds,added=previous===rank?Math.max(0,duration-old.left):duration;
  const buff={rank,...(id==='mentalProtection'?{charges:rank}:{}),value:id==='health'?.1+.02*rank:spec.base*skillFactor(rank),left:duration};
  if(seconds)buff.dungeonExtraSeconds=seconds;
  if(id==='health')changeBuffs(target,()=>{target.buffs.health=buff;});else target.buffs[spec.buff]=buff;

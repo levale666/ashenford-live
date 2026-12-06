@@ -40,6 +40,7 @@ export function buildingAssetKey(biome,kind){
 export function sceneAssetKeys(scene,settings){
  const {terrain,mobs}=scene;
  const keys=new Set(terrain.buildings.map(b=>buildingAssetKey(terrain.biome,b.kind)));
+ if(terrain.npcs?.some(n=>n.shop==='bardServices'))keys.add('bard');
  for(const mob of mobs)if(mob.alive||mob.dead>12)keys.add(mobAssetKey(mob.type));
  for(const actor of scene.actors||[]){
   if(settings?.simplifiedCharacters===false){

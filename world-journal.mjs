@@ -22,7 +22,7 @@ export function validWorldJournal(journal){
   if(!entry||!number(entry.at))return false;
   if(entry.kind==='level')return (entry.scope==='world'||entry.scope==='class')&&actorRecord(entry.actor);
   if(entry.kind==='leader')return (entry.ranking==='pvp'||entry.ranking==='pve')&&number(entry.score)&&actorRecord(entry.actor);
-  if(entry.kind==='clanAlchemy')return actorRecord(entry.actor)&&(entry.enchant===3||entry.enchant===5)&&Number.isSafeInteger(entry.count)&&entry.count>0;
+  if(entry.kind==='clanAlchemy')return actorRecord(entry.actor)&&(Number.isInteger(entry.enchant)&&entry.enchant>=1&&entry.enchant<=5)&&Number.isSafeInteger(entry.count)&&entry.count>0;
   if(entry.kind==='dungeonGather')return text(entry.clanName)&&Number.isSafeInteger(entry.count)&&entry.count>0;
   if(entry.kind==='clanAlert')return actorRecord(entry.actor)&&(entry.leftClan===null||text(entry.leftClan))&&
    [entry.epicDeparture,entry.keyDeparture].every(value=>value==null||typeof value==='boolean')&&

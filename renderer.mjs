@@ -234,7 +234,7 @@ export class Renderer{
     const s=b.size/f.h;
     this.ctx.drawImage(f.image,f.x,f.y,f.w,f.h,b.x-f.w*s/2,b.y-b.size,f.w*s,b.size);
   }
-  drawNpc(n){const flight=n.shop==='flight',mentor=n===DUNGEON_MENTOR,type={weapons:'warrior',armor:'greatsword',supplies:'priestess',skills:'mage',market:'crossbow',smith:'warrior',flight:'mage',dungeonUpgrades:'priestess'}[n.shop],atlas=this.assets[type],f=atlas.frames[1],s=(flight?120:100)/atlas.baseHeight;
+  drawNpc(n){const flight=n.shop==='flight',mentor=n===DUNGEON_MENTOR,type={weapons:'warrior',armor:'greatsword',supplies:'priestess',skills:'mage',market:'crossbow',smith:'warrior',flight:'mage',dungeonUpgrades:'priestess',bardServices:'bard'}[n.shop],atlas=this.assets[type];if(!atlas){this.assetLoader?.request(type);return;}const f=atlas.frames[1],s=(flight?120:100)/atlas.baseHeight;
     if(flight){this.ellipse(n.x,n.y,75,32,'#64e1ed35','#9cffff',3);this.ellipse(n.x,n.y,55,23,null,'#e7d58a',2);const c=this.ctx;c.fillStyle='#8ff5ff22';c.fillRect(n.x-24,n.y-130,48,130);}
     this.ctx.drawImage(f.image,f.x,f.y,f.w,f.h,n.x-f.ax*s,n.y-f.ay*s,f.w*s,f.h*s);
     this.label(SHOPS[n.shop],n.x,n.y-(flight?148:115),flight?'#a3ffff':mentor?'#e0c2ff':'#f0dd98',flight?18:mentor?15:12);

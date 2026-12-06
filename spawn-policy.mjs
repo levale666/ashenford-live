@@ -1,4 +1,18 @@
+import{actorClanEnhancement}from'./clan-enhancement-rules.mjs';
+import{clanActorsOnMap}from'./actor-lookup.mjs';
 export const bossPoint=terrain=>terrain.nearest(terrain.width/2,terrain.height/2);
+export function clanDeploymentPoint(sim,actor,terrain){
+ const slots=actorClanEnhancement(sim,actor,'deployment');
+ if(!slots)return null;
+ const present=clanActorsOnMap(sim,terrain.mapId,actor.clanId).filter(a=>a!==actor&&a.clanId===actor.clanId&&a.mapId===terrain.mapId&&a.alive&&!a.journey).length;
+ if(present>=slots)return null;
+ const position=sim.clanRank().findIndex(c=>c.id===actor.clanId);
+ if(position<0||position>7)return null;
+ const inset=400,w=terrain.width,h=terrain.height;
+ const anchors=[[inset,inset],[w-inset,inset],[inset,h-inset],[w-inset,h-inset],[w/2,inset],[inset,h/2],[w-inset,h/2],[w/2,h-inset]];
+ const [x,y]=anchors[position];
+ return terrain.nearest(x+(sim.rng()-.5)*240,y+(sim.rng()-.5)*240);
+}
 // Higher-tier fields are entered through the actual final gate, including restored journeys.
 export function journeyArrival(maps,journey){
  const route=journey.route;if(!route?.length)return undefined;

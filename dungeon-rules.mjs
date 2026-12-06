@@ -1,3 +1,4 @@
+import{clanEnhancementRank}from'./clan-enhancement-rules.mjs';
 export const DUNGEON_MAP = 'dungeon';
 export const DUNGEON_TOWN = 'traden';
 export const DUNGEON_ENTRANCE = Object.freeze({x:1536,y:225});
@@ -23,10 +24,14 @@ const baseline = {
 };
 const floorRates = {hp:1.12,defense:1.03,attack:1.06,coins:1.35,xp:1.17};
 export const dungeonFloorOf=actor=>Math.max(1,actor?.dungeonFloor||1);
-export function dungeonMobStats(type,floor){
- return Object.fromEntries(Object.entries(baseline[type]).map(([key,value])=>[
-  key,Math.min(Number.MAX_SAFE_INTEGER,Math.round(value*floorRates[key]**(floor-1)))
- ]));
+export function dungeonMobStats(type,floor,clan){
+ const weak=clanEnhancementRank(clan,'weakerEnemies'),rewards=clanEnhancementRank(clan,'dungeonRewards');
+ return Object.fromEntries(Object.entries(baseline[type]).map(([key,value])=>{
+  const rate=floorRates[key]**(floor-1)+(key==='xp'?.1*rewards:key==='coins'?.05*rewards:0);
+  const scaled=Math.min(Number.MAX_SAFE_INTEGER,Math.round(value*rate));
+  const reduction=key==='hp'?.04*weak:key==='attack'?.02*weak:key==='defense'?.01*weak:0;
+  return [key,Math.max(1,Math.round(scaled*(1-reduction)))];
+ }));
 }
 
 export const sameDungeonInstance=(a,b)=>a.mapId!==DUNGEON_MAP||

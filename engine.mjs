@@ -1,3 +1,4 @@
+import{buyBotBardServices,bardTownSeconds,prepareHeroBardWind,applyBardEntryWind}from'./bard-services.mjs';
 import{normalizeFarmDebt}from'./farm-debt.mjs';
 import{newMastery,restoreMastery,masteryEvent,masteryGear,masterySkills,masteryLevelRank,masteryHire,masteryProgress,masteryLeadership}from'./mastery.mjs';
 import{restingFor,restingForMana,restLabel,restCode}from'./rest-state.mjs';
@@ -56,7 +57,7 @@ import{canRest,restRemaining,restBlockReason,markPvp,recoverResources}from'./res
 import{tickCombatResources}from'./combat-math.mjs';
 import{mobHealth,mobArmor,mobAttack,worldBossHpPerLevel}from'./mob-rules.mjs';
 import{newSpiderEvent,tickSpiderEvent,eventParticipant,eventActive,checkSpiderParticipation,spiderEntryReason,spiderLockRemaining,clearSpiderLocks,sealSpiderBoss,SPIDER_EVENT,recordBossDamage,finishSpiderEvent,mobCanRespawn}from'./spider-event.mjs';
-import{journeyArrival,entryPoint,eventEntryPoint}from'./spawn-policy.mjs';
+import{journeyArrival,entryPoint,eventEntryPoint,clanDeploymentPoint}from'./spawn-policy.mjs';
 import{compactLastHelp,buffEffect,healEffect,healPower,autoHeal,grantClanBuffs,extendCarriedDungeonBuffs,clearDungeonBuffTime}from'./support.mjs';
 import{farmCoins,distributeClanGold,CLAN_GOLD_INTERVAL,setClanMembership,recordClanPvp,payClanRecruit,restoreClanGoldRouting,updateClanGoldLevel,decayClanRating}from'./clan-finance.mjs';
 import{skillTotal,normalizeHotbar}from'./ui-policy.mjs';
@@ -75,6 +76,7 @@ import{managesOpenClash,reactOpenClanHit,reconsiderOpenClanKill,clearOpenClash,o
 import{createTerrain,MAPS,random,distance,clamp,routeMaps,closestTown}from'./world.mjs';
 import{CLASSES,ITEMS,SKILLS,MOB_TYPES,TRAITS,GRADE_LEVELS,stats,fieldEffect,ghostFormActive,itemFor,itemBaseId,marketItem,maxSkillRank,mitigated,skillFactor,skillLevel,skillPrice,skillCooldown,isAttackSkill,skillMatches,freeCount,purchaseLimit,skillMana,gearRatingPower,junkSummary,REVIVE_FRACTION,townStaySeconds,bestEquipSlot}from'./rules.mjs';
 import{clanLedger,restoreClanLedgers}from'./clan-ledger.mjs';
+import{restoreClanEnhancements,tickClanEnhancementPurchases}from'./clan-enhancements.mjs';
 import{DUNGEON_MAP,sameDungeonInstance}from'./dungeon-rules.mjs';
 import{newDungeons,restoreDungeons,tickDungeons,dungeonPartyOf,dungeonTravelWanted,dungeonTravelTurn,dungeonActorTurn,dungeonMobTarget,dungeonMobDefeated,dungeonActorDefeated}from'./dungeons.mjs';
 import{recordDungeonDamage,recordDungeonHealing}from'./dungeon-meter.mjs';
@@ -124,7 +126,7 @@ export class Simulation{
   m.lastSimAt=this.time;return m;
  }
  respawnMob(m){delete m.firstAttackerId;delete m.weaken;delete m.successor;delete m.chainPending;const generation=m.generation+1,p=this.terrains[m.mapId].nearest(m.spawn.x,m.spawn.y);Object.assign(m,makeMob(m.id,this.rollLevel(m.type,m.mapId),p.x,p.y,m.type,m.mapId));m.generation=generation;m.lastSimAt=this.time;}
- reviveActor(a=this.player){if(a.pendingSongDeath)this.resolveSongDeath(a);if(a.retiredLife||a.awaitingClass||a.eliminated||a.alive||!a.isPlayer&&a.dead>0)return false;a.alive=true;a.dead=0;a.auto=a.isPlayer?false:a.auto;const town=closestTown(MAPS,a.mapId);this.travel(a,town,undefined,{revival:true});{const currentStats=stats(a);a.maxHp=currentStats.maxHp;a.maxMp=currentStats.maxMp;}a.hp=a.isPlayer?Math.max(1,Math.ceil(a.maxHp*REVIVE_FRACTION)):a.maxHp;a.mp=a.isPlayer?Math.floor(a.maxMp*REVIVE_FRACTION):a.maxMp;if(a.isPlayer&&a.autonomous){a.auto=true;a.autonomyReviveAt=null;}if(!a.isPlayer)a.townUntil=this.time+Math.max(townStaySeconds(a.traits.urban),townStaySeconds(a.traits.deathRest));a.destination=null;this.emit('revive',{actor:a});return true;}
+ reviveActor(a=this.player){if(a.pendingSongDeath)this.resolveSongDeath(a);if(a.retiredLife||a.awaitingClass||a.eliminated||a.alive||!a.isPlayer&&a.dead>0)return false;a.alive=true;a.dead=0;a.auto=a.isPlayer?false:a.auto;const town=closestTown(MAPS,a.mapId);this.travel(a,town,undefined,{revival:true});{const currentStats=stats(a);a.maxHp=currentStats.maxHp;a.maxMp=currentStats.maxMp;}a.hp=a.isPlayer?Math.max(1,Math.ceil(a.maxHp*REVIVE_FRACTION)):a.maxHp;a.mp=a.isPlayer?Math.floor(a.maxMp*REVIVE_FRACTION):a.maxMp;if(a.isPlayer&&a.autonomous){a.auto=true;a.autonomyReviveAt=null;}if(!a.isPlayer)a.townUntil=this.time+Math.max(bardTownSeconds(a,townStaySeconds(a.traits.urban)),bardTownSeconds(a,townStaySeconds(a.traits.deathRest),'revival'));a.destination=null;this.emit('revive',{actor:a});return true;}
  cityFlightReason(to,a=this.player){return cityFlightReason(this,a,to);}
  flyToCity(to,a=this.player){return flyToCity(this,a,to);}
  get scene(){return tournamentLocked(this)&&this.tournamentArena?this.tournamentArena:this;}
@@ -307,7 +309,7 @@ export class Simulation{
   const anchor=arrival||map.home,edgeEntry=arrival?.edgeEntry||!arrival&&!toCity;
   const randomEdge=map.randomEntryEdge||to==='spiders'&&eventActive(this)||to==='crypt'&&cryptActive(this)||to==='castle'&&castleActive(this)||to==='shadowApproach'||isEllieMap(this,to);
   const point=edgeEntry
-   ?(randomEdge?eventEntryPoint(terrain,this.rng):entryPoint(terrain,anchor,this.rng))
+   ?(randomEdge?(clanDeploymentPoint(this,a,terrain)||eventEntryPoint(terrain,this.rng)):entryPoint(terrain,anchor,this.rng))
    :terrain.nearest(anchor.x,anchor.y);
   invalidateActorMaps(this);
   Object.assign(a,{mapId:to,...point,townSeat:null,manaRestGoal:null,needsRecovery:false,selfDefense:null,target:null,manualTarget:null,path:[],resting:false,restReason:'',queuedSkill:null,returnCast:null,combat:0,portalCD:3,repath:0,journey:null,clash:null,hiddenFarm:null,backgroundAt:this.time,nextFarmAt:this.time+60,nextPvpAt:this.time+30});
@@ -321,6 +323,8 @@ export class Simulation{
   a.mode=toCity?localize("beetle-pit.town"):this.isDetailed(to)?localize("background.hunting"):localize("engine.off-screen-area-awaiting-update");
   a.contributors.clear();a.generation++;
   if(!toCity){
+   if(fromCity)prepareHeroBardWind(this,a);
+   applyBardEntryWind(this,a);
    if(to===DUNGEON_MAP&&from!==to)extendCarriedDungeonBuffs(a);
    if(fromCity)a.activityAt=this.time+180;
    if((eventTransfer&&to==='shadowArena')||(fromCity&&(a.isPlayer||!wasJourney)))grantClanBuffs(this,a);
@@ -336,7 +340,8 @@ export class Simulation{
     if(deferShop){a.tournamentTownVisit=true;transferCityEpicDuplicates(this,a);}else this.shopBot(a);
     const currentStats=stats(a);
     a.maxHp=currentStats.maxHp;a.maxMp=currentStats.maxMp;a.hp=a.maxHp;a.mp=a.maxMp;
-    a.townArrivedAt=this.time;a.townUntil=this.time+townStaySeconds(a.traits.urban);
+    buyBotBardServices(this,a);
+    a.townArrivedAt=this.time;a.townUntil=this.time+bardTownSeconds(a,townStaySeconds(a.traits.urban));
    }
   }
   if(a.isPlayer)tutorialTravel(this,a,from,to,eventTransfer);
@@ -613,8 +618,8 @@ export class Simulation{
   if(id==='immortalWarrior'&&MAPS[a.mapId]?.city)armImmortal(a);
   if(id==='heroicHealth'&&a.type==='warrior')a.maxHp=stats(a).maxHp;
   if(id==='alchemy'){
-   upgradeAlchemyGear(this,a,{learnedRank:true});
    enchantClanWithAlchemy(this,a,rank);
+    upgradeAlchemyGear(this,a,{learnedRank:true});
   }
   if(id==='puppets'&&a.type==='necromage')refreshPuppetClan(this,a.clanId);
   return true;
@@ -835,7 +840,7 @@ export class Simulation{
   decayClanRating(this,previousTime);
   tickAging(this);
   if(tournamentStarting){startTournament(this);return;}
-  tickEnchantJobs(this);tickClanVaults(this);tickClanTransfers(this);const frameStep=dt;tickSpiderEvent(this);tickEndgame(this);tickCastleEvent(this);tickLateEvents(this);
+  tickEnchantJobs(this);tickClanVaults(this);tickClanTransfers(this);const frameStep=dt;tickClanEnhancementPurchases(this);tickSpiderEvent(this);tickEndgame(this);tickCastleEvent(this);tickLateEvents(this);
   if(tickDungeons(this))return;
   const botFarmMaps=new Set(),eventBosses=new Map();
   for(const mob of this.allMobs){
@@ -1073,6 +1078,7 @@ export class Simulation{
  }
  restoreLateEvents(this,s.lateEvents,{keepIntent:!!s.runtime});if(lateEvent(this)?.kind!=='gold')restoreClosedBeetlePit(this);
  restoreDungeons(this,s.dungeons);
+ restoreClanEnhancements(this);
  restoreWorldRuntime(this,s);
  restoreMastery(this,s.mastery);
  for(const actor of [...this.allActors,...(this.tournamentArena?.allActors||[])])refreshEquipmentAppearance(actor);

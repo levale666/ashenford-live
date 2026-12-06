@@ -1,6 +1,7 @@
 import{t as localize}from'./language/index.mjs';
 import{extendMaps,routeMaps,closestTown}from'./maps-v4.mjs';
 import{DUNGEON_MENTOR,DUNGEON_TOWN}from'./dungeon-rules.mjs';
+import{BARD_NPC}from'./bard-service-rules.mjs';
 export{routeMaps,closestTown};
 export const WORLD_W=15360,WORLD_H=10240,CELL=80;
 export const HOME={x:1400,y:1350};
@@ -45,6 +46,7 @@ export function createTerrain(mapId='starter'){
   for(const [kind,x,y,size]of[[5,1536,930,570],[0,650,650,260],[0,2250,650,260],[1,1050,900,220],[2,1950,900,230],[3,1050,1400,210],[4,1950,1400,240]])buildings.push({kind,x,y,size});
   for(const [shop,x,y]of[['weapons',1080,1020],['armor',1960,1020],['supplies',1080,1510],['skills',1970,1520],['market',650,1240],['smith',2350,1250],['flight',1536,1380]])npcs.push({shop,x,y});
   if(mapId===DUNGEON_TOWN)npcs.push(DUNGEON_MENTOR);
+  npcs.push(BARD_NPC);
  }else if(!config.arena)for(const r of regions){add(6,r.x-180,r.y-140,175);add(7,r.x+170,r.y+180,90);}
  /*
  Former collision navigation, retained if solid obstacles return.
