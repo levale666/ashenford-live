@@ -21,7 +21,7 @@ register(NEW_HERO_ASSETS,'v12');
 register(['rest_new'],'v12','atlas',4,4);
 register(EQUIPMENT_ASSETS,'v13','character',6,5);
 // Same local paths, a new browser-cache entry only for the replaced artwork.
-for(const key of EQUIPMENT_ASSETS)sources.get(key).src+='?art=099c';
+for(const key of EQUIPMENT_ASSETS)sources.get(key).src+='?art='+(key.endsWith('_gear0')?'099c':'103');
 register(['village'],'v3','atlas',3,2);
 register(['marbleVillage'],'v7','atlas',3,2);
 for(const [key,mob] of Object.entries(MOB_TYPES)){
