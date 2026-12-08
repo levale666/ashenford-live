@@ -54,7 +54,7 @@ export function clanClassChangePlan(sim,actor,type){
   (!valid?t('class-change.choose-class'):actor.type===type?t('class-change.same-class'):
    cost>bank+cash?t('class-change.insufficient'): '');
  const signature=JSON.stringify([actor?.id,actor?.type,actor?.level,actor?.equipment,actor?.gearInstances,actor?.skills,
-  clan?.id,clan?.leader,hero.clanOfficerId,bank,cash,type,gear,training]);
+  clan?.id,clan?.leader,hero.clanOfficerId,bankContribution,playerContribution,type,gear,training]);
  return{actor,clan,type,gear,training,gearCost,skillCost,enchantBudget,cost,bank,cash,
   bankContribution,playerContribution,signature,reason};
 }
