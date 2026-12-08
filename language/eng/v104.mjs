@@ -1,5 +1,6 @@
 export default{
- 'bard-services.intro':'Pay the Bard in cash. Your own songs are free. Clan services cost rank ×10; outside services cost rank ×20.',
+ 'bard-services.intro':'Services are available only from the best Bard in your own clan, at rank ×10. Equally skilled clan Bards share purchases at random. Your own songs are free while you belong to a clan.',
+ 'bard-services.clan-required':'Join a clan with a Bard to use these services.',
  'bard-services.world':'Best outside Bard (including yourself)',
  'bard-services.revival':'Song of Healing',
  'bard-services.revival-description':'Restores {percent}% of maximum HP and MP (healing song ×5).',
