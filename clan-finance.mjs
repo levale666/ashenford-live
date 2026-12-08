@@ -4,7 +4,7 @@ import{invalidateActorMaps}from'./actor-lookup.mjs';
 import{clanLedger,recordClanDividend,recordClanRecruitment}from'./clan-ledger.mjs';
 import{clearPuppetRole,refreshPuppetClan}from'./necromancy.mjs';
 import{compareLevelRank}from'./progression-limits.mjs';
-import{clanPvpRate}from'./rewards.mjs';
+import{clanPvpRate,redEventPvp}from'./rewards.mjs';
 import{MAPS}from'./world.mjs';
 import{recordClanAlert}from'./world-journal.mjs';
 import{creditCoins}from'./wallet.mjs';
@@ -64,7 +64,7 @@ export function recordClanPvp(sim,killer,victim,killerLevel=killer.level){
  losing.points=Math.max(0,losing.points-loss);
  losing.currency=Math.max(0,losing.currency-loss);
  if(!winning)return{points:0,development:0,reason:localize("clan-finance.you-have-no-clan")};
- const gain=victim.level*clanPvpRate(killerLevel,sim.terrains?.[victim.mapId]||MAPS[victim.mapId],victim.level);
+ const gain=victim.level*clanPvpRate(killerLevel,sim.terrains?.[victim.mapId]||MAPS[victim.mapId],victim.level,redEventPvp(sim,victim.mapId));
  winning.points+=gain;winning.currency+=gain;
  killer.clanPvpPoints=(killer.clanPvpPoints||0)+gain;
  return{points:gain,development:gain,reason:''};

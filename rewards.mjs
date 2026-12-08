@@ -13,15 +13,22 @@ function levelPenalty(gap){
  return null;
 }
 
-export function clanPvpRate(level,map,opponentLevel){
+export function redEventPvp(sim,mapId){
+ if(sim?.isTournamentArena)return false;
+ const phase=mapId==='spiders'?sim?.spiderEvent?.phase:mapId==='crypt'?sim?.cryptEvent?.phase:mapId==='castle'?sim?.castleEvent?.phase:null;
+ return phase==='wave'||phase==='boss'||mapId==='castle'&&phase==='armed';
+}
+
+export function clanPvpRate(level,map,opponentLevel,eventPvp=false){
+ if(eventPvp)return 3;
  if(!map?.pvp||map.rewardsUnrestricted)return 1;
  return levelPenalty(level-opponentLevel)?.clanPvp??3;
 }
 
-export function rewardRates(actor,map,target){
+export function rewardRates(actor,map,target,eventPvp=false){
  const pvp=!!map.pvp;
  if(!target?.isMob){
-  const bonus=pvp&&(map.rewardsUnrestricted||actor.level<=map.maxLevel);
+  const bonus=pvp&&(eventPvp||map.rewardsUnrestricted||actor.level<=map.maxLevel);
   return {xp:bonus?3:1,coins:0,drop:0,penalty:0,bonus};
  }
  const penalty=map.rewardsUnrestricted?null:levelPenalty(actor.level-target.level);

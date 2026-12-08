@@ -62,7 +62,7 @@ import{compactLastHelp,buffEffect,healEffect,healPower,autoHeal,grantClanBuffs,e
 import{farmCoins,distributeClanGold,CLAN_GOLD_INTERVAL,setClanMembership,recordClanPvp,payClanRecruit,restoreClanGoldRouting,updateClanGoldLevel,decayClanRating}from'./clan-finance.mjs';
 import{skillTotal,normalizeHotbar}from'./ui-policy.mjs';
 import{inventoryMethods}from'./inventory.mjs';
-import{rewardRates}from'./rewards.mjs';
+import{rewardRates,redEventPvp}from'./rewards.mjs';
 import{actorV4State,decayDeathPain}from'./state-v4.mjs';
 import{clanCapacity,nextClanPopulation,loyaltyStayChance,clanAdmission,clanHiringReason,isClanOfficer,isJuniorOfficer,CLAN_JOIN_INTERVAL,CLAN_LOYALTY_INTERVAL,BOT_SPAWN_INTERVAL}from'./clan-policy.mjs';
 import{normalizeWorldSettings,initialWorldPopulation}from'./world-settings.mjs';
@@ -484,7 +484,8 @@ export class Simulation{
  const killerLevel=killer.level;
  const map=this.terrains[deathMap],pvp=!!map?.pvp,entries=[...target.contributors].filter(([id])=>this.allActors.some(a=>a.id===id&&a.mapId===deathMap));
  if(!killer.isMob){killer.totalKills++;if(target.isMob)killer.mobKills++;}
- const rates=new Map(entries.map(([id])=>{const a=this.allActors.find(a=>a.id===id);return[id,rewardRates(a,map,target)];}));
+ const eventPvp=redEventPvp(this,deathMap);
+ const rates=new Map(entries.map(([id])=>{const a=this.allActors.find(a=>a.id===id);return[id,rewardRates(a,map,target,eventPvp)];}));
  for(const[id,base]of splitReward(MOB_XP(target.level),entries)){const a=this.allActors.find(a=>a.id===id);const xp=Math.floor(base*rates.get(id).xp*(target.isMob?(MOB_TYPES[target.type].xpFactor||1):1));this.awardXp(a,xp);if(target.isMob&&a===this.player)masteryProgress(this,xp>0?{monsterLevel:target.level}:{});a.kills++;}
  if(target.isMob){
   const egg=target.type==='goldEgg';

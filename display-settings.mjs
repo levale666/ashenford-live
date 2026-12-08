@@ -7,7 +7,7 @@ import{MASTERY_PATHS}from'./mastery-catalog.mjs';
 export const DISPLAY_DEFAULTS=Object.freeze({
  allyClan:false,enemyClan:true,allyName:true,enemyName:true,enemyLevelsOnly:false,
  compactHero:false,compactMap:false,compactAssist:false,pauseBeforeEvent:false,confirmFlaggedLeaderTravel:false,
- showMastery:true,showMasteryTracker:true,showAssist:false,showParty:true,showMap:true,showJournal:true,showHero:true,showPerformance:false,showWeapons:true,
+ showMastery:true,showMasteryTracker:true,showAssist:false,showParty:true,showMap:true,showJournal:true,showHero:true,showPerformance:false,showWeapons:false,
  hideAllyBuffs:true,hideOtherBuffs:true,hideBuffsOnHover:true,
  hideShieldAura:true,hideWindwalkAura:true,simplifiedCharacters:false
 });
@@ -44,6 +44,8 @@ export function normalizeJournalAlerts(saved){
 
 export function normalizeDisplaySettings(saved){
  const flags=Object.fromEntries(Object.entries(DISPLAY_DEFAULTS).map(([key,value])=>[key,typeof saved?.[key]==='boolean'?saved[key]:value]));
+ // Old preferences also persisted the former enabled default. Opt in once again.
+ if(saved?.weaponPanelPreferenceVersion!==1)flags.showWeapons=false;
  // Reset old visual preferences once; subsequent manual choices remain intact.
  if(saved?.buffDisplayVersion!==BUFF_DISPLAY_VERSION)for(const key of BUFF_DISPLAY_FLAGS)flags[key]=true;
  const heroPanelMode=saved?.heroPanelMode==='controls'?'controls':'standard';
@@ -53,7 +55,7 @@ export function normalizeDisplaySettings(saved){
  const types=['warrior','greatsword','archer','crossbow','mage','priestess','bard','necromage'];
  const weaponOrder=[...new Set([...(Array.isArray(saved?.weaponOrder)?saved.weaponOrder:[]),...types])].filter(type=>types.includes(type));
  const pos=saved?.weaponPanelPosition,weaponPanelPosition=pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)?{x:Math.max(0,Math.min(1,pos.x)),y:Math.max(0,Math.min(1,pos.y))}:null;
- return {...flags,buffDisplayVersion:BUFF_DISPLAY_VERSION,heroPanelMode,autosaveSeconds:normalizeAutosaveSeconds(saved?.autosaveSeconds),journalAlerts:normalizeJournalAlerts(saved?.journalAlerts),dungeonPreferences,masteryOpenPaths,weaponOrder,weaponPanelPosition};
+ return {...flags,weaponPanelPreferenceVersion:1,buffDisplayVersion:BUFF_DISPLAY_VERSION,heroPanelMode,autosaveSeconds:normalizeAutosaveSeconds(saved?.autosaveSeconds),journalAlerts:normalizeJournalAlerts(saved?.journalAlerts),dungeonPreferences,masteryOpenPaths,weaponOrder,weaponPanelPosition};
 }
 
 export function showActorLabels(viewer,actor,settings=DISPLAY_DEFAULTS,terrain,names,hovered=false,sim=null){
