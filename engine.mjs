@@ -1,4 +1,4 @@
-import{buyBotBardServices,bardTownSeconds,prepareHeroBardWind,applyBardEntryWind}from'./bard-services.mjs';
+import{buyBotBardServices,bardTownSeconds,prepareHeroBardWind,applyBardEntryWind,restoreHeroBardResources}from'./bard-services.mjs';
 import{normalizeFarmDebt}from'./farm-debt.mjs';
 import{newMastery,restoreMastery,masteryEvent,masteryGear,masterySkills,masteryLevelRank,masteryHire,masteryProgress,masteryLeadership}from'./mastery.mjs';
 import{restingFor,restingForMana,restLabel,restCode}from'./rest-state.mjs';
@@ -127,7 +127,7 @@ export class Simulation{
   m.lastSimAt=this.time;return m;
  }
  respawnMob(m){delete m.firstAttackerId;delete m.weaken;delete m.successor;delete m.chainPending;const generation=m.generation+1,p=this.terrains[m.mapId].nearest(m.spawn.x,m.spawn.y);Object.assign(m,makeMob(m.id,this.rollLevel(m.type,m.mapId),p.x,p.y,m.type,m.mapId));m.generation=generation;m.lastSimAt=this.time;}
- reviveActor(a=this.player){if(a.pendingSongDeath)this.resolveSongDeath(a);if(a.retiredLife||a.awaitingClass||a.eliminated||a.alive||!a.isPlayer&&a.dead>0)return false;a.alive=true;a.dead=0;a.auto=a.isPlayer?false:a.auto;const town=closestTown(MAPS,a.mapId);this.travel(a,town,undefined,{revival:true});{const currentStats=stats(a);a.maxHp=currentStats.maxHp;a.maxMp=currentStats.maxMp;}a.hp=a.isPlayer?Math.max(1,Math.ceil(a.maxHp*REVIVE_FRACTION)):a.maxHp;a.mp=a.isPlayer?Math.floor(a.maxMp*REVIVE_FRACTION):a.maxMp;if(a.isPlayer&&a.autonomous){a.auto=true;a.autonomyReviveAt=null;}if(!a.isPlayer)a.townUntil=this.time+Math.max(bardTownSeconds(a,townStaySeconds(a.traits.urban)),bardTownSeconds(a,townStaySeconds(a.traits.deathRest),'revival'));a.destination=null;this.emit('revive',{actor:a});return true;}
+ reviveActor(a=this.player){if(a.pendingSongDeath)this.resolveSongDeath(a);if(a.retiredLife||a.awaitingClass||a.eliminated||a.alive||!a.isPlayer&&a.dead>0)return false;a.alive=true;a.dead=0;a.auto=a.isPlayer?false:a.auto;const town=closestTown(MAPS,a.mapId);this.travel(a,town,undefined,{revival:true});{const currentStats=stats(a);a.maxHp=currentStats.maxHp;a.maxMp=currentStats.maxMp;}a.hp=a.isPlayer?Math.max(1,Math.ceil(a.maxHp*REVIVE_FRACTION)):a.maxHp;a.mp=a.isPlayer?Math.floor(a.maxMp*REVIVE_FRACTION):a.maxMp;if(a.isPlayer&&a.autonomous){a.auto=true;a.autonomyReviveAt=null;}if(!a.isPlayer)a.townUntil=this.time+Math.max(bardTownSeconds(a,townStaySeconds(a.traits.urban)),bardTownSeconds(a,townStaySeconds(a.traits.deathRest),'revival'));a.destination=null;if(a.isPlayer)restoreHeroBardResources(this,a);this.emit('revive',{actor:a});return true;}
  cityFlightReason(to,a=this.player){return cityFlightReason(this,a,to);}
  flyToCity(to,a=this.player){return flyToCity(this,a,to);}
  get scene(){return tournamentLocked(this)&&this.tournamentArena?this.tournamentArena:this;}
@@ -335,7 +335,7 @@ export class Simulation{
    a.farmDebt=0;
    rearmLifeSong(a);
    a.wounded=0;a.woundRank=null;
-   if(a.isPlayer){grantClanBuffs(this,a);transferCityEpicDuplicates(this,a);}
+   if(a.isPlayer){grantClanBuffs(this,a);transferCityEpicDuplicates(this,a);if(!revival&&from!==to)restoreHeroBardResources(this,a);}
    else{
     a.finalFarmChoice=null;a.townVisit=(a.townVisit||0)+1;
     if(deferShop){a.tournamentTownVisit=true;transferCityEpicDuplicates(this,a);}else this.shopBot(a);
@@ -626,7 +626,7 @@ export class Simulation{
   return true;
  }
  trainGrade(){return false;}
- equip(a,id,slot){
+ equip(a,id,slot,{classChange=false}={}){
   const previousType=a.type,baseId=itemBaseId(a,id),rewardClan=a.clanEpicRewards?.[baseId];
   const item=itemFor(a,id),discardJewelry=previousType==='necromage'&&item?.epic;
   let replaced;
@@ -644,7 +644,7 @@ export class Simulation{
    }
    if(a.type==='necromage'||previousType==='necromage')refreshPuppetClan(this,a.clanId);
   }
-  if(a.type==='necromage')upgradeAlchemyGear(this,a);
+  if(a.type==='necromage'&&!classChange)upgradeAlchemyGear(this,a);
   if(discardJewelry&&replaced&&replaced!==id&&!itemFor(a,replaced)?.epic&&freeCount(a,replaced)>0){
    removeInventoryCopies(a,replaced);
   }

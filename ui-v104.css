@@ -1,0 +1,13 @@
+.weapon-panel{position:absolute;z-index:12;display:flex;gap:6px;width:max-content;margin:0;padding:8px;user-select:none}
+.weapon-panel[hidden],.ui-hidden #weaponPanel,.hero-out-of-play #weaponPanel,
+.tournament-view:not(.tournament-hero-control) #weaponPanel{display:none!important}
+.weapon-slots{display:grid;gap:6px}
+.weapon-panel.actionbar .weapon-grip{width:14px;min-width:14px;height:auto;padding:0;cursor:grab;color:#d4c18c;background:#a18c4822;touch-action:none}
+.weapon-panel.moving .weapon-grip{cursor:grabbing}
+.weapon-panel.actionbar .weapon-slots button{width:100%}
+.weapon-panel button[aria-pressed="true"]{border-color:#e2ca85;background:#bba26455}
+.weapon-panel .weapon-slots small{font-size:10px;line-height:1.1;white-space:normal}
+.weapon-slots button[draggable="true"],.actionbar button[draggable="true"]{cursor:grab}
+.class-change-personal{padding:16px;border:2px solid #f18b78;background:#59251f;color:#ffe7dc;font-size:16px;font-weight:700}
+.class-change-offer select{min-width:240px}
+.class-change-gear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;padding-left:22px}

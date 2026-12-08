@@ -18,7 +18,7 @@ function ledgerIndex(entries){
  let index=ledgerIndexes.get(entries);
  if(!index||index.count>entries.length){index={active:[],legacy:[],count:0};ledgerIndexes.set(entries,index);}
  for(;index.count<entries.length;index.count++){
-  const entry=entries[index.count],legacy=entry.kind==='gift'||entry.kind==='giftChain'&&!entry.sourceEpic&&!entry.manual;
+  const entry=entries[index.count],legacy=entry.kind==='gift'||entry.kind==='giftChain'&&!entry.sourceEpic&&!entry.manual&&!entry.classChange;
   index[legacy?'legacy':'active'].push(index.count);
  }
  return index;
@@ -37,7 +37,8 @@ export function clanLedgerMarkup(clan,{funds,page,clock,button,actorName,legacy=
   [localize("clan-ledger-ui.total-receipts"),(ledger?.tax||0)+(ledger?.auction||0)+(ledger?.inheritance||0)+(ledger?.event||0)],[localize("clan-ledger-ui.loot-taxes"),ledger?.tax],[localize("clan-ledger-ui.golden-eggs"),ledger?.event],[localize("clan-ledger-ui.epic-payments"),ledger?.auction],[localize("clan-ledger-ui.payouts-to-lower-level-members"),ledger?.paid],
   [localize("app.clan-bank-2"),clan.bank],[localize("clan-ledger-ui.bank-deposits"),ledger?.bankIncome],[localize("clan-ledger-ui.recruitment-paid-from-bank"),ledger?.recruitmentPaid],
   [localize('clan-enhancements.expenses'),ledger?.enhancementsPaid],
-  [localize('junior-officers.upkeep-total'),ledger?.juniorOfficerUpkeep]
+  [localize('junior-officers.upkeep-total'),ledger?.juniorOfficerUpkeep],
+  [localize('class-change.bank-expenses'),ledger?.classChangePaid]
  ];
  let html=("<p class=\"muted\">" + localize("clan-ledger-ui.treasury-tracked-from") + " ")+clock(ledger?.startedAt||0)+(" " + localize("clan-ledger-ui.world-time-member-savings-include-their") + "</p><dl class=\"clan-ledger-totals\">")+summaries.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+gold(value)+'</dd></div>').join('')+'</dl>';
  if(ledger?.partialHistory)html+=("<p class=\"notification\">" + localize("clan-ledger-ui.past-auctions-are-shown-from-saved") + "</p>");
@@ -61,6 +62,8 @@ export function clanLedgerMarkup(clan,{funds,page,clock,button,actorName,legacy=
    row='<strong>'+esc(localize('junior-officers.appointment-log'))+' · '+gold(e.cost)+'</strong><p>'+actor(e.actorId,e.actorName)+'</p><p>'+esc(localize('junior-officers.payer'))+' · '+actor(e.payerId,e.payerName)+'</p>';
   }else if(e.kind==='juniorLoyalty'){
    row='<strong>'+esc(localize('junior-officers.check-log'))+' · −'+gold(e.cost)+'</strong><p>'+actor(e.actorId,e.actorName)+' · '+esc(localize(e.stayed?'junior-officers.stayed':'junior-officers.left'))+'</p><p>'+esc(localize('junior-officers.bank-balance'))+' · '+gold(e.balance)+'</p>';
+  }else if(e.kind==='classChange'){
+   row='<strong>'+esc(localize('class-change.log'))+' · '+gold(e.cost)+'</strong><p>'+actor(e.actorId,e.actorName)+' · '+esc(localize(['class-change','class-'+e.from].join('.')))+' → '+esc(localize(['class-change','class-'+e.to].join('.')))+'</p><p>'+esc(localize('app.clan-bank'))+' · '+gold(e.bankContribution)+' · '+esc(localize('app.hero-s-cash'))+' · '+gold(e.playerContribution)+'</p><p>'+esc(localize('class-change.remainder'))+' · '+gold(e.remainder)+'</p>';
   }else if(e.kind==='recruitment'){
    row=("<strong>" + localize("clan-ledger-ui.recruitment-auction") + " ")+gold(e.amount)+'</strong><p>'+actor(e.actorId,e.actorName)+' ['+e.level+localize("clan-ledger-ui.joined-the-clan-and-received-the")+(e.replacedId?(" " + localize("clan-ledger-ui.replaced") + " ")+actor(e.replacedId,e.replacedName):'')+'</p>';
    if(e.recruiterId)row+=("<p>" + localize("clan-ledger-ui.invited-by") + " ")+actor(e.recruiterId,e.recruiterName)+(" " + localize("clan-ledger-ui.bank") + " ")+gold(e.bankContribution)+(" " + localize("clan-ledger-ui.personal-contribution") + " ")+gold(e.playerContribution)+'</p>';
@@ -76,7 +79,7 @@ export function clanLedgerMarkup(clan,{funds,page,clock,button,actorName,legacy=
     const trigger=e.sourceEpic?(localize("clan-ledger-ui.after-the-reward") + " ")+esc(itemName({item:e.sourceEpic})):source;
     row=("<strong>" + localize("clan-ledger-ui.clan-transfer") + " ")+esc(itemName(e))+'</strong><p>'+trigger+' · '+origin+(e.fromVault?(" " + localize("clan-ledger-ui.from-storage")):'')+'</p>';
     if(e.transfers.length)row+='<ul>'+e.transfers.map(step=>("<li>" + localize("clan-ledger-ui.player") + " ")+actor(step.actorId,step.actorName)+(" " + localize("app.received") + " ")+esc(itemName(step))+'</li>').join('')+'</ul>';
-    if(e.listing)row+='<p>'+esc(itemName(e.listing))+(e.listing.offered?(" " + localize("clan-ledger-ui.listed-on-the-market") + " "):(" " + localize("clan-ledger-ui.stayed-with-its-owner") + " "))+actor(e.listing.actorId,e.listing.actorName)+'</p>';
+    if(e.listing)row+='<p>'+esc(itemName(e.listing))+' · '+(e.listing.discarded?esc(localize('class-change.discarded')):esc(localize(e.listing.offered?'clan-ledger-ui.listed-on-the-market':'clan-ledger-ui.stayed-with-its-owner'))+' '+actor(e.listing.actorId,e.listing.actorName))+'</p>';
     if(e.liquidation)row+='<p>'+esc(itemName(e.liquidation))+(" " + localize("clan-ledger-ui.bought-by-a-vendor") + " ")+actor(e.liquidation.actorId,e.liquidation.actorName)+(" " + localize("app.received") + " ")+gold(e.liquidation.amount)+'</p>';
    }
    else if(e.kind==='gift'){

@@ -1,3 +1,4 @@
+import v104 from './v104.mjs';
 import v101 from './v101.mjs';
 import v102 from './v102.mjs';
 import clanAlchemy from './clan-alchemy.mjs';
@@ -2352,5 +2353,6 @@ export default Object.freeze({
   "class-profile.necromage.role": "Life steal · Support · Alchemy",
   "class-profile.necromage.description": "Recovers health by dealing damage, spends health to give allies mana and uses Ghost Form for protection. Alchemy gradually improves acquired equipment to the highest grade and enchantment.",
   "class-profile.necromage.strengths": "Life steal · Mana transfer · Defensive abilities · Lower gear costs through Alchemy",
-  "class-profile.necromage.development": "An alternative progression path with less need to buy replacement gear."
+  "class-profile.necromage.development": "An alternative progression path with less need to buy replacement gear.",
+  ...v104
 });

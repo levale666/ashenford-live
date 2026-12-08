@@ -1,6 +1,7 @@
 import{applyBotClanAlchemy}from'./necromancy.mjs';
 import{masteryClan,masteryGear}from'./mastery.mjs';
 import{t as localize}from'./language/index.mjs';
+import{commonMarketClosed}from'./market-cleanup.mjs';
 import{MAPS}from'./world.mjs';
 import{deathWorld}from'./world-survival.mjs';
 import{removeInventoryCopies}from'./inventory-counts.mjs';
@@ -101,7 +102,7 @@ export function displacedJewelry(a,slot){
  return jewelry(item)&&!item.epic&&item.slot===slot.replace(/[12]$/,'')&&freeCount(a,former)>0?former:null;
 }
 
-function cascadeEquipment(sim,clan,owner,oldId,{sourceEpic,manual=false}={}){
+function cascadeEquipment(sim,clan,owner,oldId,{sourceEpic,manual=false,classChange=false}={}){
  const firstRecord=transferRecord(owner,oldId,sim.time);
  const members=sim.members(clan).sort(compareLevelRank);
  const listings=new Map();
@@ -135,12 +136,20 @@ function cascadeEquipment(sim,clan,owner,oldId,{sourceEpic,manual=false}={}){
  if(record){
   const item=marketItem(record);
   const lastStep={...itemEntry(sim,record,item),actorId:lastOwner.id,actorName:lastOwner.name};
-  listing={...lastStep,offered:sim.listItem(lastOwner,record.item)};
+  const discarded=classChange&&commonMarketClosed(sim);
+  listing={...lastStep,offered:!discarded&&sim.listItem(lastOwner,record.item),discarded};
+  if(discarded)removeCopy(lastOwner,record.item);
  }
  recordClanGiftChain(clan,{
-  ...itemEntry(sim,firstRecord,marketItem(firstRecord)),sourceEpic,manual,transfers,listing
+  ...itemEntry(sim,firstRecord,marketItem(firstRecord)),sourceEpic,manual,classChange,transfers,listing
  });
  return {ok:true,cascade:true,count:transfers.length,recipient:transfers[0]?.actorId,recipientName:transfers[0]?.actorName};
+}
+
+export function redistributeClassGear(sim,clan,owner,id){
+ const item=itemFor(owner,id);
+ if(!clanEquipment(item)||item.epic||freeCount(owner,id)<1)return;
+ return cascadeEquipment(sim,clan,owner,id,{classChange:true});
 }
 
 export function cascadeEpicReplacement(sim,clan,owner,oldId,sourceEpic){

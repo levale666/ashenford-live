@@ -1,3 +1,6 @@
+import{clanClassManager,clanClassChangePlan,changeClanClass}from'./clan-class-change.mjs';
+import{clanClassChangeMarkup}from'./clan-class-change-ui.mjs';
+import{mountWeaponPanel,bindSkillDragging}from'./weapon-panel.mjs';
 import{bardNpcReason,buyHeroBardService}from'./bard-services.mjs';
 import{bardServiceMarkup}from'./bard-service-ui.mjs';
 import{clanEnhancementsUnlocked,canManageClanEnhancements,setAutomaticClanEnhancements,buyClanEnhancement}from'./clan-enhancements.mjs';
@@ -102,7 +105,7 @@ const dungeonTabKey='ashenford-dungeon-tab';
 let dungeonTab='own',pendingDungeonExit=null;
 try{const saved=localStorage.getItem(dungeonTabKey);if(Object.hasOwn(DUNGEON_TABS,saved))dungeonTab=saved;}catch{}
 let assistKind='mobs',assistMapId=null,assistExpandedInCity=false;
-let displaySettings=normalizeDisplaySettings();
+let displaySettings=normalizeDisplaySettings(),weaponPanel;
 const performanceMonitor=new PerformanceMonitor();
 const performanceModeKeys={world:'performance.world',tournament:'performance.tournament',
  background:'performance.background',warp:'performance.warp',pause:'performance.pause'};
@@ -643,6 +646,7 @@ function clanInspectionAction(actor){
   if(!clanKickReason(sim,actor))actions.push(btn(localize("app.expel-from-clan"),'clanKickOpen',actor.id));
   const offer=juniorOfficerPlan(sim,actor);
   if(offer.visible)actions.push(btn(localize('junior-officers.button')+' · '+clanBidAmount(offer.cost),'clanJuniorOpen',actor.id,!!offer.reason,offer.reason));
+  if(clanClassManager(sim,actor))actions.push(btn(localize('class-change.button'),'clanClassOpen',actor.id));
   return actions.join('');
  }
  const hireOrigin=inspectionReturn?.kind==='ratings'||inspectionReturn?.kind==='journalHud'||inspectionReturn?.tab==='journal';
@@ -1050,6 +1054,9 @@ function clanActionPanel(refresh=false){
    (officer?(" " + localize("app.the-officer-will-lose-their-rank")):'')+(" " + localize("app.the-member-s-clan-pvp-points") + "</p></div>")+
    (reason?'<p class="notification">'+esc(reason)+'</p>':'')+
    '<div class="toolbar">'+btn(localize("app.confirm-removal"),'clanActionConfirm',actor.id,!!reason,reason)+btn(localize("app.cancel"),'clanActionCancel')+'</div>';
+  }else if(kind==='class'){
+   if(refresh||!clanAction.quote)clanAction.quote=clanClassChangePlan(sim,actor,clanAction.type);
+   html=clanClassChangeMarkup(actor,clanAction.type,clanAction.quote,btn);
   }else if(kind==='junior'){
    if(refresh||!clanAction.quote)clanAction.quote=juniorOfficerPlan(sim,actor);
    const q=clanAction.quote;
@@ -1078,7 +1085,7 @@ function clanActionPanel(refresh=false){
    '<div class="toolbar">'+btn(localize("app.confirm-recruitment"),'clanActionConfirm',actor.id,!!q.reason,q.reason)+
    btn(localize("app.refresh-bid"),'clanActionRefresh')+btn(localize("app.cancel"),'clanActionCancel')+'</div>';
  }
-  panel(kind==='kick'?localize("app.remove-from-clan"):kind==='junior'?localize('junior-officers.title'):localize("app.clan-recruitment"),localize("app.clan-management"),html);
+  panel(kind==='class'?localize('class-change.title'):kind==='kick'?localize("app.remove-from-clan"):kind==='junior'?localize('junior-officers.title'):localize("app.clan-recruitment"),localize("app.clan-management"),html);
 }
 let clanEnhancementId=null,clanEnhancementReturn=null;
 function clanEnhancementPanel(id=clanEnhancementId){
@@ -1539,10 +1546,13 @@ $('leaderTravelForm').onsubmit=e=>{
 $('leaderTravelDialog').addEventListener('close',()=>{if(!$('leaderTravelDialog').open)pendingLeaderTravel=null;});
 $('panelBody').addEventListener('change',event=>{
  const control=event.target;
- if(control.matches('[data-bard-auto-wind],[data-bard-auto-source]')){
+ if(control.matches('[data-clan-class]')&&clanAction?.kind==='class'){clanAction.type=control.value;clanActionPanel(true);return;}
+ if(control.matches('[data-bard-auto-wind],[data-bard-auto-source],[data-bard-auto-recovery],[data-bard-recovery-source]')){
   if(!bardNpcReason(sim)){
    const auto=$('panelBody').querySelector('[data-bard-auto-wind]'),source=$('panelBody').querySelector('[data-bard-auto-source]');
-   sim.player.bardAutoWind=auto.checked;sim.player.bardWindSource=source.value;save();
+   sim.player.bardAutoWind=auto.checked;sim.player.bardWindSource=source.value;
+   sim.player.bardAutoRecovery=$('panelBody').querySelector('[data-bard-auto-recovery]').checked;
+   sim.player.bardRecoverySource=$('panelBody').querySelector('[data-bard-recovery-source]').value;save();
   }
   bardServicesPanel();return;
  }
@@ -1639,10 +1649,10 @@ $('panelBody').addEventListener('click',e=>{
  }
  if(heroOutOfPlay(sim))return;
  if(action.startsWith('dungeon')){dungeonAction(action,v);return;}
- if(action==='clanHireOpen'||action==='clanKickOpen'||action==='clanJuniorOpen'){
+ if(action==='clanHireOpen'||action==='clanKickOpen'||action==='clanJuniorOpen'||action==='clanClassOpen'){
   const actor=actorById(v);
   if(!actor||actor!==panelActor)return;
-  clanAction={kind:action==='clanHireOpen'?'hire':action==='clanJuniorOpen'?'junior':'kick',actor,paymentMode:'minimum',scroll:$('panelBody').scrollTop};
+  clanAction={kind:action==='clanClassOpen'?'class':action==='clanHireOpen'?'hire':action==='clanJuniorOpen'?'junior':'kick',actor,type:'',paymentMode:'minimum',scroll:$('panelBody').scrollTop};
   clanActionPanel();return;
  }
  if(action==='clanActionCancel'){closeClanAction();return;}
@@ -1654,11 +1664,11 @@ $('panelBody').addEventListener('click',e=>{
  }
  if(action==='clanActionConfirm'){
   if(!clanAction||v!==clanAction.actor.id)return;
-  const {actor,kind,quote,officer}=clanAction;
+  const {actor,kind,quote,officer,type}=clanAction;
   if(kind==='kick'&&officer!==isClanOfficer(actor,sim.clans.find(clan=>clan.id===a.clanId))){clanActionPanel();return;}
-  const ok=kind==='kick'?sim.kickClanMember(actor):kind==='junior'?sim.appointJuniorOfficer(actor,quote):sim.hireClanMember(actor,quote);
+  const ok=kind==='class'?changeClanClass(sim,actor,type,quote):kind==='kick'?sim.kickClanMember(actor):kind==='junior'?sim.appointJuniorOfficer(actor,quote):sim.hireClanMember(actor,quote);
   if(!ok){toast(a.actionError||localize("app.this-character-has-already-left-the"));clanActionPanel(true);return;}
-  toast(kind==='junior'?localize('junior-officers.appointed',{name:actorDisplayName(actor)}):actorDisplayName(actor)+(kind==='kick'?(" " + localize("app.was-removed-from-the-clan")):(" " + localize("app.joined-the-clan") + " ")+clanBidAmount(quote.total)));
+  toast(kind==='class'?localize('class-change.done',{name:actorDisplayName(actor)}):kind==='junior'?localize('junior-officers.appointed',{name:actorDisplayName(actor)}):actorDisplayName(actor)+(kind==='kick'?(" " + localize("app.was-removed-from-the-clan")):(" " + localize("app.joined-the-clan") + " ")+clanBidAmount(quote.total)));
   closeClanAction();updateUI();save();return;
  }
  if(action==='assignSkill'){
@@ -1747,7 +1757,7 @@ function buildBar(){
  function slotMarkup(key,i){
   const id=i===0?'attack':a.hotbar[i];
   const skill=SKILLS[id],name=i===0?localize("app.attack-2"):skill?.name.split(':')[0]||localize("app.empty");
-  return '<button data-action="'+(id||'skills')+'" data-index="'+i+'" title="'+esc(skill?.name||name)+'"><kbd>'+key+
+  return '<button '+(i>0&&id?'draggable="true" ':'')+'data-action="'+(id||'skills')+'" data-index="'+i+'" title="'+esc(skill?.name||name)+'"><kbd>'+key+
    '</kbd><span class="ability">'+(id?skillIcon(id,skill):icon('empty'))+'</span><small>'+esc(name)+'</small><em class="cooldown"></em></button>';
  }
  const slots=[...HOTBAR_KEYS].map(slotMarkup);
@@ -2234,6 +2244,7 @@ function updateUI(){
  syncTournamentRoster();
  if(sim?.mastery)$('masteryButton').classList.toggle('has-updates',sim.mastery.unseen&&!(panelMode==='mastery'&&$('panelDialog').open));
  if(!ready)return;
+ weaponPanel?.update();
  const locked=tournamentLocked(sim),out=heroOutOfPlay(sim),observing=(!!sim.observedId||sim.player.eliminated)&&!locked,a=sim.player,viewer=sim.viewActor;
  const arena=controlledTournamentArena(sim),battle=arena||sim,fighter=battle.player;
  updateTournamentHUD();
@@ -2746,6 +2757,8 @@ async function start(session){
  await Promise.all([common,scene]);
  if(pageLeaving)return;
  renderer=new Renderer(canvas,sim,loader.assets,loader);maintainAppearanceCache=appearanceCacheMaintenance(loader);maintainAppearanceCache(sim);applyDisplaySettings();buildBar();
+  weaponPanel=mountWeaponPanel({element:$('weaponPanel'),game:$('game'),bar:$('actionbar'),getActor:()=>(controlledTournamentArena(sim)||sim).player,getSettings:()=>displaySettings,storeSettings:storeDisplaySettings,equip:id=>{const arena=controlledTournamentArena(sim),battle=arena||sim;if(sim.observedId&&!arena||tournamentLocked(sim)&&!canActInArena(arena))return;if(battle.equip(battle.player,id,'weapon')){buildBar();updateUI();save();}}});
+  bindSkillDragging($('game'),{actor:()=>sim.player,changed:()=>{const arena=controlledTournamentArena(sim);if(arena)arena.player.hotbar=[...sim.player.hotbar];buildBar();save();}});
  updateStartupProgress(100);
  $('autonomy').onchange=()=>{sim.setAutonomy($('autonomy').checked);save();updateUI();};$('toggleAllies').onclick=()=>{alliesCollapsed=!alliesCollapsed;try{localStorage.setItem('ashenford-allies-collapsed',String(alliesCollapsed));}catch(e){diagnose('ui-preference',e);}updateAllies();};const targetFilters=()=>{sim.setAutoTargetMode($('autoPve').checked?($('autoPvp').checked?'both':'pve'):($('autoPvp').checked?'pvp':'mixed'));selected=null;renderer.selected=null;save();updateUI();};$('autoPve').onchange=targetFilters;$('autoPvp').onchange=targetFilters;$('restoreMana').onchange=()=>{sim.setRestoreMana($('restoreMana').checked);save();updateUI();};$('safeFarm').onchange=()=>{sim.setSafeFarm($('safeFarm').checked);save();updateUI();};$('joinClanEvents').onchange=()=>{sim.setClanEvents($('joinClanEvents').checked);save();updateUI();};$('leaderModeButton').onclick=()=>{sim.setLeaderMode(!sim.player.leaderMode);save();updateUI();};ready=true;finishClientLoad();syncTournamentView();$('loading').hidden=true;last=lastAutosaveAt=performance.now();lastHidden=document.hidden;updateWorldWakeups();syncHeroOutcome(true);updateUI();if(!chosen)openHeroClass();if(document.wasDiscarded)toast(localize("app.the-browser-discarded-the-tab-the"));window.ashenford={getState:()=>({ready,version:5,map:sim.player.mapId,player:{...sim.snapshot().actors.find(a=>a.id==='player')},bots:sim.allActors.length-1,botDeaths:sim.botDeaths,gameMode:sim.worldSettings.mode,mobs:sim.mobs.map(m=>({id:m.id,x:m.x,y:m.y,hp:m.hp,alive:m.alive,level:m.level})),actors:sim.actors.map(a=>({id:a.id,name:a.name,x:a.x,y:a.y,level:a.level,mode:a.mode})),frameMs:renderer.frameMs})};}
 export async function startWorldSession(storage, session){

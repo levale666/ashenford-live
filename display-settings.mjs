@@ -7,7 +7,7 @@ import{MASTERY_PATHS}from'./mastery-catalog.mjs';
 export const DISPLAY_DEFAULTS=Object.freeze({
  allyClan:false,enemyClan:true,allyName:true,enemyName:true,enemyLevelsOnly:false,
  compactHero:false,compactMap:false,compactAssist:false,pauseBeforeEvent:false,confirmFlaggedLeaderTravel:false,
- showMastery:true,showMasteryTracker:true,showAssist:false,showParty:true,showMap:true,showJournal:true,showHero:true,showPerformance:false,
+ showMastery:true,showMasteryTracker:true,showAssist:false,showParty:true,showMap:true,showJournal:true,showHero:true,showPerformance:false,showWeapons:true,
  hideAllyBuffs:true,hideOtherBuffs:true,hideBuffsOnHover:true,
  hideShieldAura:true,hideWindwalkAura:true,simplifiedCharacters:false
 });
@@ -50,7 +50,10 @@ export function normalizeDisplaySettings(saved){
  const dungeonPreferences=Object.fromEntries(['automaticFloors','pauseBetweenRooms','pauseBetweenFloors','expandRosters'].map(key=>
   [key,saved?.dungeonPreferences?.[key]===true]));
  const masteryOpenPaths=MASTERY_PATHS.filter(path=>Array.isArray(saved?.masteryOpenPaths)&&saved.masteryOpenPaths.includes(path.id)).map(path=>path.id);
- return {...flags,buffDisplayVersion:BUFF_DISPLAY_VERSION,heroPanelMode,autosaveSeconds:normalizeAutosaveSeconds(saved?.autosaveSeconds),journalAlerts:normalizeJournalAlerts(saved?.journalAlerts),dungeonPreferences,masteryOpenPaths};
+ const types=['warrior','greatsword','archer','crossbow','mage','priestess','bard','necromage'];
+ const weaponOrder=[...new Set([...(Array.isArray(saved?.weaponOrder)?saved.weaponOrder:[]),...types])].filter(type=>types.includes(type));
+ const pos=saved?.weaponPanelPosition,weaponPanelPosition=pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)?{x:Math.max(0,Math.min(1,pos.x)),y:Math.max(0,Math.min(1,pos.y))}:null;
+ return {...flags,buffDisplayVersion:BUFF_DISPLAY_VERSION,heroPanelMode,autosaveSeconds:normalizeAutosaveSeconds(saved?.autosaveSeconds),journalAlerts:normalizeJournalAlerts(saved?.journalAlerts),dungeonPreferences,masteryOpenPaths,weaponOrder,weaponPanelPosition};
 }
 
 export function showActorLabels(viewer,actor,settings=DISPLAY_DEFAULTS,terrain,names,hovered=false,sim=null){

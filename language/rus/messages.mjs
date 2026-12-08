@@ -1,3 +1,4 @@
+import v104 from './v104.mjs';
 import v101 from './v101.mjs';
 import v102 from './v102.mjs';
 import clanAlchemy from './clan-alchemy.mjs';
@@ -2352,5 +2353,6 @@ export default Object.freeze({
   "class-profile.necromage.role": "Вампиризм · Поддержка · Алхимия",
   "class-profile.necromage.description": "Восстанавливает здоровье за счёт нанесённого урона, передаёт союзникам ману за счёт собственного здоровья и использует призрачную форму для защиты. Алхимия позволяет постепенно улучшать приобретённое снаряжение до высшего качества и заточки.",
   "class-profile.necromage.strengths": "Вампиризм · Передача маны · Защитные способности · Экономия на экипировке благодаря Алхимии",
-  "class-profile.necromage.development": "Альтернативный путь развития с меньшей зависимостью от покупки нового снаряжения."
+  "class-profile.necromage.development": "Альтернативный путь развития с меньшей зависимостью от покупки нового снаряжения.",
+  ...v104
 });

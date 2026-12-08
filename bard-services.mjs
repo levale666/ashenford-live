@@ -1,31 +1,33 @@
 import{t}from'./language/index.mjs';
 import{MAPS,distance}from'./world.mjs';
-import{fieldEffect}from'./rules.mjs';
+import{fieldEffect,SKILLS}from'./rules.mjs';
 import{creditCoins}from'./wallet.mjs';
 import{tournamentActionReason}from'./tournament-rules.mjs';
 import{BARD_NPC,BARD_SERVICE_SKILLS,BARD_SERVICE_DURATION}from'./bard-service-rules.mjs';
 export * from './bard-service-rules.mjs';
 
 function providers(sim,buyer,id,source){
- const skill=BARD_SERVICE_SKILLS[id],candidates=[];let best=0;
+ const skill=buyer.isPlayer&&id==='revival'?'songRecovery':BARD_SERVICE_SKILLS[id],candidates=[];let best=0;
  for(const bard of sim.allActors){
   if(bard.type!=='bard'||bard.retiredLife||bard.eliminated||bard.awaitingClass)continue;
-  if(source==='clan'?(!buyer.clanId||bard.clanId!==buyer.clanId):buyer.clanId&&bard.clanId===buyer.clanId)continue;
+  const self=buyer.isPlayer&&bard===buyer;
+  if(!self&&(source==='clan'?(!buyer.clanId||bard.clanId!==buyer.clanId):buyer.clanId&&bard.clanId===buyer.clanId))continue;
   const rank=Math.min(30,Math.max(0,Math.floor(bard.skills?.[skill]||0)));
   if(rank<best||!rank)continue;
   if(rank>best){best=rank;candidates.length=0;}
   candidates.push(bard);
  }
- return {rank:best,candidates};
+ return {rank:best,candidates:buyer.isPlayer&&candidates.includes(buyer)?[buyer]:candidates};
 }
+export const heroBardRecoveryFraction=rank=>Math.min(1,(SKILLS.songRecovery.basePercent+SKILLS.songRecovery.perRankPercent*rank)*5/100);
 
 export function bardServiceOffer(sim,buyer,id,source='clan',{automatic=false}={}){
  if(!Object.hasOwn(BARD_SERVICE_SKILLS,id)||!['clan','world'].includes(source))return {reason:t('bard-services.unavailable')};
- const {rank,candidates}=providers(sim,buyer,id,source),provider=candidates[0],cost=rank*(source==='clan'?10:100);
+ const {rank,candidates}=providers(sim,buyer,id,source),provider=candidates[0],cost=provider===buyer&&buyer.isPlayer?0:rank*(source==='clan'?10:20);
  const reason=!provider?t('bard-services.no-bard'):buyer.coins<cost?t('bard-services.insufficient-cash'):
   automatic&&cost>buyer.coins*.1?t('bard-services.budget'):
   id==='wind'&&(buyer.bardServices?.wind||0)>=rank?t('bard-services.wind-ready'):
-  buyer.isPlayer&&id==='revival'&&buyer.hp>=buyer.maxHp&&buyer.mp>=buyer.maxMp?t('bard-services.resources-full'):'';
+  buyer.isPlayer&&id==='revival'&&buyer.hp>=buyer.maxHp*.9&&buyer.mp>=buyer.maxMp*.9?t('bard-services.resources-full'):'';
  return {id,source,rank,provider,cost,reason};
 }
 
@@ -61,7 +63,7 @@ export function buyHeroBardService(sim,id,source='clan'){
  if(offer.reason)return {ok:false,...offer};
  if(!payForService(sim,buyer,offer))return {ok:false,reason:t('bard-services.no-bard')};
  if(id==='revival'){
-  const fraction=offer.rank/30;
+  const fraction=heroBardRecoveryFraction(offer.rank);
   buyer.hp=Math.min(buyer.maxHp,buyer.hp+buyer.maxHp*fraction);
   buyer.mp=Math.min(buyer.maxMp,buyer.mp+buyer.maxMp*fraction);
  }
@@ -71,8 +73,17 @@ export function buyHeroBardService(sim,id,source='clan'){
 
 export function prepareHeroBardWind(sim,buyer){
  if(!buyer.isPlayer||!buyer.bardAutoWind||buyer.bardServices?.wind)return false;
- const offer=bardServiceOffer(sim,buyer,'wind',buyer.bardWindSource||'clan');
+ const offer=bardServiceOffer(sim,buyer,'wind',buyer.bardWindSource||(buyer.clanId?'clan':'world'));
  return !offer.reason&&payForService(sim,buyer,offer);
+}
+export function restoreHeroBardResources(sim,buyer=sim.player){
+ if(!buyer.isPlayer||!buyer.alive||!buyer.bardAutoRecovery||!MAPS[buyer.mapId]?.city)return false;
+ const offer=bardServiceOffer(sim,buyer,'revival',buyer.bardRecoverySource||(buyer.clanId?'clan':'world'));
+ if(offer.reason||!payForService(sim,buyer,offer))return false;
+ const fraction=heroBardRecoveryFraction(offer.rank);
+ buyer.hp=Math.min(buyer.maxHp,buyer.hp+buyer.maxHp*fraction);
+ buyer.mp=Math.min(buyer.maxMp,buyer.mp+buyer.maxMp*fraction);
+ return true;
 }
 
 function windBuff(sim,actor,rank,duration=BARD_SERVICE_DURATION){

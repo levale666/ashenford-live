@@ -31,7 +31,7 @@ import{CLAN_ENHANCEMENTS,validClanEnhancements}from'./clan-enhancement-rules.mjs
 
 export const TRANSFER_FORMAT='ashenford-world-transfer',TRANSFER_VERSION=2;
 // Fields used to reconstruct worlds from progress-only exports.
-const ACTOR_PROGRESS=['id','name','customName','type','gender','isPlayer','createdAt','level','xp','maxLevelAt','maxLevelOrder','coins','auctionBank','inventory','gearInstances','equipment','skills','proficiency','hotbar','traits','economyModel','enchantAI','townVisit','enchantLedger','lastJunkSale','clanId','clanGoldContributed','clanPvpPoints','clanEpicRewards','clanDisplacedEpics','clanTransferPending','recentlyUnequippedJewelry','clanOfficerId','clanJuniorOfficerId','pvpPoints','pvpKills','mobKills','totalKills','kills','deaths','clanDeaths','deathPain','painAt','clanAt','loyaltyAt','friendAt','joinClanEvents','autoTargetMode','safeFarm','restoreMana','awaitingClass','eliminated','clanHistory','levelReachedAt','retireAt','pendingSongDeath','puppetXpRemainder','dungeonFloor','dungeonAttempts','dungeonUpgrades','bardServices','bardAutoWind','bardWindSource'];
+const ACTOR_PROGRESS=['id','name','customName','type','gender','isPlayer','createdAt','level','xp','maxLevelAt','maxLevelOrder','coins','auctionBank','inventory','gearInstances','equipment','skills','proficiency','hotbar','traits','economyModel','enchantAI','townVisit','enchantLedger','lastJunkSale','clanId','clanGoldContributed','clanPvpPoints','clanEpicRewards','clanDisplacedEpics','clanTransferPending','recentlyUnequippedJewelry','clanOfficerId','clanJuniorOfficerId','pvpPoints','pvpKills','mobKills','totalKills','kills','deaths','clanDeaths','deathPain','painAt','clanAt','loyaltyAt','friendAt','joinClanEvents','autoTargetMode','safeFarm','restoreMana','awaitingClass','eliminated','clanHistory','levelReachedAt','retireAt','pendingSongDeath','puppetXpRemainder','dungeonFloor','dungeonAttempts','dungeonUpgrades','bardServices','bardAutoWind','bardWindSource','bardAutoRecovery','bardRecoverySource'];
 const WORLD_PROGRESS=['mastery','tutorial','walletVersion','time','spawnAt','nextBot','nextClan','nextListing','nextItem','clans','market','clanGoldBankOnly','marketCleanupAt','marketExpiryCheckAt','epicHistory','epicInheritance','epicHistoryStartedAt','nextEpicRecord','nextMaxLevelOrder','townRoamerLimit','worldSettings','worldJournal','botDeaths','pendingRebirths','retiredBots','agingCheckAt','alliances'];
 const pick=(value,keys)=>Object.fromEntries(keys.filter(k=>value[k]!==undefined).map(k=>[k,value[k]]));
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
@@ -41,6 +41,11 @@ const fail=message=>{throw Error((localize("world-transfer.world-file") + " ")+m
 const validGiftStep=step=>object(step)&&typeof step.item==='string'&&typeof step.actorId==='string';
 function validLedgerEntry(entry){
  if(!object(entry)||!number(entry.at))return false;
+ if(entry.kind==='classChange')return ['actorId','actorName','payerId','payerName'].every(k=>typeof entry[k]==='string')&&
+  Object.hasOwn(CLASSES,entry.from)&&Object.hasOwn(CLASSES,entry.to)&&
+  ['cost','bankContribution','playerContribution','gearCost','skillCost','enchantSpent','attempts','successes','remainder'].every(k=>integer(entry[k]))&&
+  entry.cost===entry.bankContribution+entry.playerContribution&&entry.successes<=entry.attempts&&
+  entry.cost===entry.gearCost+entry.skillCost+entry.enchantSpent+entry.remainder;
  if(entry.kind==='enhancement')return Object.hasOwn(CLAN_ENHANCEMENTS,entry.id)&&integer(entry.rank)&&entry.rank>0&&integer(entry.cost)&&typeof entry.automatic==='boolean';
  if(entry.kind==='auction'||entry.kind==='deposit')return typeof entry.item==='string';
  if(entry.kind==='juniorAppointment'||entry.kind==='juniorLoyalty')return typeof entry.actorId==='string'&&typeof entry.actorName==='string'&&integer(entry.cost)&&entry.cost>0&&
@@ -54,18 +59,20 @@ function validLedgerEntry(entry){
   typeof entry.actorName==='string'&&typeof entry.actorId==='string'&&Array.isArray(entry.transfers)&&entry.transfers.every(validGiftStep);
  if(entry.kind==='gift')return validGiftStep(entry)&&(entry.amount==null||number(entry.amount));
  if(entry.kind==='giftChain')return typeof entry.item==='string'&&
+  (entry.classChange==null||typeof entry.classChange==='boolean')&&
   (entry.manual==null||typeof entry.manual==='boolean')&&Array.isArray(entry.transfers)&&
   (entry.sourceEpic==null||ITEMS[entry.sourceEpic]?.epic===true)&&
   entry.transfers.every(validGiftStep)&&!(entry.liquidation&&entry.listing)&&
   (entry.liquidation==null||validGiftStep(entry.liquidation)&&number(entry.liquidation.amount))&&
-  (entry.listing==null||validGiftStep(entry.listing)&&typeof entry.listing.offered==='boolean');
+  (entry.listing==null||validGiftStep(entry.listing)&&typeof entry.listing.offered==='boolean'&&
+   (entry.listing.discarded==null||typeof entry.listing.discarded==='boolean'));
  return entry.kind==='dividend'&&['share','amount','balance'].every(k=>number(entry[k]))&&
   Array.isArray(entry.members)&&entry.members.every(a=>object(a)&&typeof a.id==='string'&&typeof a.name==='string');
 }
 function validLedger(ledger){
  return object(ledger)&&['startedAt','openingGold','tax','auction','paid'].every(k=>number(ledger[k]))&&
     (ledger.openingBank==null||Number.isSafeInteger(ledger.openingBank))&&
-    ['bankIncome','recruitmentPaid','enhancementsPaid','juniorOfficerUpkeep','inheritance','event'].every(k=>ledger[k]==null||integer(ledger[k]))&&
+    ['bankIncome','recruitmentPaid','enhancementsPaid','juniorOfficerUpkeep','classChangePaid','inheritance','event'].every(k=>ledger[k]==null||integer(ledger[k]))&&
   Array.isArray(ledger.entries)&&ledger.entries.every(validLedgerEntry);
 }
 export function exportWorld(sim,{chosen=true,language,now=new Date().toISOString(),snapshot=sim.snapshot()}={}){
@@ -226,7 +233,7 @@ export function inspectWorldTransfer(file){
   clans.add(c.id);
  }
  for(const a of w.actors){
-  if(!validBardServices(a?.bardServices)||a?.bardAutoWind!=null&&typeof a.bardAutoWind!=='boolean'||a?.bardWindSource!=null&&!['clan','world'].includes(a.bardWindSource)||a?.journey?.bardTravelRank!=null&&(!integer(a.journey.bardTravelRank)||a.journey.bardTravelRank>30))fail(localize("world-transfer.invalid-character-progress"));
+  if(!validBardServices(a?.bardServices)||a?.bardAutoRecovery!=null&&typeof a.bardAutoRecovery!=='boolean'||a?.bardRecoverySource!=null&&!['clan','world'].includes(a.bardRecoverySource)||a?.bardAutoWind!=null&&typeof a.bardAutoWind!=='boolean'||a?.bardWindSource!=null&&!['clan','world'].includes(a.bardWindSource)||a?.journey?.bardTravelRank!=null&&(!integer(a.journey.bardTravelRank)||a.journey.bardTravelRank>30))fail(localize("world-transfer.invalid-character-progress"));
 
   if(!object(a)||typeof a.id!=='string'||!a.id||ids.has(a.id)||!Object.hasOwn(CLASSES,a.type)||!MAPS[a.townId]?.city)fail(localize("world-transfer.invalid-character-or-town"));ids.add(a.id);
   if(a.dungeonFloor!=null&&(!integer(a.dungeonFloor)||a.dungeonFloor<1))fail(localize("world-transfer.invalid-dungeon-floor"));

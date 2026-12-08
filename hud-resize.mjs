@@ -43,10 +43,10 @@ export function bindListResize(handle,list,storageKey){
 export function fitHudDocks(game){
  if(typeof ResizeObserver!=='function')return;
  const docks=[[game.querySelector('.left-hud'),'--left-hud-bottom'],[game.querySelector('.right-hud'),'--right-hud-bottom']];
- const controls=[game.querySelector('.bottom-center'),game.querySelector('.world-controls')];
- const observer=new ResizeObserver(()=>{
+ const controls=[game.querySelector('.bottom-center'),game.querySelector('.world-controls'),game.querySelector('#weaponPanel')].filter(Boolean);
+ const fit=()=>{
   const gameBottom=game.getBoundingClientRect().bottom;
-  const obstacles=controls.map(control=>control.getBoundingClientRect());
+  const obstacles=controls.filter(control=>control.id!=='weaponPanel'||control.dataset.docked==='true').map(control=>control.getBoundingClientRect());
   for(const [dock,property]of docks){
    if(game.classList.contains('tournament-view')){dock.style.removeProperty(property);continue;}
    const {left,right}=dock.getBoundingClientRect();
@@ -57,6 +57,8 @@ export function fitHudDocks(game){
    const value=Math.ceil(clearance)+'px';
    if(dock.style.getPropertyValue(property)!==value)dock.style.setProperty(property,value);
   }
- });
+ };
+ const observer=new ResizeObserver(fit);
+ game.addEventListener('hud-layout',fit);
  for(const element of [game,...controls])observer.observe(element);
 }
