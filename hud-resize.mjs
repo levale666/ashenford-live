@@ -1,3 +1,4 @@
+import{layoutAnchorBox}from'./ui-layout.mjs';
 const MIN_LIST_HEIGHT=36;
 const KEY_STEP=28;
 
@@ -46,7 +47,7 @@ export function fitHudDocks(game){
  const controls=[game.querySelector('.bottom-center'),game.querySelector('.world-controls'),game.querySelector('#weaponPanel')].filter(Boolean);
  const fit=()=>{
   const gameBottom=game.getBoundingClientRect().bottom;
-  const obstacles=controls.filter(control=>control.id!=='weaponPanel'||control.dataset.docked==='true').map(control=>control.getBoundingClientRect());
+  const obstacles=controls.filter(control=>control.id!=='weaponPanel'||control.dataset.docked==='true').map(control=>layoutAnchorBox(control)||control.getBoundingClientRect());
   for(const [dock,property]of docks){
    if(game.classList.contains('tournament-view')){dock.style.removeProperty(property);continue;}
    const {left,right}=dock.getBoundingClientRect();

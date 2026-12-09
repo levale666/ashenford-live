@@ -1,3 +1,4 @@
+import{mountHudLayout}from'./ui-layout.mjs';
 import{clanClassManager,clanClassChangePlan,changeClanClass}from'./clan-class-change.mjs';
 import{clanClassChangeMarkup}from'./clan-class-change-ui.mjs';
 import{mountWeaponPanel,bindSkillDragging}from'./weapon-panel.mjs';
@@ -105,7 +106,7 @@ const dungeonTabKey='ashenford-dungeon-tab';
 let dungeonTab='own',pendingDungeonExit=null;
 try{const saved=localStorage.getItem(dungeonTabKey);if(Object.hasOwn(DUNGEON_TABS,saved))dungeonTab=saved;}catch{}
 let assistKind='mobs',assistMapId=null,assistExpandedInCity=false;
-let displaySettings=normalizeDisplaySettings(),weaponPanel;
+let displaySettings=normalizeDisplaySettings(),weaponPanel,uiLayout;
 const performanceMonitor=new PerformanceMonitor();
 const performanceModeKeys={world:'performance.world',tournament:'performance.tournament',
  background:'performance.background',warp:'performance.warp',pause:'performance.pause'};
@@ -296,6 +297,7 @@ function applyDisplaySettings(){
  setAttribute($('toggleMinimap'),'title',mapLabel);
  setText($('toggleMinimap'),compactMap?'+':'−');
  if(renderer)renderer.displaySettings=displaySettings;
+ uiLayout?.refresh({measure:true});
 }
 const compactHero=()=>displaySettings.heroPanelMode==='standard'&&displaySettings.compactHero;
 function storeDisplaySettings(){
@@ -325,6 +327,7 @@ function openDisplaySettings(){
  $('confirmFlaggedLeaderTravel').checked=displaySettings.confirmFlaggedLeaderTravel;
  $('tournamentHeroInfluence').checked=sim.worldSettings.tournamentHeroInfluence;
  $('enableTutorial').checked=sim.tutorial.enabled;
+ $('editHudLayout').checked=uiLayout?.editing||false;
  $('showMastery').checked=displaySettings.showMastery;
  $('showMasteryTracker').checked=displaySettings.showMasteryTracker;
  syncJournalAlertFields();
@@ -350,7 +353,9 @@ $('appearanceSettings').onchange=e=>{
  storeDisplaySettings();
  if(input.name==='simplifiedCharacters'&&renderer&&$('inspectPortrait')&&panelActor)renderer.portrait($('inspectPortrait'),panelActor);
 };
-$('panelsSettings').onchange=e=>$('appearanceSettings').onchange(e);
+$('panelsSettings').onchange=e=>{if(e.target.id==='editHudLayout')uiLayout?.setEditing(e.target.checked);else $('appearanceSettings').onchange(e);};
+$('hintsSettings').onchange=e=>$('appearanceSettings').onchange(e);
+$('resetHudLayout').onclick=()=>uiLayout?.reset();
 $('downloadDiagnostics').onclick=()=>{if(ready)exportDiagnostics();};
 $('customizationSettings').onchange=e=>{
  if(e.target.name==='simplifiedCharacters')$('appearanceSettings').onchange(e);
@@ -1396,9 +1401,8 @@ function worldOverviewPopulation(){
  }
  return {locations,bots,clanBots,traveling};
 }
-function worldLocationsMarkup(counts){
+function worldLocationsMarkup(){
  const refresh=esc(localize("app.refresh-world-location"));
- const inArea=esc(localize("app.in-this-area"));
  const dungeonsOpen=dungeonWindow(sim).open;
  const locations=Object.entries(sim.terrains).map(([id,terrain])=>{
   const open=worldLocationRosters.has(id),rosterId='world-roster-'+id;
@@ -1407,7 +1411,7 @@ function worldLocationsMarkup(counts){
   return '<article class="world-location" data-world-location="'+id+'" data-world-event="'+(event||'')+'" data-ui-key="world-location-'+id+'"><div class="world-location-header">'+
    '<button type="button" class="world-location-toggle" data-do="worldLocationToggle" data-value="'+id+'" aria-expanded="'+open+'" aria-controls="'+rosterId+'">'+
    '<span class="world-location-name"><span class="world-location-arrow" aria-hidden="true">▸</span>'+esc(terrain.name)+'<span class="world-location-event"'+(event?'':' hidden')+'>'+esc(eventLabel)+'</span></span>'+
-   '<span class="world-location-count"><strong data-world-location-count="'+id+'">'+(counts[id]||0)+'</strong> '+inArea+'</span></button>'+
+   '</button>'+ 
    '<button type="button" class="world-location-refresh" data-do="worldLocationRefresh" data-value="'+id+'" aria-controls="'+rosterId+'" aria-label="'+refreshLabel+'">'+
    '<span aria-hidden="true">↻</span> '+refresh+'</button></div>'+
    '<div class="world-location-roster" id="'+rosterId+'"'+(open?'':' hidden')+'>'+(worldLocationRosters.get(id)||'')+'</div></article>';
@@ -1431,7 +1435,6 @@ function updateWorldLocationRoster(button,refresh){
  const html=rows.join('')||'<p class="muted">'+esc(localize("app.no-characters-in-location"))+'</p>';
  worldLocationRosters.set(id,html);
  setHTML(roster,html);
- setText(toggle.querySelector('[data-world-location-count]'),actors.length);
  setProperty(roster,'hidden',false);
  setAttribute(toggle,'aria-expanded','true');
 }
@@ -1449,7 +1452,7 @@ function serverOverview(){
   '<div class="tile"><h3 id="simulationClock">'+worldClock(sim.time)+'</h3>'+localize("app.world-time-3")+'</div>'+
   '<div class="tile"><h3 id="worldTraveling">'+traveling+'</h3>'+localize("app.traveling-3")+'</div></div>'+
   '<div class="grid world-clan-population"><div class="tile"><h3 id="worldClanBots">'+clanBots+'</h3>'+localize("app.bots-in-clans")+'</div>'+
-  '<div class="tile"><h3 id="worldUnaffiliatedBots">'+(bots-clanBots)+'</h3>'+localize("app.unaffiliated-bots")+'</div>'+retirementTile+'</div>'+worldLocationsMarkup(locations);
+  '<div class="tile"><h3 id="worldUnaffiliatedBots">'+(bots-clanBots)+'</h3>'+localize("app.unaffiliated-bots")+'</div>'+retirementTile+'</div>'+worldLocationsMarkup();
  panel(localize("app.living-world-2"),localize("app.maps-and-travelers"),html);
 }
 
@@ -2244,6 +2247,7 @@ function updateUI(){
  if(sim?.mastery)$('masteryButton').classList.toggle('has-updates',sim.mastery.unseen&&!(panelMode==='mastery'&&$('panelDialog').open));
  if(!ready)return;
  weaponPanel?.update();
+ uiLayout?.update();
  const locked=tournamentLocked(sim),out=heroOutOfPlay(sim),observing=(!!sim.observedId||sim.player.eliminated)&&!locked,a=sim.player,viewer=sim.viewActor;
  const arena=controlledTournamentArena(sim),battle=arena||sim,fighter=battle.player;
  updateTournamentHUD();
@@ -2295,7 +2299,9 @@ function updateUI(){
   esc(terrain.range)+(terrain.city?(" " + localize("app.safe")):'')+'</small></span>'+
   (notice?'<small class="location-penalty" title="'+esc(notice)+'">'+esc(notice)+'</small>':''));
  setText($('mapName'),sim.terrain.name.toUpperCase());
- setText($('population'),mapActors(sim).length+(" " + localize("app.in-this-area"))+(['spiders','crypt','phantom','castle'].includes(sim.viewMapId)?(" " + localize("app.monsters-2") + " ")+localMobCount(sim):''));
+ const showMonsterCount=['spiders','crypt','phantom','castle'].includes(sim.viewMapId);
+ setProperty($('mapMonsterCount'),'hidden',!showMonsterCount);
+ if(showMonsterCount)setText($('mapMonsterCount'),localize('app.monsters-2')+' '+localMobCount(sim));
  const songDeath=a.pendingSongDeath;
  const songAvailable=!a.alive&&songDeath?.mapId===a.mapId&&availableLifeSong(sim,a);
  const fatalSongDeath=songDeath&&!songDeath.killerIsMob&&sim.worldSettings.mode!=='classic'&&MAPS[songDeath.mapId]?.pvp;
@@ -2358,7 +2364,6 @@ function livePanels(dt){
  if($('simulationClock'))setText($('simulationClock'),worldClock(sim.time));
  if(panelMode==='server'&&worldTab==='world'){
   const {locations,bots,clanBots,traveling}=worldOverviewPopulation();
-  for(const el of $('panelBody').querySelectorAll('[data-world-location-count]'))setText(el,locations[el.dataset.worldLocationCount]||0);
   const dungeonsOpen=dungeonWindow(sim).open;
   for(const el of $('panelBody').querySelectorAll('[data-world-location]')){
    const event=worldLocationEvent(sim,el.dataset.worldLocation,dungeonsOpen),label=el.querySelector('.world-location-event');
@@ -2757,6 +2762,7 @@ async function start(session){
  if(pageLeaving)return;
  renderer=new Renderer(canvas,sim,loader.assets,loader);maintainAppearanceCache=appearanceCacheMaintenance(loader);maintainAppearanceCache(sim);applyDisplaySettings();buildBar();
   weaponPanel=mountWeaponPanel({element:$('weaponPanel'),game:$('game'),bar:$('actionbar'),getActor:()=>(controlledTournamentArena(sim)||sim).player,getSettings:()=>displaySettings,storeSettings:storeDisplaySettings,equip:id=>{const arena=controlledTournamentArena(sim),battle=arena||sim;if(sim.observedId&&!arena||tournamentLocked(sim)&&!canActInArena(arena))return;if(battle.equip(battle.player,id,'weapon')){buildBar();updateUI();save();}}});
+  uiLayout=mountHudLayout({getSettings:()=>displaySettings,storeSettings:storeDisplaySettings,beforeMeasure:el=>{if(el.id==='weaponPanel')weaponPanel.position();if(el.id==='dungeonMeter')updateDungeonMeter.fit();},onReset:()=>{weaponPanel.position();updateDungeonMeter.resetPosition();}});
   bindSkillDragging($('game'),{actor:()=>sim.player,changed:()=>{const arena=controlledTournamentArena(sim);if(arena)arena.player.hotbar=[...sim.player.hotbar];buildBar();save();}});
  updateStartupProgress(100);
  $('autonomy').onchange=()=>{sim.setAutonomy($('autonomy').checked);save();updateUI();};$('toggleAllies').onclick=()=>{alliesCollapsed=!alliesCollapsed;try{localStorage.setItem('ashenford-allies-collapsed',String(alliesCollapsed));}catch(e){diagnose('ui-preference',e);}updateAllies();};const targetFilters=()=>{sim.setAutoTargetMode($('autoPve').checked?($('autoPvp').checked?'both':'pve'):($('autoPvp').checked?'pvp':'mixed'));selected=null;renderer.selected=null;save();updateUI();};$('autoPve').onchange=targetFilters;$('autoPvp').onchange=targetFilters;$('restoreMana').onchange=()=>{sim.setRestoreMana($('restoreMana').checked);save();updateUI();};$('safeFarm').onchange=()=>{sim.setSafeFarm($('safeFarm').checked);save();updateUI();};$('joinClanEvents').onchange=()=>{sim.setClanEvents($('joinClanEvents').checked);save();updateUI();};$('leaderModeButton').onclick=()=>{sim.setLeaderMode(!sim.player.leaderMode);save();updateUI();};ready=true;finishClientLoad();syncTournamentView();$('loading').hidden=true;last=lastAutosaveAt=performance.now();lastHidden=document.hidden;updateWorldWakeups();syncHeroOutcome(true);updateUI();if(!chosen)openHeroClass();if(document.wasDiscarded)toast(localize("app.the-browser-discarded-the-tab-the"));window.ashenford={getState:()=>({ready,version:5,map:sim.player.mapId,player:{...sim.snapshot().actors.find(a=>a.id==='player')},bots:sim.allActors.length-1,botDeaths:sim.botDeaths,gameMode:sim.worldSettings.mode,mobs:sim.mobs.map(m=>({id:m.id,x:m.x,y:m.y,hp:m.hp,alive:m.alive,level:m.level})),actors:sim.actors.map(a=>({id:a.id,name:a.name,x:a.x,y:a.y,level:a.level,mode:a.mode})),frameMs:renderer.frameMs})};}

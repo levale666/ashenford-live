@@ -3,6 +3,7 @@ import{mapRelation}from'./map-presentation.mjs';
 import{MAX_LEVEL}from'./progression-limits.mjs';
 import{WORLD_POPULATION_MAX}from'./world-settings.mjs';
 import{MASTERY_PATHS}from'./mastery-catalog.mjs';
+import{normalizeHudPositions}from'./ui-layout-rules.mjs';
 
 export const DISPLAY_DEFAULTS=Object.freeze({
  allyClan:false,enemyClan:true,allyName:true,enemyName:true,enemyLevelsOnly:false,
@@ -55,7 +56,7 @@ export function normalizeDisplaySettings(saved){
  const types=['warrior','greatsword','archer','crossbow','mage','priestess','bard','necromage'];
  const weaponOrder=[...new Set([...(Array.isArray(saved?.weaponOrder)?saved.weaponOrder:[]),...types])].filter(type=>types.includes(type));
  const pos=saved?.weaponPanelPosition,weaponPanelPosition=pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)?{x:Math.max(0,Math.min(1,pos.x)),y:Math.max(0,Math.min(1,pos.y))}:null;
- return {...flags,weaponPanelPreferenceVersion:1,buffDisplayVersion:BUFF_DISPLAY_VERSION,heroPanelMode,autosaveSeconds:normalizeAutosaveSeconds(saved?.autosaveSeconds),journalAlerts:normalizeJournalAlerts(saved?.journalAlerts),dungeonPreferences,masteryOpenPaths,weaponOrder,weaponPanelPosition};
+ return {...flags,weaponPanelPreferenceVersion:1,buffDisplayVersion:BUFF_DISPLAY_VERSION,heroPanelMode,autosaveSeconds:normalizeAutosaveSeconds(saved?.autosaveSeconds),journalAlerts:normalizeJournalAlerts(saved?.journalAlerts),dungeonPreferences,masteryOpenPaths,weaponOrder,weaponPanelPosition,hudPositions:normalizeHudPositions(saved?.hudPositions)};
 }
 
 export function showActorLabels(viewer,actor,settings=DISPLAY_DEFAULTS,terrain,names,hovered=false,sim=null){

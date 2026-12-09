@@ -6,6 +6,7 @@ import{actorById}from'./actor-lookup.mjs';
 import{actorDisplayName}from'./hero-appearance.mjs';
 import{setText,setHTML,setProperty,setAttribute}from'./ui-diff.mjs';
 import{bindListResize}from'./hud-resize.mjs';
+import{layoutAnchorBox}from'./ui-layout.mjs';
 
 export function bindDungeonMeter(hud,game,assist){
  const find=id=>hud.querySelector('#'+id),handle=find('dungeonMeterHandle'),body=find('dungeonMeterBody');
@@ -13,7 +14,7 @@ export function bindDungeonMeter(hud,game,assist){
  const rate=new Intl.NumberFormat(localeTag(),{maximumFractionDigits:1});
  const key='ashenford-dungeon-meter';
  bindListResize(find('resizeDungeonMeter'),find('dungeonMeterRows'),'ashenford-dungeon-meter-height');
- let kind='damage',position=null,collapsed=false,drag=null;
+ let kind='damage',position=null,collapsed=false;
  try{
   const saved=JSON.parse(localStorage.getItem(key));
   if(saved?.kind==='healing')kind='healing';
@@ -29,17 +30,17 @@ export function bindDungeonMeter(hud,game,assist){
   const gameBottom=game.getBoundingClientRect().bottom;
   let clearance=8;
   for(const control of game.querySelectorAll('.bottom-center,.world-controls')){
-   const box=control.getBoundingClientRect(),left=game.getBoundingClientRect().left+point.x;
+   const box=layoutAnchorBox(control)||control.getBoundingClientRect(),left=game.getBoundingClientRect().left+point.x;
    if(box.height&&box.left<left+hud.offsetWidth&&box.right>left)clearance=Math.max(clearance,gameBottom-box.top+8);
   }
   hud.style.setProperty('--meter-bottom',Math.round(clearance)+'px');
   return point;
  };
  const fit=()=>{
-  if(hud.hidden)return;
+  if(hud.hidden||hud.classList.contains('hud-custom-position'))return;
   if(position){position=place(position.x,position.y);return;}
   const box=game.getBoundingClientRect(),dock=assist.closest('.right-hud').getBoundingClientRect();
-  const anchor=assist.hidden?dock:assist.getBoundingClientRect();
+  const anchor=assist.hidden?dock:layoutAnchorBox(assist)||assist.getBoundingClientRect();
   place((dock.width?dock.left-box.left:game.clientWidth)-hud.offsetWidth-12,
    Math.max(18,anchor.height?anchor.top-box.top:game.clientHeight*.2));
  };
@@ -51,26 +52,7 @@ export function bindDungeonMeter(hud,game,assist){
  };
  find('toggleDungeonMeter').onclick=()=>{collapsed=!collapsed;setCollapsed();};
  hud.querySelectorAll('[data-meter-kind]').forEach(button=>button.onclick=()=>{kind=button.dataset.meterKind;save();if(lastSim)update(lastSim);});
- handle.onpointerdown=event=>{
-  if(event.button!==0||event.target.closest('button'))return;
-  event.preventDefault();
-  const box=hud.getBoundingClientRect(),parent=game.getBoundingClientRect();
-  drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:box.left-parent.left,top:box.top-parent.top};
-  handle.setPointerCapture(event.pointerId);
- };
- handle.onpointermove=event=>{
-  if(event.pointerId!==drag?.id)return;
-  position=place(drag.left+event.clientX-drag.x,drag.top+event.clientY-drag.y);
- };
- handle.onpointerup=event=>{if(event.pointerId===drag?.id)handle.releasePointerCapture(event.pointerId);};
- handle.onlostpointercapture=()=>{drag=null;save();};
- handle.onkeydown=event=>{
-  if(event.target!==handle)return;
-  const delta={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[event.key];
-  if(!delta)return;
-  event.preventDefault();event.stopPropagation();
-  position=place(parseFloat(hud.style.left)+delta[0],parseFloat(hud.style.top)+delta[1]);save();
- };
+ handle.removeAttribute('tabindex');handle.removeAttribute('title');
  if(typeof ResizeObserver==='function'){
   const observer=new ResizeObserver(fit);
   observer.observe(game);observer.observe(hud);observer.observe(assist.closest('.right-hud'));
@@ -97,5 +79,6 @@ export function bindDungeonMeter(hud,game,assist){
   if(wasHidden){setCollapsed();fit();}
  }
  setCollapsed();
+ update.fit=fit;update.resetPosition=()=>{position=null;save();fit();};
  return update;
 }

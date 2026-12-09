@@ -49,7 +49,7 @@ export function tutorialGuide(sim) {
   break;
  case 'xp': guide.highlights.push('.bottom-center .xp', '#bottomXp', '#heroPanel .hero-xp'); break;
  case 'population':
-  guide.highlights.push('#population');
+  guide.highlights.push('#mapButton');
   guide.actions.push({ action: 'map', label: t('tutorial.open-map') });
   break;
  case 'savings':
