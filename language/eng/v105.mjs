@@ -2,7 +2,7 @@ export default{
  'interface.settings.panels':'Panels',
  'interface.settings.hints':'Hints',
  'ui-layout.enable':'Customize interface positions',
- 'ui-layout.hint':'Enable this mode and close Settings. Move windows and buttons using the grips on their left. Positions are saved; the grips disappear after reloading.',
+ 'ui-layout.hint':'Enable this mode and close Settings. Move windows using the grips on their left, and drag top menu buttons within their row to reorder them. Positions and order are saved; this mode turns off after reloading.',
  'ui-layout.reset':'Reset positions',
  'ui-layout.move':'Move: {name}',
  'ui-layout.unit.hero':'Character',

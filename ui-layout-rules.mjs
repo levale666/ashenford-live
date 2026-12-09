@@ -9,8 +9,16 @@ export const HUD_LAYOUT_UNITS=Object.freeze([
 ]);
 export const HUD_NAV_IDS=Object.freeze(['clansButton','ratingsButton','masteryButton','serverButton','atlasButton','pauseButton','helpButton','soundButton','resetButton']);
 export const HUD_DIALOG_IDS=Object.freeze(['panelDialog','mapDialog','classDialog','allianceDecisionDialog','dungeonRouteDialog','dungeonExitDialog','leaderTravelDialog','worldWelcomeDialog','quickWorldResetDialog','tutorialHideDialog','worldClanWarningDialog','worldSetupDialog','displaySettingsDialog','tournamentRosterDialog']);
-const keys=new Set([...HUD_LAYOUT_UNITS.map(([id])=>id),...HUD_NAV_IDS,...HUD_DIALOG_IDS]);
+const keys=new Set([...HUD_LAYOUT_UNITS.map(([id])=>id),...HUD_DIALOG_IDS]);
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+export function normalizeHudNavOrder(value){
+ return [...new Set([...(Array.isArray(value)?value:[]).filter(id=>HUD_NAV_IDS.includes(id)),...HUD_NAV_IDS])];
+}
+export function reorderHudNav(order,from,to){
+ const next=normalizeHudNavOrder(order),start=next.indexOf(from),end=next.indexOf(to);
+ if(start<0||end<0)return next;
+ next.splice(start,1);next.splice(end,0,from);return next;
+}
 export function normalizeHudPositions(value){
  if(!value||typeof value!=='object'||Array.isArray(value))return{};
  return Object.fromEntries(Object.entries(value).filter(([id,p])=>keys.has(id)&&p&&Number.isFinite(p.x)&&Number.isFinite(p.y))

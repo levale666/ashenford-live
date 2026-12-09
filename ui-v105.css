@@ -6,7 +6,9 @@ dialog>.hud-layout-grip{position:absolute;left:4px;top:14px;width:12px;height:36
 .hud-layout-dragging,.hud-layout-dragging *{cursor:grabbing!important;user-select:none!important}
 .hud-custom-position{position:fixed!important;inset:auto!important;left:var(--hud-layout-left)!important;top:var(--hud-layout-top)!important;right:auto!important;bottom:auto!important;margin:0!important;transform:none!important;translate:none!important;pointer-events:auto!important}
 .hud-fixed-width{box-sizing:border-box!important;width:var(--hud-layout-width)!important}
-.hud-layout-edit .hud-nav-button,.hud-nav-button.hud-custom-position{background:#1c3025ed;box-shadow:inset 0 0 0 1px #bda66e99;border-radius:3px}
+.hud-layout-edit .hud-nav-button{background:#1c3025ed;box-shadow:inset 0 0 0 1px #bda66e99;border-radius:3px;cursor:grab}
+.hud-layout-edit .hud-nav-button.hud-nav-dragging{opacity:.45}
+.hud-layout-edit .hud-nav-button.hud-nav-drop{box-shadow:inset 0 0 0 2px #e4d394;background:#786538}
 .hud-layout-settings{padding:14px 16px;margin:0 0 20px;border:1px solid #b8a66b77;background:#c7b76c0c}
 .hud-layout-settings>label{font-weight:700;display:flex;align-items:center;gap:10px}
 .hud-layout-settings p{margin:10px 0 12px;color:#c3d0c1;line-height:1.5}

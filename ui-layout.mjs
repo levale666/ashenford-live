@@ -1,5 +1,5 @@
 import{t}from'./language/index.mjs';
-import{HUD_LAYOUT_UNITS,HUD_NAV_IDS,HUD_DIALOG_IDS,hudLayoutPoint,hudLayoutFraction}from'./ui-layout-rules.mjs';
+import{HUD_LAYOUT_UNITS,HUD_NAV_IDS,HUD_DIALOG_IDS,hudLayoutPoint,hudLayoutFraction,normalizeHudNavOrder,reorderHudNav}from'./ui-layout-rules.mjs';
 
 const anchors=new WeakMap();
 export const layoutAnchorBox=element=>anchors.get(element);
@@ -12,13 +12,45 @@ const visible=element=>{
 export function mountHudLayout({getSettings,storeSettings,beforeMeasure=()=>{},onReset=()=>{}}){
  const records=new Map(),layer=document.createElement('div');
  layer.id='hudLayoutHandles';layer.hidden=true;document.body.append(layer);
- let editing=false,drag=null,frame=0,measurePending=false,context='';
+ let editing=false,drag=null,frame=0,measurePending=false,context='',navDrag=null,suppressNavClick=0;
+ const navButtons=HUD_NAV_IDS.map(id=>document.getElementById(id)).filter(Boolean);
+ function orderNav(){
+  for(const id of normalizeHudNavOrder(getSettings().hudNavOrder)){
+   const button=document.getElementById(id);button?.parentElement.append(button);
+  }
+ }
+ function finishNav(){
+  navDrag=null;suppressNavClick=performance.now()+150;
+  for(const button of navButtons)button.classList.remove('hud-nav-dragging','hud-nav-drop');
+ }
+ for(const button of navButtons){
+  button.classList.add('hud-nav-button');button.draggable=false;
+  button.addEventListener('dragstart',event=>{
+   if(!editing){event.preventDefault();return;}
+   navDrag=button.id;button.classList.add('hud-nav-dragging');
+   event.dataTransfer.setData('application/x-ashenford-nav',button.id);event.dataTransfer.effectAllowed='move';
+  });
+  button.addEventListener('dragover',event=>{
+   if(!editing||!navDrag||navDrag===button.id)return;
+   event.preventDefault();event.dataTransfer.dropEffect='move';button.classList.add('hud-nav-drop');
+  });
+  button.addEventListener('dragleave',()=>button.classList.remove('hud-nav-drop'));
+  button.addEventListener('drop',event=>{
+   if(!editing||!navDrag)return;
+   event.preventDefault();getSettings().hudNavOrder=reorderHudNav(getSettings().hudNavOrder,navDrag,button.id);
+   orderNav();finishNav();storeSettings();refresh({measure:true});
+  });
+  button.addEventListener('dragend',finishNav);
+  button.addEventListener('click',event=>{
+   if(performance.now()<suppressNavClick){event.preventDefault();event.stopImmediatePropagation();}
+  },true);
+ }
+ orderNav();
  const settings=()=>getSettings().hudPositions;
  const state=record=>settings()[record.id];
  function label(record){
   const el=record.element;
   if(record.dialog)return document.getElementById(el.getAttribute('aria-labelledby'))?.textContent||el.id;
-  if(record.nav)return el.getAttribute('aria-label')||el.getAttribute('title')||el.textContent;
   return t(['ui-layout','unit',record.label].join('.'));
  }
  function placeholder(record,box,style){
@@ -80,15 +112,20 @@ export function mountHudLayout({getSettings,storeSettings,beforeMeasure=()=>{},o
   const modal=document.querySelector('dialog[open]'),hideField=document.getElementById('game')?.classList.contains('ui-hidden');
   for(const record of records.values()){
    const el=record.element,handle=record.handle;
-   const shown=editing&&visible(el)&&(!modal||modal===el)&&(!hideField||record.dialog||record.nav);
+   const shown=editing&&visible(el)&&(!modal||modal===el)&&(!hideField||record.dialog);
    handle.hidden=!shown;
    if(!shown)continue;
    handle.title=t('ui-layout.move',{name:label(record).trim()});handle.setAttribute('aria-label',handle.title);
    if(!record.dialog){
-    const box=el.getBoundingClientRect(),width=record.nav?8:12;
+    const visual=record.id==='actionbarDock'?el.querySelector('#actionbar'):
+     record.id==='worldJournalHud'?el.querySelector('#toggleWorldJournal'):
+     record.id==='eventAlerts'?el.querySelector('[data-event="cycle"]'):null;
+    const box=(visual||el).getBoundingClientRect(),width=12;
+    const full=!!visual||['weaponPanel','bossHealthHUD','dungeonRoomStatus','dungeonAnnouncement','spiderEntryStatus','worldControls','clashStatus','observerBanner','tournamentWinner','tournamentCountdown'].includes(record.id);
+    const height=Math.min(innerHeight-2,full?box.height:Math.min(36,box.height));
     handle.style.left=Math.max(1,Math.min(innerWidth-width-1,box.left-width-2))+'px';
-    handle.style.top=Math.max(1,Math.min(innerHeight-24,box.top+Math.min(8,Math.max(0,box.height-28))))+'px';
-    handle.style.width=width+'px';handle.style.height=Math.min(36,Math.max(24,box.height-8))+'px';
+    handle.style.top=Math.max(1,Math.min(innerHeight-height-1,box.top))+'px';
+    handle.style.width=width+'px';handle.style.height=height+'px';
    }
   }
  }
@@ -118,13 +155,13 @@ export function mountHudLayout({getSettings,storeSettings,beforeMeasure=()=>{},o
   record.handle.setPointerCapture(event.pointerId);document.body.classList.add('hud-layout-dragging');
   syncHandles();
  }
- function register(id,labelKey,{nav=false,dialog=false}={}){
+ function register(id,labelKey,{dialog=false}={}){
   const element=document.getElementById(id);if(!element)return;
   const handle=document.createElement('button');handle.type='button';handle.className='hud-layout-grip';handle.dataset.hudMove=id;handle.textContent='⠿';handle.hidden=true;
   (dialog?element:layer).append(handle);
   const intrinsic=['worldControls','locationTitle','toast','clashStatus','tournamentWinner','tournamentCountdown','performanceHud'];
-  const record={id,label:labelKey,element,handle,nav,dialog,freezeWidth:!dialog&&!nav&&!intrinsic.includes(id)};
-  records.set(id,record);element.classList.add('hud-layout-unit');if(nav)element.classList.add('hud-nav-button');
+  const record={id,label:labelKey,element,handle,dialog,freezeWidth:!dialog&&!intrinsic.includes(id)};
+  records.set(id,record);element.classList.add('hud-layout-unit');
   handle.addEventListener('pointerdown',event=>start(event,record));
   handle.addEventListener('pointermove',event=>{
    if(drag?.record!==record||drag.pointer!==event.pointerId)return;
@@ -155,7 +192,6 @@ export function mountHudLayout({getSettings,storeSettings,beforeMeasure=()=>{},o
    .observe(element,{attributes:true,attributeFilter:attributes});
  }
  for(const[id,labelKey]of HUD_LAYOUT_UNITS)register(id,labelKey);
- for(const id of HUD_NAV_IDS)register(id,null,{nav:true});
  for(const id of HUD_DIALOG_IDS)register(id,null,{dialog:true});
  window.addEventListener('resize',()=>refresh({measure:true}));
  window.addEventListener('blur',finish);
@@ -166,6 +202,7 @@ export function mountHudLayout({getSettings,storeSettings,beforeMeasure=()=>{},o
   get editing(){return editing;},
   setEditing(value){
    finish();editing=!!value;document.body.classList.toggle('hud-layout-edit',editing);layer.hidden=!editing;
+   finishNav();for(const button of navButtons)button.draggable=editing;
    refresh({measure:true});syncHandles();
   },
   refresh,
@@ -175,7 +212,7 @@ export function mountHudLayout({getSettings,storeSettings,beforeMeasure=()=>{},o
    if(editing)syncHandles();
   },
   reset(){
-   finish();getSettings().hudPositions={};getSettings().weaponPanelPosition=null;
+   finish();finishNav();getSettings().hudPositions={};getSettings().weaponPanelPosition=null;getSettings().hudNavOrder=normalizeHudNavOrder();orderNav();
    for(const r of records.values()){
     r.element.classList.remove('hud-custom-position','hud-fixed-width');
     for(const name of ['left','top','width'])r.element.style.removeProperty('--hud-layout-'+name);
