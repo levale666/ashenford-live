@@ -6,6 +6,8 @@ export const DUNGEON_ENTRANCE_RADIUS = 130;
 export const DUNGEON_MENTOR = Object.freeze({shop:'dungeonUpgrades',x:1266,y:DUNGEON_ENTRANCE.y});
 export const DUNGEON_MENTOR_RADIUS = 110;
 export const DUNGEON_PARTY_SIZE = 10;
+export const DUNGEON_HERO_MIN_SIZE = 6;
+export const DUNGEON_BOT_MIN_SIZE = 7;
 export const DUNGEON_MIN_LEVEL = 100;
 export const DUNGEON_GATHER_SECONDS = 300;
 export const DUNGEON_GATHER_MARKS = [55,45,35,25,15].map(minutes=>minutes*60);

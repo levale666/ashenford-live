@@ -40,9 +40,9 @@ import{DUNGEON_TABS,dungeonPanelMarkup,dungeonPanelState,dungeonHud,dungeonExitC
 import{dungeonGateHit}from'./dungeon-art.mjs';
 import{bindDungeonMeter}from'./dungeon-meter-ui.mjs';
 import{bindTargetEffectTooltips,targetResourceText}from'./target-hud-ui.mjs';
-import{DUNGEON_BOSS,DUNGEON_MAP,DUNGEON_MENTOR,DUNGEON_TOWN,sameDungeonInstance}from'./dungeon-rules.mjs';
+import{DUNGEON_BOSS,DUNGEON_MAP,DUNGEON_MENTOR,DUNGEON_TOWN,DUNGEON_PARTY_SIZE,sameDungeonInstance}from'./dungeon-rules.mjs';
 import{DUNGEON_UPGRADES,learnDungeonUpgrade}from'./dungeon-upgrades.mjs';
-import{dungeonWindow,dungeonsEnabled,dungeonPartyOf,dungeonRoomChoice,chooseDungeonRoom,createHeroDungeon,joinHeroDungeon,editHeroDungeon,leaveHeroDungeon,launchHeroDungeon,requestDungeonTravel,canExitHeroDungeon,exitHeroDungeon,takeDungeonLeadership,shopDungeonParty}from'./dungeons.mjs';
+import{dungeonWindow,dungeonsEnabled,dungeonPartyOf,dungeonRoomChoice,dungeonFloorStartChoice,chooseDungeonRoom,createHeroDungeon,joinHeroDungeon,editHeroDungeon,leaveHeroDungeon,canLaunchDungeon,launchHeroDungeon,requestDungeonTravel,canExitHeroDungeon,exitHeroDungeon,takeDungeonLeadership,shopDungeonParty}from'./dungeons.mjs';
 import{LATE_EVENTS,ELLIE_WOUND,lateEvent}from'./late-event-policy.mjs';
 import{exportWorld,inspectWorldTransfer,importWorld}from'./world-transfer.mjs';
 import{exportFighterRoster}from'./tournament-sim-roster.mjs';
@@ -103,7 +103,7 @@ const $=id=>document.getElementById(id),canvas=$('scene'),sound=new Soundscape()
 let marketPage=0,marketTab='buy',marketCategory='all',worldTab='world',historyTournamentCycle=null,epicTab='awards',epicPage=0,allianceTab='overview';
 const worldLocationRosters=new Map();
 const dungeonTabKey='ashenford-dungeon-tab';
-let dungeonTab='own',pendingDungeonExit=null;
+let dungeonTab='own',pendingDungeonExit=null,pendingDungeonLaunch=null;
 try{const saved=localStorage.getItem(dungeonTabKey);if(Object.hasOwn(DUNGEON_TABS,saved))dungeonTab=saved;}catch{}
 let assistKind='mobs',assistMapId=null,assistExpandedInCity=false;
 let displaySettings=normalizeDisplaySettings(),weaponPanel,uiLayout;
@@ -897,9 +897,17 @@ function dungeonPanel(inWorld=false){
  panelMode=inWorld?'server':'dungeon';
  panel(localize("app.dungeons"),inWorld?localize("app.living-world"):localize("app.trayden"),(inWorld?worldTabs():'')+dungeonPanelMarkup(sim,btn,dungeonTab,displaySettings.dungeonPreferences.expandRosters));
 }
-function dungeonAction(action,value){
+function dungeonAction(action,value,confirmedIncomplete=false){
  if(tournamentLocked(sim))return;
  if(action==='dungeonExit'){confirmDungeonExit();return;}
+ if(action==='dungeonLaunch'&&!confirmedIncomplete){
+  const party=dungeonPartyOf(sim,sim.player);
+  if(party?.manual&&party.leaderId===sim.player.id&&party.members.length<DUNGEON_PARTY_SIZE&&canLaunchDungeon(sim,party)){
+   pendingDungeonLaunch={id:party.id,members:JSON.stringify([...party.members].sort())};
+   setText($('dungeonLaunchPrompt'),localize('dungeon-ui.incomplete-prompt',{count:party.members.length,total:DUNGEON_PARTY_SIZE}));
+   open('dungeonLaunchDialog');return;
+  }
+ }
  const actor=actorById(value);
  let ok=false;
  if(action==='dungeonCreate')ok=createHeroDungeon(sim,value==='auto');
@@ -907,7 +915,7 @@ function dungeonAction(action,value){
  else if(action==='dungeonAdd'||action==='dungeonRemove')ok=editHeroDungeon(sim,actor,action==='dungeonAdd');
  else if(action==='dungeonLeave')ok=leaveHeroDungeon(sim);
  else if(action==='dungeonTakeLead')ok=takeDungeonLeadership(sim);
- else if(action==='dungeonLaunch')ok=launchHeroDungeon(sim);
+ else if(action==='dungeonLaunch')ok=launchHeroDungeon(sim,{confirmedIncomplete});
  else if(action==='dungeonTravel')ok=requestDungeonTravel(sim,value==='1');
  if(!ok)toast(localize("app.action-unavailable-the-party-or-entrance"));
  else if(action==='dungeonLaunch'||(action==='dungeonTravel'&&value==='1')){pendingNpc=null;close($('panelDialog'));}
@@ -922,7 +930,7 @@ function syncDungeonRoomChoice(locked){
  if(!choice){if(dialog.open)dialog.close();return;}
  setProperty($('dungeonRouteExit'),'hidden',!canExitHeroDungeon(sim));
  const shop=$('dungeonPartyShop');
- setProperty($('dungeonShopping'),'hidden',choice.room!==1);
+ setProperty($('dungeonShopping'),'hidden',!dungeonFloorStartChoice(dungeonPartyOf(sim,sim.player)));
  setProperty(shop,'disabled',!!choice.shoppingUsed);
  setText(shop,choice.shoppingUsed?localize("dungeon-ui.shopping-complete"):localize("dungeon-ui.party-shopping"));
  if(dialog.open)return;
@@ -939,6 +947,17 @@ function finishDungeonTransition(){
  select(null);canvas.focus({preventScroll:true});
  save();
 }
+$('dungeonLaunchDialog').addEventListener('close',()=>{pendingDungeonLaunch=null;});
+$('dungeonLaunchForm').onsubmit=event=>{
+ event.preventDefault();
+ const pending=pendingDungeonLaunch;pendingDungeonLaunch=null;$('dungeonLaunchDialog').close();
+ if(event.submitter?.value!=='yes'||!pending)return;
+ const party=dungeonPartyOf(sim,sim.player);
+ if(party?.id!==pending.id||JSON.stringify([...party.members].sort())!==pending.members){
+  toast(localize('dungeon-ui.launch-roster-changed'));if($('panelDialog').open)refreshPanel();return;
+ }
+ dungeonAction('dungeonLaunch','',true);
+};
 function confirmDungeonExit(){
  const party=dungeonPartyOf(sim,sim.player);
  if(!canExitHeroDungeon(sim,party)){toast(localize("app.action-unavailable-the-party-or-entrance"));return;}

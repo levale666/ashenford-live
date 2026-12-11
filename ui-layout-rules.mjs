@@ -8,7 +8,7 @@ export const HUD_LAYOUT_UNITS=Object.freeze([
  ['weaponPanel','weapons'],['worldControls','controls'],['performanceHud','performance'],['locationTitle','location']
 ]);
 export const HUD_NAV_IDS=Object.freeze(['clansButton','ratingsButton','masteryButton','serverButton','atlasButton','pauseButton','helpButton','soundButton','resetButton']);
-export const HUD_DIALOG_IDS=Object.freeze(['panelDialog','mapDialog','classDialog','allianceDecisionDialog','dungeonRouteDialog','dungeonExitDialog','leaderTravelDialog','worldWelcomeDialog','quickWorldResetDialog','tutorialHideDialog','worldClanWarningDialog','worldSetupDialog','displaySettingsDialog','tournamentRosterDialog']);
+export const HUD_DIALOG_IDS=Object.freeze(['panelDialog','mapDialog','classDialog','allianceDecisionDialog','dungeonRouteDialog','dungeonLaunchDialog','dungeonExitDialog','leaderTravelDialog','worldWelcomeDialog','quickWorldResetDialog','tutorialHideDialog','worldClanWarningDialog','worldSetupDialog','displaySettingsDialog','tournamentRosterDialog']);
 const keys=new Set([...HUD_LAYOUT_UNITS.map(([id])=>id),...HUD_DIALOG_IDS]);
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function normalizeHudNavOrder(value){

@@ -1,4 +1,5 @@
 import v105 from './v105.mjs';
+import dungeonsV105b from './dungeons-v105b.mjs';
 import rebalanceV105 from './rebalance-v105.mjs';
 import v104 from './v104.mjs';
 import v101 from './v101.mjs';
@@ -2358,5 +2359,6 @@ export default Object.freeze({
   "class-profile.necromage.development": "Альтернативный путь развития с меньшей зависимостью от покупки нового снаряжения.",
   ...v104,
   ...v105,
-  ...rebalanceV105
+  ...rebalanceV105,
+  ...dungeonsV105b
 });

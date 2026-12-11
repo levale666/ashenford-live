@@ -110,7 +110,7 @@ function ownPartyMarkup(sim,button,expandOwn){
  let html='<div class="dungeon-intro"><div><strong>'+timing+'</strong><p>'+gate+(" " + localize("dungeon-ui.your-floor") + " ")+dungeonFloorOf(hero)+'</p></div></div>';
  if(actions.length)html+='<div class="dungeon-actions">'+actions.join('')+'</div>';
  if(!own)return html+'<p>'+(window.open&&!hero.clanId?localize("dungeon-ui.you-need-a-clan-to-form"):localize("dungeon-ui.you-have-no-party-yet"))+'</p>';
- html+=partyMarkup(sim,own,button,{own:true,open:own.phase==='gathering'||expandOwn,editing:window.open&&canManageHeroDungeon(sim,own)});
+ html+=partyMarkup(sim,own,button,{own:true,open:own.phase==='gathering'||expandOwn,editing:window.open&&canManageHeroDungeon(sim,own),highlightShortage:own.phase==='gathering'});
  const rows=availableRecruits(sim,own,window).map(a=>{
   const source=dungeonPartyOf(sim,a),ready=atDungeonEntrance(a);
   const origin=source?(localize("dungeon-ui.from-party") + " ")+actorDisplayName({id:source.leaderId,name:source.leaderName}):'';
@@ -131,9 +131,10 @@ function ownPartyMarkup(sim,button,expandOwn){
    (allied.length?rosterTable(allied,button):'<p>'+localize('alliance-options.no-recruits')+'</p>')+'</details>';
  }
  if(own.phase==='gathering'&&own.manual&&own.leaderId===hero.id){
-  const ready=canLaunchDungeon(sim,own);
-  html+='<div class="dungeon-launch" data-ui-key="dungeon-launch">'+
-   button(localize("dungeon-ui.begin-run"),'dungeonLaunch','',!ready,ready?'':localize("dungeon-ui.all-10-members-must-be-at"))+'</div>';
+  const ready=canLaunchDungeon(sim,own),incomplete=own.members.length<DUNGEON_PARTY_SIZE;
+  html+='<div class="dungeon-launch'+(incomplete?' is-incomplete':'')+'" data-ui-key="dungeon-launch">'+
+   button(localize("dungeon-ui.begin-run")+' · '+localize('dungeon-ui.party-count',{count:own.members.length,total:DUNGEON_PARTY_SIZE}),'dungeonLaunch','',!ready,ready?'':localize('dungeon-ui.launch-requirement'))+
+   (ready&&incomplete?'<p>'+esc(localize('dungeon-ui.incomplete-warning'))+'</p>':'')+'</div>';
  }
  return html;
 }

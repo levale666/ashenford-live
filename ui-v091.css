@@ -92,6 +92,11 @@
 }
 .dungeon-party-progress { color: #c3cbb7; text-align: right; font-size: 15px; }
 .dungeon-arrival-count.is-incomplete { color: #f0d381; }
+.dungeon-launch.is-incomplete > button:enabled { border-color:#ffe082;background:#e5ba45;color:#27210e;box-shadow:0 0 12px #e5ba4566;animation:none; }
+.dungeon-launch.is-incomplete > p { color:#f0d381;margin:8px 0;font-size:15px; }
+#dungeonLaunchDialog { width:min(560px,calc(100vw - 48px));padding:26px; }
+#dungeonLaunchPrompt { color:#ffe49a;font-size:18px;line-height:1.6; }
+#dungeonLaunchDialog .toolbar { justify-content:flex-end; }
 .dungeon-attempt {
   display: flex;
   justify-content: flex-end;

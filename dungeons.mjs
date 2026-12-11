@@ -24,7 +24,7 @@ import{MAPS,distance}from'./world.mjs';
 import{recordDungeonGathering}from'./world-journal.mjs';
 import{restoreDungeonResources,trainBotDungeonUpgrades,validDungeonUpgrades}from'./dungeon-upgrades.mjs';
 import{
- DUNGEON_MAP,DUNGEON_TOWN,DUNGEON_ENTRANCE,DUNGEON_ENTRANCE_RADIUS,DUNGEON_PARTY_SIZE,
+ DUNGEON_MAP,DUNGEON_TOWN,DUNGEON_ENTRANCE,DUNGEON_ENTRANCE_RADIUS,DUNGEON_PARTY_SIZE,DUNGEON_HERO_MIN_SIZE,DUNGEON_BOT_MIN_SIZE,
  DUNGEON_MIN_LEVEL,DUNGEON_GATHER_SECONDS,DUNGEON_GATHER_MARKS,DUNGEON_CLOSE_LEAD,DUNGEON_CLOSE_SECONDS,DUNGEON_EXIT_LEAD,
  DUNGEON_ROOMS,DUNGEON_ROOM_TYPES,DUNGEON_BOSS,dungeonFloorOf,dungeonMobStats
 }from'./dungeon-rules.mjs';
@@ -151,7 +151,7 @@ function createParty(sim,clan,leader,members,manual){
 
 function formClanParties(sim,clan){
  const bots=freeBots(sim,clan,{automatic:true}),count=Math.floor(bots.length/DUNGEON_PARTY_SIZE);
- if(!count)return 0;
+ if(!count&&bots.length<DUNGEON_BOT_MIN_SIZE)return 0;
  const organizers=organizerOrder(sim,clan,bots).slice(0,count);
  const selected=new Set(organizers),pool=shuffle(sim,bots.filter(a=>!selected.has(a)));
  const groups=organizers.map(organizer=>[organizer]);
@@ -159,6 +159,11 @@ function formClanParties(sim,clan){
  for(const members of groups){
   members.push(...pool.splice(0,DUNGEON_PARTY_SIZE-members.length));
   createParty(sim,clan,members[0],members,false);
+ }
+ if(pool.length>=DUNGEON_BOT_MIN_SIZE){
+  const leader=organizerOrder(sim,clan,pool)[0];
+  createParty(sim,clan,leader,[leader,...pool.filter(a=>a!==leader)],false);
+  return count+1;
  }
  return count;
 }
@@ -340,8 +345,10 @@ function roomCompositions(sim,room,clan){
 
 function pauseForRoomChoice(sim,party,floor,room,manual=true){
  const clan=dungeonClan(sim,party),enhancementRank=clanEnhancementRank(clan,'fewerEnemies');
- if(!party.roomChoice||party.roomChoice.floor!==floor||party.roomChoice.room!==room||(party.roomChoice.enhancementRank||0)!==enhancementRank)
-  party.roomChoice={floor,room,enhancementRank,options:manual?roomCompositions(sim,room,clan):null};
+ if(!party.roomChoice||party.roomChoice.floor!==floor||party.roomChoice.room!==room||(party.roomChoice.enhancementRank||0)!==enhancementRank){
+  const shoppingUsed=party.roomChoice?.floor===floor&&party.roomChoice.shoppingUsed;
+  party.roomChoice={floor,room,enhancementRank,options:manual?roomCompositions(sim,room,clan):null,...(shoppingUsed&&{shoppingUsed:true})};
+ }
  sim.paused=true;
  return true;
 }
@@ -377,7 +384,7 @@ function placeRoom(sim,party,members,chosenTypes,floorStart=false){
 }
 
 export function canLaunchDungeon(sim,party){
- return !!(party?.phase==='gathering'&&party.members.length===DUNGEON_PARTY_SIZE&&dungeonWindow(sim).open&&
+ return !!(party?.phase==='gathering'&&party.members.length>=(party.manual?DUNGEON_HERO_MIN_SIZE:DUNGEON_BOT_MIN_SIZE)&&party.members.length<=DUNGEON_PARTY_SIZE&&dungeonWindow(sim).open&&
   party.members.every(id=>atDungeonEntrance(actorById(sim,id))));
 }
 
@@ -391,9 +398,10 @@ function launch(sim,party,chosenTypes){
  placeRoom(sim,party,dungeonMembers(sim,party),chosenTypes,true);
 }
 
-export function launchHeroDungeon(sim){
+export function launchHeroDungeon(sim,{confirmedIncomplete=false}={}){
  const party=dungeonPartyOf(sim,sim.player);
  if(!party?.manual||party.leaderId!==sim.player.id||!canLaunchDungeon(sim,party))return false;
+ if(party.members.length<DUNGEON_PARTY_SIZE&&!confirmedIncomplete)return false;
  launch(sim,party);
  return true;
 }
@@ -563,9 +571,12 @@ export function chooseDungeonRoom(sim,index){
  return true;
 }
 
+export const dungeonFloorStartChoice=party=>!!party?.roomChoice&&(party.phase==='gathering'||
+ party.room===DUNGEON_ROOMS.length&&party.roomChoice.floor===party.floor+1);
+
 export function shopDungeonParty(sim){
  const party=dungeonPartyOf(sim,sim.player),choice=party?.roomChoice;
- if(choice?.room!==1||choice.shoppingUsed||!validRoomChoice(sim,party)||tournamentLocked(sim))return false;
+ if(!dungeonFloorStartChoice(party)||choice.shoppingUsed||!validRoomChoice(sim,party)||tournamentLocked(sim))return false;
  choice.shoppingUsed=true;
  for(const actor of dungeonMembers(sim,party)){
   if(actor.isPlayer||!present(actor)||!actor.alive)continue;
