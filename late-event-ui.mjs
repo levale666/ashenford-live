@@ -32,18 +32,28 @@ export function lateAlert(sim){
  return null;
 }
 
-export function lateEventMarkup(sim,{button,bossMeter,routeReason}){
- const state=sim.lateEvents,e=lateEvent(sim),result=state.lastResult;
+export function lateEventsOverviewMarkup(sim,{button}){
+ const result=sim.lateEvents.lastResult;
  let html=worldCycleMarkup(sim);
+ if(result){
+  const spec=LATE_EVENTS.find(s=>s.id===result.kind);
+  if(spec)html+='<div class="toolbar">'+button(spec.name+' · '+localize('late-event-ui.view-result'),'lateEvent',spec.id)+'</div>';
+ }
+ return html;
+}
+
+export function lateEventMarkup(sim,{button,bossMeter,routeReason},kind=lateEvent(sim)?.kind||sim.lateEvents.lastResult?.kind){
+ const state=sim.lateEvents,e=lateEvent(sim)?.kind===kind?lateEvent(sim):null,result=state.lastResult?.kind===kind?state.lastResult:null;
+ let html='';
  if(e){
   const spec=LATE_EVENTS.find(s=>s.id===e.kind),map=lateEventMap(e),terrain=sim.terrains[map];
   const boss=sim.allMobs.find(m=>m.mapId===map&&m.alive&&MOB_TYPES[m.type].boss);
-  html+='<h3>'+esc(boss?.name||names[e.phase])+'</h3><p class="notification">'+esc(terrain.name)+' · '+(terrain.pvp?'PvP':'PvE')+
+  html+=boss?bossMeter(boss,e.damage):'<h3>'+esc(names[e.phase])+'</h3>';
+  html+='<p class="notification">'+esc(terrain.name)+' · '+(terrain.pvp?'PvP':'PvE')+
    (" " + localize("late-event-ui.until-spiders-start") + " ")+effectTime(sim.spiderEvent.nextAt-sim.time)+'</p>';
   if(e.phase==='eggs')html+=("<p>" + localize("late-event-ui.until-the-stag-beetle-appears") + " ")+effectTime(e.eggEndsAt-sim.time)+("<br>" + localize("late-event-ui.beetles-killed") + " ")+esc(e.kills)+
    (" " + localize("late-event-ui.per-egg") + " ")+amounts.format(600*e.kills)+' ◉</p>';
   if(e.phase==='shadowWave')html+=("<p>" + localize("late-event-ui.guards-remaining") + " ")+esc(e.remaining)+' / 100</p>';
-  if(boss)html+=bossMeter(boss,e.damage);
   if(e.roster){
    const fighters=sim.allActors.filter(a=>a.mapId===map&&a.alive&&!a.journey);
    html+=("<h3>" + localize("late-event-ui.clans-in-the-arena") + "</h3><div class=\"event-clans\">")+e.roster.map(c=>{
@@ -73,7 +83,7 @@ export function lateEventMarkup(sim,{button,bossMeter,routeReason}){
   if(result.bossMaxHp)html+=("<p>" + localize("late-event-ui.boss-max-hp") + " ")+amounts.format(result.bossMaxHp)+'</p>';
   html+=damageTable(result.scores);
  }
- return html;
+ return html||'<p class="notification">'+esc(localize('late-event-ui.not-open'))+'</p>';
 }
 
 function damageTable(rows){

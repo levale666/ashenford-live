@@ -34,7 +34,7 @@ import{MARKET_LISTING_LIMIT,usedMarketListings,marketListingReviewAt}from'./mark
 import{actorHealthColor,mapRelation}from'./map-presentation.mjs';
 import{ALLIANCE_BOSS_ORDER,ALLIANCE_LABELS,bossDamageGroups,allianceCycleDecision,pauseAllianceDecision,chooseAllianceCycle,setAllianceOption}from'./alliances.mjs';
 import{worldBossHpPerLevel}from'./mob-rules.mjs';
-import{lateEventMarkup,lateAlert,lateEventPanelState}from'./late-event-ui.mjs';
+import{lateEventMarkup,lateEventsOverviewMarkup,lateAlert,lateEventPanelState}from'./late-event-ui.mjs';
 import{worldCycleBeacon,tournamentNextText}from'./world-cycle-ui.mjs';
 import{DUNGEON_TABS,dungeonPanelMarkup,dungeonPanelState,dungeonHud,dungeonExitCountdown,dungeonTrainingMarkup,dungeonRoomChoiceMarkup,dungeonProfileUpgradesMarkup}from'./dungeon-ui.mjs';
 import{dungeonGateHit}from'./dungeon-art.mjs';
@@ -43,7 +43,7 @@ import{bindTargetEffectTooltips,targetResourceText}from'./target-hud-ui.mjs';
 import{DUNGEON_BOSS,DUNGEON_MAP,DUNGEON_MENTOR,DUNGEON_TOWN,sameDungeonInstance}from'./dungeon-rules.mjs';
 import{DUNGEON_UPGRADES,learnDungeonUpgrade}from'./dungeon-upgrades.mjs';
 import{dungeonWindow,dungeonsEnabled,dungeonPartyOf,dungeonRoomChoice,chooseDungeonRoom,createHeroDungeon,joinHeroDungeon,editHeroDungeon,leaveHeroDungeon,launchHeroDungeon,requestDungeonTravel,canExitHeroDungeon,exitHeroDungeon,takeDungeonLeadership,shopDungeonParty}from'./dungeons.mjs';
-import{ELLIE_WOUND,lateEvent}from'./late-event-policy.mjs';
+import{LATE_EVENTS,ELLIE_WOUND,lateEvent}from'./late-event-policy.mjs';
 import{exportWorld,inspectWorldTransfer,importWorld}from'./world-transfer.mjs';
 import{exportFighterRoster}from'./tournament-sim-roster.mjs';
 import{WorldWarp,warpStartReason,WARP_CHECKPOINTS,normalizeWarpCheckpoints}from'./world-warp.mjs';
@@ -887,7 +887,7 @@ function updateEventAlerts(){
  const dungeon=dungeonWindow(sim);if(dungeon.open||dungeon.closing)html+=strip('dungeon',dungeon.open?localize("app.dungeons-open"):localize("app.dungeons-closing"),'dungeon');
  if($('eventAlerts').innerHTML!==html)$('eventAlerts').innerHTML=html;updateBossHud();
 }
-$('eventAlerts').onclick=e=>{const kind=e.target.closest('[data-event]')?.dataset.event;if(kind==='tournament')tournamentPanel();else if(kind==='dungeon')dungeonPanel();else if(kind==='late'||kind==='cycle'){worldTab='events';server();}else if(kind)spiderEventPanel(kind);};
+$('eventAlerts').onclick=e=>{const kind=e.target.closest('[data-event]')?.dataset.event;if(kind==='tournament')tournamentPanel();else if(kind==='dungeon')dungeonPanel();else if(kind==='late')spiderEventPanel(lateEvent(sim)?.kind||sim.lateEvents.lastResult?.kind||'gold');else if(kind==='cycle'){worldTab='events';server();}else if(kind)spiderEventPanel(kind);};
 function setDungeonTab(tab){
  if(!Object.hasOwn(DUNGEON_TABS,tab))return;
  dungeonTab=tab;
@@ -1015,7 +1015,10 @@ function castleEventPanel(){
  panel(localize("app.bride-s-castle-event"),localize("app.third-event-in-the-rotation"),html);
 }
 function spiderEventPanel(kind=eventKind){
- eventKind=kind;panelMode='event';if(kind==='castle'){castleEventPanel();return;}
+ eventKind=kind;panelMode='event';
+ const lateSpec=LATE_EVENTS.find(spec=>spec.id===kind);
+ if(lateSpec){panel(lateSpec.name+' '+localize('app.event'),localize('app.mass-pvp'),lateEventMarkup(sim,{button:btn,bossMeter,routeReason:id=>atlasTravelReason(sim,id)},kind));return;}
+ if(kind==='castle'){castleEventPanel();return;}
  if(kind==='phantom'){panel(localize("app.spirit-world-reflections"),localize("app.hunt-between-events"),("<p class=\"notification event-state\">" + localize("app.ghosts-remaining-2") + " ")+localMobCount(sim,'phantom')+' / 200</p><div class="toolbar">'+btn(localize("app.route-to-the-spirit-world"),'route','phantom')+'</div>'+eventRules([[localize("app.reflections"),localize("app.defeating-the-spider-spawns-200-reflections")],[localize("app.on-to-the-crypt"),localize("app.destroying-all-reflections-before-the-spider")]]));return;}
  const crypt=kind==='crypt',e=crypt?sim.cryptEvent:sim.spiderEvent,active=e.phase!=='waiting',type=crypt?'lichKing':'spiderKing',name=crypt?localize("app.lich"):localize("app.giant-spider"),mapId=crypt?'crypt':'spiders',boss=sim.allMobs.find(m=>m.type===type&&m.alive),remaining=localMobCount(sim,mapId);
  let html='<p class="notification event-state">'+(e.phase==='wave'?(localize("app.clearing-remaining") + " ")+remaining+(" " + localize("app.monsters")):e.phase==='boss'?name+(" " + localize("app.health-does-not-regenerate")):crypt?localize("app.waiting-for-200-reflections-to-be"):e.suspended?localize("app.spider-countdown-paused-until-this-event"):(localize("app.next-event-in") + " ")+duration(e.nextAt-sim.time))+'</p>';
@@ -1308,7 +1311,7 @@ function server(){
  if(worldTab==='dungeons'){dungeonPanel(true);return;}
  if(worldTab==='events'){
   panelMode='server';
-  panel(localize("app.events"),localize("app.living-world"),worldTabs()+lateEventMarkup(sim,{button:btn,bossMeter,routeReason:id=>atlasTravelReason(sim,id)}));
+  panel(localize("app.events"),localize("app.living-world"),worldTabs()+lateEventsOverviewMarkup(sim,{button:btn}));
   return;
  }
  if(worldTab==='alliances'){panelMode='server';panel(localize("app.alliances"),localize("app.living-world"),worldTabs()+allianceRosterMarkup());return;}
@@ -1623,7 +1626,7 @@ $('panelBody').addEventListener('click',e=>{
   return;
  }
  if(action==='diagnostics'){exportDiagnostics();return;}
- if(action==='event'){spiderEventPanel();return;}if(action==='eventClan'){clans();const details=$('panelBody').querySelector('[data-disclosure="clan-'+v+'"]');if(details){details.open=true;details.closest('.tile').scrollIntoView({block:'start'});}return;}
+ if(action==='event'){spiderEventPanel();return;}if(action==='lateEvent'){if(LATE_EVENTS.some(spec=>spec.id===v))spiderEventPanel(v);return;}if(action==='eventClan'){clans();const details=$('panelBody').querySelector('[data-disclosure="clan-'+v+'"]');if(details){details.open=true;details.closest('.tile').scrollIntoView({block:'start'});}return;}
  if(action==='ratingExport'){try{const data=ratingExport(sim,ratingKind);downloadFile(JSON.stringify(data,null,2),'ashenford-'+data.version+'-rating-'+ratingKind+'-'+Math.floor(sim.time)+'.json');}catch(e){const entry=diagnose('rating-export',e);toast(localize("app.export")+entry.id+' · '+entry.name+']: '+entry.message);}return;}
  if(action==='clanLedger'){clanLedgerReturn=captureClanPanel();clanLedgerId=+v;clanLedgerPage=0;clanLedgerLegacy=false;clanLedgerPanel();return;}
  if(action==='clanLedgerLegacy'){clanLedgerLegacy=v==='1';clanLedgerPage=0;clanLedgerPanel();$('panelBody').scrollTop=0;return;}
@@ -2342,6 +2345,7 @@ function panelSignature(){
  if(panelMode==='server'&&worldTab==='epics')return JSON.stringify(['epics',epicTab,epicHistoryPage(sim,epicTab,epicPage),sim.allActors.map(a=>[a.id,a.name,a.clanId,a.createdAt,a.eliminated,a.awaitingClass]),sim.clans.map(c=>[c.id,c.name]),sim.tournament.history.length]);
  if(panelMode==='server'&&worldTab==='tournaments')return JSON.stringify(['tournaments',historyTournamentCycle,sim.tournament.history.length,sim.epicHistory.filter(e=>e.tournamentCycle===historyTournamentCycle).map(e=>[e.id,e.actorId,e.awardedAt,e.actorDeparture]),sim.retiredBots,sim.botDeaths,sim.clans.length]);
  if(panelMode==='server'&&worldTab==='events')return JSON.stringify(lateEventPanelState(sim));
+ if(panelMode==='event'&&LATE_EVENTS.some(spec=>spec.id===eventKind))return JSON.stringify([eventKind,lateEventPanelState(sim)]);
  if(panelMode==='server'&&worldTab==='world')return JSON.stringify([sim.townRoamerLimit,saveStatus.lastSuccess,diagnostics.errors.length,sim.allActors.length,sim.botDeaths,sim.retiredBots]);
  const a=panelMode==='inventory'&&panelActor?(actorById(panelActor.id)||panelActor):sim.player;
  if(panelMode==='inventory')return JSON.stringify([panelMode,inspectTab,a.id,a.type,a.level,a.inventory,a.equipment,a.gearInstances,a.skills,a.dungeonUpgrades,a.clanId,a.clanOfficerId,a.clanJuniorOfficerId,a.clanHistory?.length,a.alive,sim.player.clanId,sim.player.clanOfficerId,sim.player.coins,juniorOfficerPlan(sim,a).count,Object.entries(a.buffs).map(([id,b])=>[id,b.rank,b.value,b.charges]),sim.clans.map(c=>[c.id,c.name,c.leader,c.bank])]);

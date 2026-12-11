@@ -55,6 +55,7 @@ export function worldCycleMarkup(sim){
     '<div class="cycle-chapter-heading"><span class="cycle-eyebrow">'+esc(t('cycle.chapter',{number:chapter.index+1}))+'</span><span class="cycle-badge">'+esc(t('cycle.'+label))+'</span></div>'+
     '<div class="cycle-boss">'+icon(['web','immortal','swords'][chapter.index])+'<h4>'+esc(bossName(chapter.id))+'</h4></div>'+
     '<div class="cycle-tournament-pair">'+[0,1].map(index=>'<span class="'+(index<chapter.tournaments?'is-done':'')+'"><span aria-hidden="true">'+(index<chapter.tournaments?'✓':'○')+'</span> '+esc(t('cycle.tournament-slot',{number:index+1}))+'</span>').join('')+'</div>'+
-    '<span class="cycle-pair-count">'+esc(t('cycle.pair-progress',{count:chapter.tournaments}))+'</span><div class="cycle-boss-prize">'+itemIcon(ITEMS[chapter.reward])+'<span><small>'+esc(t('cycle.reward'))+'</small>'+esc(ITEMS[chapter.reward].name)+'</span></div></li>';
+    '<span class="cycle-pair-count">'+esc(t('cycle.pair-progress',{count:chapter.tournaments}))+'</span><div class="cycle-boss-prize">'+itemIcon(ITEMS[chapter.reward])+'<span><small>'+esc(t('cycle.reward'))+'</small>'+esc(ITEMS[chapter.reward].name)+'</span></div>'+
+    (chapter.status==='active'?'<p><button type="button" data-do="lateEvent" data-value="'+chapter.id+'">'+esc(t('late-event-ui.open-event'))+' →</button></p>':'')+'</li>';
   }).join('')+'</ol><p class="cycle-loot-note">'+esc(t('cycle.pair-loot'))+'</p>'+routeMarkup(sim,cycle)+'<p class="cycle-repeat">'+esc(t('cycle.continues'))+'</p></section>';
 }
