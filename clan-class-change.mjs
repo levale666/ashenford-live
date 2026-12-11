@@ -1,5 +1,5 @@
 import{t}from'./language/index.mjs';
-import{CLASSES,ITEMS,SKILLS,skillMatches,skillLevel,skillPrice,itemFor,enchantCost,stats}from'./rules.mjs';
+import{CLASSES,ITEMS,SKILLS,skillMatches,skillLevel,skillPrice,itemFor,enchantCost,canEnchantItem,stats}from'./rules.mjs';
 import{MAX_ENCHANT}from'./progression-limits.mjs';
 import{bestGradeItem}from'./bot-enchant.mjs';
 import{isClanOfficer}from'./clan-policy.mjs';
@@ -33,7 +33,7 @@ export function clanClassChangePlan(sim,actor,type){
    if(slot!=='weapon'&&old?.armor===CLASSES[type].armor)continue;
    const item=bestGradeItem(projected,slot);
    if(!item)continue;
-   const id=Object.keys(ITEMS).find(id=>ITEMS[id]===item),limit=Math.min(MAX_ENCHANT,old?.enchant||0);
+   const id=Object.keys(ITEMS).find(id=>ITEMS[id]===item),limit=canEnchantItem(projected,item)?Math.min(MAX_ENCHANT,old?.enchant||0):0;
    gear.push({slot,id,oldId,limit,price:item.price,enchant:classEnchantBudget(item,limit)});
   }
   for(const[id,skill]of Object.entries(SKILLS)){

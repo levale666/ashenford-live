@@ -34,10 +34,10 @@ export function fieldAbilityReason(sim,a,id,at=sim.time){
 function setSong(a,id,rank,at,extend=false,extra=0){
  const {basePercent=0,duration}=SKILLS[id];
  const previous=extend?fieldEffect(a,id,at):null;
- const added=(id==='songHeroes'?(rank+1)*5:id==='songLife'?rank:duration)+extra;
+ const added=(id==='songLife'?rank:duration)+extra;
  const remaining=previous?(Number.isFinite(previous.endsAt)?previous.endsAt-at:previous.left):0;
  rank=Math.max(rank,previous?.rank||0);
- const value=(id==='songHeroes'?rank*30:basePercent+rank)/100;
+ const value=(id==='songHeroes'?rank*20:basePercent+rank)/100;
  const left=added+remaining;
  a.buffs[id]={rank,value,left,startsAt:previous?.startsAt??at,endsAt:at+left};
 }
@@ -77,7 +77,7 @@ export function castFieldAbility(sim,a,id,at=sim.time,candidates=sim.allActors){
   const allies=nearbyLiving(sim,a,candidates,SONG_RANGE);
   if(id==='songLife'){
    if(activeRank(a,id,at)||allies.some(b=>b.type==='bard'&&activeRank(b,id,at)>=rank))return false;
-   setSong(a,id,rank,at);
+   setSong(a,id,rank,at,false,5*actorClanEnhancement(sim,a,'supportSongs'));
   }else if(id==='songRecovery'){
    const listeners=[a,...allies];
    if(sim.isTournamentArena&&!listeners.some(b=>b.hp<=b.maxHp*.3))return false;
@@ -89,7 +89,7 @@ export function castFieldAbility(sim,a,id,at=sim.time,candidates=sim.allActors){
    }
   }else{
    // Cast whenever ready. Recipients are checked only here, when the song is sung.
-   const extra=id==='songHeroes'?actorClanEnhancement(sim,a,'heroSong'):0;
+   const extra=5*actorClanEnhancement(sim,a,id==='songHeroes'?'heroSong':'supportSongs');
    for(const listener of [a,...allies])setSong(listener,id,rank,at,true,extra);
   }
  }

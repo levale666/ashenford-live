@@ -1,6 +1,6 @@
 import{t as localize}from'./language/index.mjs';
 import{leaderControls}from'./leader-mode.mjs';
-import{ITEMS,SLOTS,gradeForLevel,compatibleItem,itemFor,itemStat,instanceItem,enchantCost,enchantChance,freeCount,marketItem}from'./rules.mjs';
+import{ITEMS,SLOTS,gradeForLevel,compatibleItem,itemFor,itemStat,instanceItem,enchantCost,enchantChance,canEnchantItem,freeCount,marketItem}from'./rules.mjs';
 import{MAX_ENCHANT,MAX_LEVEL}from'./progression-limits.mjs';
 import{auctionFunds}from'./wallet.mjs';
 import{MAPS}from'./world.mjs';
@@ -9,6 +9,10 @@ const group=i=>i.epic?0:['ring','ear','amulet'].includes(i.slot)?1:i.slot==='wea
 const botEnchantCap=item=>!item.epic&&item.grade===5&&item.tier<3?3:MAX_ENCHANT;
 export function bestGradeItem(a,slot){const key=slot.replace(/[12]$/,'');return Object.values(ITEMS).find(i=>!i.dropOnly&&!i.starter&&i.grade===gradeForLevel(a.level)&&i.tier===3&&i.slot===key&&compatibleItem(a,i));}
 export function enchantReadiness(a){
+ if(a.type==='necromage'){
+  const ready=Object.values(a.equipment).some(id=>{const item=itemFor(a,id);return item?.slot&&!item.starter&&canEnchantItem(a,item)&&(item.enchant||0)<MAX_ENCHANT;});
+  return{ready,endgame:ready&&a.level>=100};
+ }
  if(a.level>=MAX_LEVEL)return{ready:true,endgame:true};
  const slots=Object.keys(SLOTS),ready=slots.every(slot=>{const i=itemFor(a,a.equipment[slot]),best=bestGradeItem(a,slot);return !!(i&&!i.starter&&(i.epic||best&&compatibleItem(a,i)&&itemStat(i)>=itemStat(best)));});
  const endgame=ready&&a.level>=100&&slots.every(slot=>{const i=itemFor(a,a.equipment[slot]);return i.epic||i.grade===5&&i.tier===3;});return{ready,endgame};
@@ -82,8 +86,7 @@ export function prepareBotEnchant(sim,a){
   if(a.enchantPreparedVisit===visit)return;
   a.enchantPreparedVisit=visit;
  }
- const reliesOnAlchemy=!a.isPlayer&&a.type==='necromage'&&(a.skills.alchemy||0)<30;
- const readiness=reliesOnAlchemy?{ready:false,endgame:false}:enchantReadiness(a);
+ const readiness=enchantReadiness(a);
  a.enchantLedger={visit,at:sim.time,attempts:0,successes:0,spent:0,ready:readiness.ready,endgame:readiness.endgame,algorithm:a.enchantAI};
  if(!readiness.ready){a.enchantJob=null;return;}
  const overcap=a.level>=100||sim.rng()<(a.traits.enchanter||1)/10;

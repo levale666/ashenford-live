@@ -54,5 +54,5 @@ export default {
  "bard-services.wind-ready": "A song of this or a higher rank is already paid.",
  "bard-services.resources-full": "Health and mana are already full.",
  "bard-services.budget": "The price exceeds 10% of current cash.",
- "clan-alchemy.progression": "Ranks 1–18 upgrade equipped common gear to S-III. Ranks 19–21 raise one random bag or equipped item to +3/+4/+5; selecting an item already at the threshold has no effect. Ranks 22–25 raise all items, including epics, to +1/+2/+3/+4. Ranks 26–30 raise the entire clan, including the Alchemist, to +1/+2/+3/+4/+5. Higher enchantments are preserved. Normal blacksmith enchanting becomes available after rank 30."
+ "clan-alchemy.progression": 'Ranks 1–18 upgrade equipped common gear to S-III. Ranks 19–21 raise one random eligible bag or equipped item to +3/+4/+5; selecting an item already at the threshold has no effect. Ranks 22–25 raise eligible items to +1/+2/+3/+4. Ranks 26–30 raise the entire clan, including the Alchemist, to +1/+2/+3/+4/+5. Higher enchantments are preserved. A Necromage can enchant common items only at S-III; epics are eligible at any grade. This rule applies at every Alchemy rank, including the blacksmith.'
 };

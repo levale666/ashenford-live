@@ -1,4 +1,5 @@
 import v105 from './v105.mjs';
+import rebalanceV105 from './rebalance-v105.mjs';
 import v104 from './v104.mjs';
 import v101 from './v101.mjs';
 import v102 from './v102.mjs';
@@ -2356,5 +2357,6 @@ export default Object.freeze({
   "class-profile.necromage.strengths": "Life steal · Mana transfer · Defensive abilities · Lower gear costs through Alchemy",
   "class-profile.necromage.development": "An alternative progression path with less need to buy replacement gear.",
   ...v104,
-  ...v105
+  ...v105,
+  ...rebalanceV105
 });

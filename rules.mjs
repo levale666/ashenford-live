@@ -50,10 +50,10 @@ Object.assign(SKILLS,{
  mentalProtection:{name:localize("rules.mental-protection"),class:'priestess',cityOnly:true,mp:18,cd:3,level:45,maxRank:3,buff:'mentalProtection',base:1,description:localize("rules.unlocks-at-levels-45-95-and")},
  health:{name:localize("inspection-ui.health"),class:'priestess',mp:18,cd:3,level:1,buff:'health',base:.1,description:localize("rules.maximum-hp-10-percent-2-percent")},
  banish:{name:localize("rules.banish"),class:'priestess',mp:0,cd:20,level:45,maxRank:3,damageFractions:[.2,.4,.6],description:localize("rules.deals-20-percent-40-percent-or")},
- songStone:{name:localize("rules.song-of-stone"),class:'bard',fieldAbility:true,mp:5,cd:60,level:1,basePercent:25,duration:20,description:`${localize("rules.reduces-incoming-damage-after-defense-by")} ${SONG_RANGE}.`},
- songWind:{name:localize("rules.song-of-wind"),class:'bard',fieldAbility:true,mp:5,cd:60,level:1,basePercent:49,duration:20,description:`${localize("rules.increases-movement-speed-by-49-percent")} ${SONG_RANGE}.`},
+ songStone:{name:localize("rules.song-of-stone"),class:'bard',fieldAbility:true,mp:5,cd:60,level:1,basePercent:25,duration:30,description:`${localize("rules.reduces-incoming-damage-after-defense-by")} ${SONG_RANGE}.`},
+ songWind:{name:localize("rules.song-of-wind"),class:'bard',fieldAbility:true,mp:5,cd:60,level:1,basePercent:49,duration:30,description:`${localize("rules.increases-movement-speed-by-49-percent")} ${SONG_RANGE}.`},
  songRecovery:{name:localize("rules.song-of-healing"),class:'bard',fieldAbility:true,mp:6,cd:90,level:1,basePercent:5,perRankPercent:.5,description:`${localize("rules.instantly-restores-5-percent-plus-0")} ${SONG_RANGE}${localize("rules.the-bard-restores-their-own-hp")}`},
- songHeroes:{name:localize("rules.song-of-heroes"),class:'bard',fieldAbility:true,mp:7.5,cd:180,level:45,maxRank:3,description:`${localize("rules.attack-and-defense-30-percent-60")} ${SONG_RANGE}${localize("rules.unlocks-at-levels-45-95-and-2")}`},
+ songHeroes:{name:localize("rules.song-of-heroes"),class:'bard',fieldAbility:true,mp:7.5,cd:90,level:45,maxRank:3,duration:30,description:`${localize("rules.attack-and-defense-30-percent-60")} ${SONG_RANGE}${localize("rules.unlocks-at-levels-45-95-and-2")}`},
  songLife:{name:localize("rules.song-of-resurrection"),class:'bard',fieldAbility:true,mp:6,cd:30,level:1,description:`${localize("rules.lasts-1-second-per-rank-within")} ${SONG_RANGE}${localize("rules.resurrects-one-ally-with-2-percent")}`},
  fastAttacks:{name:localize("rules.quick-attacks"),class:'necromage',passive:true,level:1,description:localize("rules.reduces-the-base-interval-between-attacks")},
  puppetGuard:{name:localize("rules.puppet"),class:'necromage',passive:true,level:1,priceMultiplier:.5,description:localize("rules.reduces-the-necromage-s-share-of")},
@@ -101,21 +101,21 @@ Object.assign(ITEMS,{
  ogreToken:{name:localize("rules.ogre-insignia"),price:54,material:true},spiderSilk:{name:localize("rules.spider-silk"),price:60,material:true},
  graveDust:{name:localize("rules.grave-dust"),price:72,material:true},deadEye:{name:localize("rules.dead-eye"),price:84,material:true},
  shadowEssence:{name:localize("rules.shadow-essence"),price:100,material:true},
- beetleKingRing:{epic:true,name:localize("app.beetle-king-s-ring"),slot:'ring',grade:1,tier:1,defense:ITEMS.j_ring_5_3.defense,price:ITEMS.j_ring_5_1.price,dropOnly:true},
- deadAmulet:{epic:true,name:localize("app.amulet-of-the-dead"),slot:'amulet',grade:3,tier:3,defense:ITEMS.j_amulet_5_3.defense,price:ITEMS.j_amulet_5_3.price,hpBonus:500,dropOnly:true},
+ beetleKingRing:{epic:true,name:localize("app.beetle-king-s-ring"),slot:'ring',grade:1,tier:1,defense:ITEMS.j_ring_5_3.defense,price:ITEMS.j_ring_5_1.price,attackBonus:.06,defenseBonus:.06,mpBonus:200,dropOnly:true},
+ deadAmulet:{epic:true,name:localize("app.amulet-of-the-dead"),slot:'amulet',grade:3,tier:3,defense:ITEMS.j_amulet_5_3.defense,price:ITEMS.j_amulet_5_3.price,hpBonus:600,defenseBonus:.05,dropOnly:true},
  insectChitin:{name:localize("rules.star-insect-chitin"),price:120,material:true},
  stoneDust:{name:localize("rules.whispering-stone-dust"),price:120,material:true},lakePearl:{name:localize("rules.lake-pearl"),price:140,material:true},soulShard:{name:localize("rules.soul-shard"),price:160,material:true}
 });
 const monster=(name,min,max,drop,size,extra={})=>({name,min,max,drop,size,assetVersion:'v5',...extra});
 installFinalRules(ITEMS,MOB_TYPES);
 Object.assign(ITEMS,{
- painRing:{epic:true,epicPriority:2,name:localize("rules.ring-of-pain"),slot:'ring',grade:3,tier:3,defense:ITEMS.j_ring_5_3.defense,price:ITEMS.j_ring_3_3.price,defenseBonus:.05,dropOnly:true},
- lightRing:{epic:true,epicPriority:4,epicTier:2,name:localize("rules.ring-of-light"),slot:'ring',grade:1,tier:3,defense:ITEMS.j_ring_5_3.defense,price:ITEMS.j_ring_1_3.price,defenseBonus:.1,hpPercent:.1,dropOnly:true},
- painEarring:{epic:true,epicPriority:2,name:localize("rules.earring-of-pain"),slot:'ear',grade:3,tier:3,defense:ITEMS.j_ear_5_3.defense,price:ITEMS.j_ear_3_3.price,attackBonus:.05,dropOnly:true},
- goldStagRing:{epic:true,epicPriority:4,upgrades:'beetleKingRing',name:localize("rules.golden-beetle-ring"),slot:'ring',grade:4,tier:3,defense:ITEMS.j_ring_5_3.defense,price:ITEMS.j_ring_4_3.price,mpBonus:500,dropOnly:true},
- betrayedAmulet:{epic:true,epicPriority:4,upgrades:'deadAmulet',name:localize("rules.betrayed-one-s-amulet"),slot:'amulet',grade:4,tier:3,defense:ITEMS.j_amulet_5_3.defense,price:ITEMS.j_amulet_4_3.price,hpBonus:500,defenseBonus:.2,dropOnly:true},
- ellieEarring:{epic:true,epicPriority:4,upgrades:'villainEarring',name:localize("rules.outworlder-s-earring"),slot:'ear',grade:4,tier:3,defense:ITEMS.j_ear_5_3.defense,price:ITEMS.j_ear_4_3.price,attackBonus:.10,defenseBonus:.05,attackSpeedBonus:.05,dropOnly:true},
- lightEarring:{epic:true,epicPriority:4,epicTier:2,name:localize("rules.earring-of-light"),slot:'ear',grade:1,tier:3,defense:ITEMS.j_ear_5_3.defense,price:ITEMS.j_ear_1_3.price,attackBonus:.1,attackSpeedBonus:.05,mpPercent:.05,dropOnly:true}
+ painRing:{epic:true,epicPriority:2,name:localize("rules.ring-of-pain"),slot:'ring',grade:3,tier:3,defense:ITEMS.j_ring_5_3.defense,price:ITEMS.j_ring_3_3.price,defenseBonus:.10,hpPercent:.05,dropOnly:true},
+ lightRing:{epic:true,epicPriority:4,epicTier:2,name:localize("rules.ring-of-light"),slot:'ring',grade:1,tier:3,defense:ITEMS.j_ring_5_3.defense,price:ITEMS.j_ring_1_3.price,defenseBonus:.16,hpPercent:.14,dropOnly:true},
+ painEarring:{epic:true,epicPriority:2,name:localize("rules.earring-of-pain"),slot:'ear',grade:3,tier:3,defense:ITEMS.j_ear_5_3.defense,price:ITEMS.j_ear_3_3.price,attackBonus:.10,attackSpeedBonus:.04,dropOnly:true},
+ goldStagRing:{epic:true,epicPriority:4,upgrades:'beetleKingRing',name:localize("rules.golden-beetle-ring"),slot:'ring',grade:4,tier:3,defense:ITEMS.j_ring_5_3.defense,price:ITEMS.j_ring_4_3.price,attackBonus:.12,defenseBonus:.12,mpBonus:600,dropOnly:true},
+ betrayedAmulet:{epic:true,epicPriority:4,upgrades:'deadAmulet',name:localize("rules.betrayed-one-s-amulet"),slot:'amulet',grade:4,tier:3,defense:ITEMS.j_amulet_5_3.defense,price:ITEMS.j_amulet_4_3.price,hpBonus:800,defenseBonus:.25,dropOnly:true},
+ ellieEarring:{epic:true,epicPriority:4,upgrades:'villainEarring',name:localize("rules.outworlder-s-earring"),slot:'ear',grade:4,tier:3,defense:ITEMS.j_ear_5_3.defense,price:ITEMS.j_ear_4_3.price,attackBonus:.16,defenseBonus:.12,attackSpeedBonus:.08,dropOnly:true},
+ lightEarring:{epic:true,epicPriority:4,epicTier:2,name:localize("rules.earring-of-light"),slot:'ear',grade:1,tier:3,defense:ITEMS.j_ear_5_3.defense,price:ITEMS.j_ear_1_3.price,attackBonus:.16,attackSpeedBonus:.08,mpPercent:.10,dropOnly:true}
 });
 for(const[id,item]of Object.entries(ITEMS))if(item.epic){
  item.epicId=id;
@@ -318,4 +318,5 @@ export function enchantCost(i){
  return legacyEnchantCost(i,targetRank);
 }
 export const enchantChance=i=>(i.enchant||0)<3?1:.3;
+export const canEnchantItem=(actor,item)=>!!item&&(actor.type!=='necromage'||item.epic===true||item.grade===5&&item.tier===3);
 export function marketGuidePrice(i){if(!i)return 0;if(!i.enchant)return i.price;const stat=itemStat(i),peers=catalogPeers(i).sort((a,b)=>Math.abs(itemStat(a)-stat)-Math.abs(itemStat(b)-stat)||a.price-b.price);return Math.max(1,Math.ceil((peers[0]?.price||i.price)*1.1));}

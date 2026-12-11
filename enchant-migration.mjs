@@ -4,13 +4,17 @@ import{MAX_ENCHANT}from'./progression-limits.mjs';
 // Temporary migration for saves made before the 0.93 smith rebalance.
 export function migrateOldSEnchants(sim){
  const actors=new Map(sim.allActors.map(actor=>[actor.id,actor]));
- const clansWithAlchemy=new Set(sim.allActors.filter(actor=>actor.type==='necromage'&&actor.skills.alchemy===30&&
-  actor.clanId&&!actor.retiredLife&&!actor.awaitingClass&&!actor.eliminated).map(actor=>actor.clanId));
+ const clanCaps=new Map();
+ for(const actor of sim.allActors){
+  const bonus=Math.min(5,(actor.skills?.alchemy||0)-25);
+  if(actor.type==='necromage'&&bonus>0&&actor.clanId&&!actor.retiredLife&&!actor.awaitingClass&&!actor.eliminated)
+   clanCaps.set(actor.clanId,Math.max(clanCaps.get(actor.clanId)||3,bonus));
+ }
  const refunds=new Map();
 
  function reset(actor,record,compensate){
   const rank=record?.enchant,base=ITEMS[record?.baseId];
-  const cap=clansWithAlchemy.has(actor?.clanId)?5:3;
+  const cap=clanCaps.get(actor?.clanId)||3;
   if(!actor||actor.type==='necromage'||!Number.isSafeInteger(rank)||rank<=cap||!usesSEnchantScale(base))return record;
   if(compensate){
    let singleAttempts=refunds.get(actor)||0;

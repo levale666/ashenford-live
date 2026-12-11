@@ -3,10 +3,10 @@ import{escapeHtml as esc}from'./ui-presentation.mjs';
 import{icon}from'./icons.mjs';
 import{CLAN_ENHANCEMENTS,clanEnhancementRank,dungeonEnemyReduction,automaticClanEnhancements,clanEnhancementOffer,canManageClanEnhancements}from'./clan-enhancements.mjs';
 
-const icons={heroSong:'swords',fewerEnemies:'opening',dungeonRewards:'coins',weakerEnemies:'weaken',clericDuration:'shield',mageDuration:'mental',deployment:'flag',skipRoom:'wind'};
+const icons={heroSong:'swords',supportSongs:'wind',fewerEnemies:'opening',dungeonRewards:'coins',weakerEnemies:'weaken',clericDuration:'shield',mageDuration:'mental',deployment:'flag',skipRoom:'wind'};
 export function clanEnhancementDescription(clan,id){
  const rank=clanEnhancementRank(clan,id);
- return t('clan-enhancements.'+id+'.description',{rank,rooms:[1,2,3,4,5].map(room=>'−'+dungeonEnemyReduction(clan,room)).join(' / '),xp:10*rank,coins:5*rank,hp:4*rank,attack:2*rank,defense:rank});
+ return t('clan-enhancements.'+id+'.description',{rank,seconds:5*rank,rooms:[1,2,3,4,5].map(room=>'−'+dungeonEnemyReduction(clan,room)).join(' / '),xp:10*rank,coins:5*rank,hp:4*rank,attack:2*rank,defense:rank});
 }
 export function clanEnhancementMarkup(sim,clan,button){
  const automatic=automaticClanEnhancements(clan),manage=canManageClanEnhancements(sim,clan);

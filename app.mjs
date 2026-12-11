@@ -859,6 +859,7 @@ function smithPanel(){
  }
  let html=("<p>" + localize("app.you-can-enchant-equipped-gear-success"))+MAX_ENCHANT+(localize("app.a-failed-attempt-costs-the-fee") + "</p>")+
   ("<p>" + localize("app.enchanting-an-s-grade-weapon-or") + "</p>");
+ if(a.type==='necromage')html+='<p class="notification">'+esc(localize('inventory.necromage-s3-only'))+'</p>';
  const alchemy=heroClanAlchemyOffer(sim),ready=!alchemy.reason;
  const source=alchemy.learner?localize('clan-alchemy.source',{name:actorDisplayName(alchemy.learner),rank:alchemy.learner.skills.alchemy,enchant:alchemy.enchant}):'';
  html+='<section class="clan-alchemy'+(ready?' is-ready':'')+'"><div><strong>'+localize('clan-alchemy.title')+'</strong><p>'+localize('clan-alchemy.hint')+'</p>'+

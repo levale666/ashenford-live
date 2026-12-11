@@ -1,5 +1,6 @@
 export const CLAN_ENHANCEMENTS=Object.freeze({
  heroSong:{cap:10,icon:'songHeroes'},
+ supportSongs:{cap:6,icon:'songWind'},
  fewerEnemies:{cap:20,icon:'attack'},
  dungeonRewards:{cap:Infinity,icon:'coins'},
  weakerEnemies:{cap:10,icon:'shield'},
@@ -13,7 +14,7 @@ export const enhancementClan=(sim,actor)=>sim?.clans?.find(c=>c.id===actor?.clan
 export const actorClanEnhancement=(sim,actor,id)=>clanEnhancementRank(enhancementClan(sim,actor),id);
 export const clanEnhancementsUnlocked=clan=>clan?.enhancements?.unlocked===true;
 export const automaticClanEnhancements=clan=>clan?.enhancements?.automatic!==false;
-export const clanEnhancementCost=(clan,id)=>10_000_000*(clanEnhancementRank(clan,id)+1);
+export const clanEnhancementCost=(clan,id)=>(id==='deployment'?1_000_000:10_000_000)*(clanEnhancementRank(clan,id)+1);
 export const dungeonEnemyReduction=(clan,room)=>Math.floor((clanEnhancementRank(clan,'fewerEnemies')+5-room)/5);
 export const dungeonFirstRoom=(clan,floor)=>clanEnhancementRank(clan,'skipRoom')>=floor?2:1;
 export function validClanEnhancements(state){

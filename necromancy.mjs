@@ -3,7 +3,7 @@ import{refreshEquipmentAppearance}from'./equipment-appearance.mjs';
 import{tournamentActionReason}from'./tournament-rules.mjs';
 import{masteryGear}from'./mastery.mjs';
 import{t as localize}from'./language/index.mjs';
-import{ITEMS,GRADES,QUALITIES,itemFor,itemBaseId,gradeForLevel}from'./rules.mjs';
+import{ITEMS,GRADES,QUALITIES,itemFor,itemBaseId,gradeForLevel,canEnchantItem}from'./rules.mjs';
 import{MAX_ENCHANT,compareLevelRank}from'./progression-limits.mjs';
 import{changeBuffs}from'./actor-effects.mjs';
 import{removeInventoryCopies}from'./inventory-counts.mjs';
@@ -57,7 +57,7 @@ export function upgradeAlchemyGear(sim,actor,{learnedRank=false}={}){
  if(upgrades.length){actor.farmProfile=null;refreshEquipmentAppearance(actor);masteryGear(sim,actor);}
  let enchanted=0;
  if(learnedRank&&rank>=19&&rank<=21){
-  const cap=rank-16,items=Object.entries(actor.inventory).filter(([id,count])=>count>0&&itemFor(actor,id)?.slot&&!itemFor(actor,id).starter);
+  const cap=rank-16,items=Object.entries(actor.inventory).filter(([id,count])=>{const item=itemFor(actor,id);return count>0&&item?.slot&&!item.starter&&canEnchantItem(actor,item);});
   const total=items.reduce((sum,[,count])=>sum+count,0);
   if(total){
    let pick=Math.floor(sim.rng()*total),selected;
@@ -114,7 +114,7 @@ function alchemyItems(actor,enchant,ids){
  const entries=ids?[...new Set(ids)].map(id=>[id,actor.inventory[id]||0]):Object.entries(actor.inventory);
  return entries.filter(([id,count])=>{
   const item=itemFor(actor,id);
-  return count>0&&item?.slot&&!item.starter&&(item.enchant||0)<enchant;
+  return count>0&&item?.slot&&!item.starter&&canEnchantItem(actor,item)&&(item.enchant||0)<enchant;
  });
 }
 
@@ -175,7 +175,6 @@ export function restoreNecromageGear(sim){
   if(a.type!=='necromage')continue;
   upgradeAlchemyGear(sim,a);
   if(a.isPlayer)continue;
-  if((a.skills.alchemy||0)<30)a.enchantJob=null;
   a.pendingListings=[];
  }
 }

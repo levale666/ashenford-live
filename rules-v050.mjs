@@ -1,7 +1,7 @@
 import{t as localize}from'./language/index.mjs';
 export function installFinalRules(items,mobs){
  items.demonSeal={name:localize("rules-v050.demon-seal"),price:190,material:true};items.ashRelic={name:localize("rules-v050.ash-relic"),price:220,material:true};items.exileToken={name:localize("rules-v050.exile-token"),price:210,material:true};items.goldOre={name:localize("rules-v050.gold-ore"),price:200,material:true};
- items.villainEarring={epic:true,name:localize("rules-v050.villainess-s-earring"),slot:'ear',grade:4,tier:3,defense:items.j_ear_5_3.defense,price:items.j_ear_5_3.price,attackBonus:.05,defenseBonus:.05,dropOnly:true};
+ items.villainEarring={epic:true,name:localize("rules-v050.villainess-s-earring"),slot:'ear',grade:4,tier:3,defense:items.j_ear_5_3.defense,price:items.j_ear_5_3.price,attackBonus:.10,defenseBonus:.10,dropOnly:true};
  const monster=(name,min,max,drop,size,extra={})=>({name,min,max,drop,size,assetVersion:'v8',...extra});
  Object.assign(mobs,{
   waterKnight:monster(localize("rules-v050.knight-of-water"),80,90,'demonSeal',120),earthKnight:monster(localize("rules-v050.knight-of-earth"),85,95,'demonSeal',125,{successor:'waterKnight',preserveSuccessorLevel:true}),
