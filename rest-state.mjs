@@ -2,16 +2,20 @@ import{canonicalText,legacyLabel,t}from'./language/index.mjs';
 
 const messages={
  manual:'engine.manual-rest',
- health:'background.health-below-25-percent-recover-to',
+ health:'recovery.health-rest',
  town:'town-idle.resting-in-town',
  autonomy:'player-autonomy.autonomous-play-recovering-in-town',
- safeFarm:'safe-farm.safe-farming-recovering-to-95-percent',
- mana:'mana-rest.recovering-to-80-percent-mp',
+ safeFarm:'recovery.safe-rest',
+ mana:'recovery.mana-rest',
  bossMana:'mana-rest.at-the-boss-to-30-percent',
  clanMana:'open-clan-combat.clan-recovering-to-80-percent-mp',
  leader:'leader-mode.resting-with-leader',
+ optimal:'recovery.optimal-rest',
 };
 const old=Object.fromEntries(Object.entries(messages).map(([code,key])=>[canonicalText(key),code]));
+old[canonicalText('background.health-below-25-percent-recover-to')]='health';
+old[canonicalText('safe-farm.safe-farming-recovering-to-95-percent')]='safeFarm';
+old[canonicalText('engine.mana')+' '+canonicalText('mana-rest.recovering-to-80-percent-mp')]='mana';
 for(const code of ['mana','bossMana']){
  delete old[canonicalText(messages[code])];
  old[canonicalText('engine.mana')+' '+canonicalText(messages[code])]=code;

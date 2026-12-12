@@ -14,6 +14,8 @@ import{restoreTutorial,tutorialMobKilled,tutorialTravel,tutorialDeath}from'./tut
 import{migrateOldSEnchants}from'./enchant-migration.mjs';
 import{attemptClanApplication,clanKickReason,playerRecruitmentPlan}from'./clan-recruitment.mjs';
 import{manaRestTurn}from'./mana-rest.mjs';
+import{healthRestStart,healthRestGoal}from'./recovery-preferences.mjs';
+import{optimalFarmEnabled,holdOptimalRest,optimalFarmTurn}from'./optimal-farm.mjs';
 import{restoreClosedBeetlePit}from'./beetle-pit.mjs';
 import{painValue}from'./pain-ranking.mjs';
 import{clanTransferReason,transferToClan,tickClanTransfers,restoreClanTransfers,cascadeEpicReplacement,displacedJewelry,transferCityEpicDuplicates}from'./clan-transfer.mjs';
@@ -150,7 +152,7 @@ export class Simulation{
  }
  setAutonomy(enabled){const a=this.player;a.autonomous=!!enabled;if(enabled){a.auto=!!a.alive;a.autonomyMap=(!MAPS[a.mapId]?.city?a.mapId:a.lastFarmMap)||null;if(!a.alive)a.autonomyReviveAt=Math.max(this.time,(a.diedAt??this.time)+30);a.think=0;}else{a.autonomyReviveAt=null;if(restingFor(a,'autonomy')){a.resting=false;a.restReason='';}}return a.autonomous;}
  setAutoTargetMode(mode){const a=this.player;a.autoTargetMode=['pve','pvp','both'].includes(mode)?mode:'mixed';if(a.selfDefense)a.selfDefense.resumeManual=null;a.manualTarget=null;a.target=null;a.path=[];a.queuedSkill=null;if(a.joinClanEvents===false)a.clash=null;a.think=0;return a.autoTargetMode;}
- setRestoreMana(enabled){const a=this.player;a.restoreMana=!!enabled;if(!enabled&&a.manaRestGoal===.8){a.manaRestGoal=null;if(restingForMana(a)){a.resting=false;a.restReason='';}}a.think=0;return a.restoreMana;}
+ setRestoreMana(enabled){const a=this.player;a.restoreMana=!!enabled;if(!enabled&&restingFor(a,'mana')){a.manaRestGoal=null;a.resting=false;a.restReason='';}a.think=0;return a.restoreMana;}
  setSafeFarm(enabled){const a=this.player;a.safeFarm=!!enabled;a.needsRecovery=a.safeFarm;if(!a.safeFarm&&restingFor(a,'safeFarm')){a.resting=false;a.restReason='';}a.think=0;return a.safeFarm;}
  setClanEvents(enabled){const a=this.player;a.joinClanEvents=!!enabled;normalizePlayerAuto(a);a.think=0;if(!enabled&&a.clash){clearOpenClash(a);if(!manualCombatTarget(this,a)){a.target=null;a.path=[];}a.think=0;}return a.joinClanEvents;}
  emit(type,data={}){this.events.push({type,...data});masteryEvent(this,type,data);}drainEvents(){return this.events.splice(0);}
@@ -802,12 +804,14 @@ export class Simulation{
   if(this.time>=a.activityAt)a.activityAt=this.time+180;
   const eventBoss=eventBossOpponent(this,a),bossFight=!!eventBoss?.alive;
   const late=lateEvent(this),lateMap=late&&lateEventMap(late)===a.mapId;
+  if(a.isPlayer&&holdOptimalRest(this,a))return;
   if(a.resting&&(bossFight||!canRest(a,this.time))){a.resting=false;a.restReason='';}
   if(a.resting){
-    if(a.hp/a.maxHp>=.9){a.resting=false;a.restReason='';}
+    if(a.hp/a.maxHp>=healthRestGoal(this,a)){a.resting=false;a.restReason='';}
     else{a.mode=(localize("app.resting") + " ")+(restLabel(a.restReason)||localize("app.recovering"));return;}
   }
-  if(!bossFight&&!(lateMap&&late.phase==='lastClan')&&!a.target&&a.hp<a.maxHp*.25&&canRest(a,this.time)){
+  if(!bossFight&&!(lateMap&&late.phase==='lastClan')&&!a.target&&a.hp<a.maxHp*healthRestStart(this,a)&&
+   !(a.isPlayer&&optimalFarmEnabled(this,a))&&canRest(a,this.time)){
     a.resting=true;a.path=[];a.queuedSkill=null;a.restReason='health';a.mode=(localize("app.resting") + " ")+restLabel(a.restReason);return;
   }
   if(a.queuedSkill)return;
@@ -829,6 +833,7 @@ export class Simulation{
       return;
     }
   }
+  if(a.isPlayer&&optimalFarmTurn(this,a))return;
   a.mode=distance(a,a.target)>CLASSES[a.type].range?localize("engine.approaching-target"):localize("app.combat");
   if(a.hp<a.maxHp*.8)this.skill('heal',a,a);this.skill('might',a,a);this.skill('shield',a,a);this.skill('windwalk',a,a);this.skill('health',a,a);this.skill('root',a,a.target);
  }

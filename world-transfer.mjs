@@ -46,7 +46,8 @@ function validLedgerEntry(entry){
   ['cost','bankContribution','playerContribution','gearCost','skillCost','enchantSpent','attempts','successes','remainder'].every(k=>integer(entry[k]))&&
   entry.cost===entry.bankContribution+entry.playerContribution&&entry.successes<=entry.attempts&&
   entry.cost===entry.gearCost+entry.skillCost+entry.enchantSpent+entry.remainder;
- if(entry.kind==='enhancement')return Object.hasOwn(CLAN_ENHANCEMENTS,entry.id)&&integer(entry.rank)&&entry.rank>0&&integer(entry.cost)&&typeof entry.automatic==='boolean';
+ if(entry.kind==='enhancement')return Object.hasOwn(CLAN_ENHANCEMENTS,entry.id)&&integer(entry.rank)&&entry.rank>0&&integer(entry.cost)&&typeof entry.automatic==='boolean'&&
+  (entry.paymentSource==null||entry.paymentSource==='bank'||entry.paymentSource==='player'&&!entry.automatic&&typeof entry.payerId==='string'&&typeof entry.payerName==='string');
  if(entry.kind==='auction'||entry.kind==='deposit')return typeof entry.item==='string';
  if(entry.kind==='juniorAppointment'||entry.kind==='juniorLoyalty')return typeof entry.actorId==='string'&&typeof entry.actorName==='string'&&integer(entry.cost)&&entry.cost>0&&
   (entry.kind==='juniorAppointment'?typeof entry.payerId==='string'&&typeof entry.payerName==='string':typeof entry.stayed==='boolean'&&Number.isSafeInteger(entry.balance));
@@ -72,7 +73,7 @@ function validLedgerEntry(entry){
 function validLedger(ledger){
  return object(ledger)&&['startedAt','openingGold','tax','auction','paid'].every(k=>number(ledger[k]))&&
     (ledger.openingBank==null||Number.isSafeInteger(ledger.openingBank))&&
-    ['bankIncome','recruitmentPaid','enhancementsPaid','juniorOfficerUpkeep','classChangePaid','inheritance','event'].every(k=>ledger[k]==null||integer(ledger[k]))&&
+    ['bankIncome','recruitmentPaid','enhancementsPaid','enhancementsPersonalPaid','juniorOfficerUpkeep','classChangePaid','inheritance','event'].every(k=>ledger[k]==null||integer(ledger[k]))&&
   Array.isArray(ledger.entries)&&ledger.entries.every(validLedgerEntry);
 }
 export function exportWorld(sim,{chosen=true,language,now=new Date().toISOString(),snapshot=sim.snapshot()}={}){

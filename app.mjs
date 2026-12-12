@@ -16,6 +16,7 @@ import{masteryPath,masteryAvailable}from'./mastery-catalog.mjs';
 import{masteryPin,masteryRead,masteryAlerts,masteryLeadership}from'./mastery.mjs';
 import{selectTournamentMember,confirmTournamentRoster,validTournamentRoster}from'./tournament-event.mjs';
 import{restLabel}from'./rest-state.mjs';
+import{normalizeRecoveryPreferences}from'./recovery-preferences.mjs';
 import{t as localize,currentLanguage,isLanguage,rememberLanguage,languageForSave,localeTag,legacyLabel}from'./language/index.mjs';
 import{mountLanguageSettings}from'./language/browser.mjs';
 import{bindSettingsTabs,mountAbout}from'./settings-ui.mjs';
@@ -273,6 +274,7 @@ function applyDisplaySettings(){
   sim.journalAlerts=displaySettings.journalAlerts;masteryAlerts(sim,displaySettings.journalAlerts);
   sim.pauseBeforeEvent=displaySettings.pauseBeforeEvent;
   sim.dungeonPreferences=displaySettings.dungeonPreferences;
+  sim.recoveryPreferences=displaySettings.recoveryPreferences;
   sim.askLeaderTravel=displaySettings.confirmFlaggedLeaderTravel?askLeaderTravel:null;
  }
  const compact=compactHero(),label=compact?localize("app.expand-character-panel"):localize("app.collapse-character-panel");
@@ -320,6 +322,10 @@ function openDisplaySettings(){
  $('playerNameInput').value=actorDisplayName(sim.player);
  $('playerNameStatus').textContent='';
  for(const input of $('dungeonSettings').querySelectorAll('input'))input.checked=displaySettings.dungeonPreferences[input.name];
+ for(const input of $('recoverySettings').querySelectorAll('input')){
+  if(input.type==='checkbox')input.checked=displaySettings.recoveryPreferences.optimal;
+  else input.value=displaySettings.recoveryPreferences[input.name];
+ }
  $('heroPanelMode').value=displaySettings.heroPanelMode;
  $('heroPanelMode').disabled=!displaySettings.showHero;
  $('autosaveSeconds').value=displaySettings.autosaveSeconds;
@@ -337,6 +343,15 @@ function openDisplaySettings(){
  open('displaySettingsDialog');
 }
 bindSettingsTabs($('settingsTabs'));
+$('recoverySettings').onchange=event=>{
+ const input=event.target;if(!input.matches('input'))return;
+ displaySettings.recoveryPreferences=normalizeRecoveryPreferences({...displaySettings.recoveryPreferences,
+  [input.name]:input.type==='checkbox'?input.checked:input.valueAsNumber});
+ if(input.type!=='checkbox')input.value=displaySettings.recoveryPreferences[input.name];
+ const a=sim.player;
+ if(['health','mana','safeFarm','optimal'].includes(a.restReason)){a.resting=false;a.restReason='';a.manaRestGoal=null;}
+ a.think=0;storeDisplaySettings();save();updateUI();
+};
 mountLanguageSettings($('languageSettings'),saveWorldLanguage);
 mountAbout($('aboutSettings'));
 $('displayLabelSettings').insertAdjacentHTML('beforeend',Object.entries(DISPLAY_LABELS).map(([key,label])=>'<label><input type="checkbox" name="'+key+'"> '+label+'</label>').join(''));
@@ -1115,13 +1130,13 @@ function clanActionPanel(refresh=false){
  }
   panel(kind==='class'?localize('class-change.title'):kind==='kick'?localize("app.remove-from-clan"):kind==='junior'?localize('junior-officers.title'):localize("app.clan-recruitment"),localize("app.clan-management"),html);
 }
-let clanEnhancementId=null,clanEnhancementReturn=null;
+let clanEnhancementId=null,clanEnhancementReturn=null,clanEnhancementSource='bank';
 function clanEnhancementPanel(id=clanEnhancementId){
  const clan=sim.clans.find(c=>c.id===Number(id));
  if(!clan||!clanEnhancementsUnlocked(clan)){clans();return;}
- if(panelMode!=='clanEnhancements')clanEnhancementReturn=captureClanPanel();
+ if(panelMode!=='clanEnhancements'||clanEnhancementId!==clan.id){clanEnhancementReturn=captureClanPanel();clanEnhancementSource='bank';}
  clanEnhancementId=clan.id;panelMode='clanEnhancements';
- panel(clan.name,localize('clan-enhancements.title'),clanEnhancementMarkup(sim,clan,btn));
+ panel(clan.name,localize('clan-enhancements.title'),clanEnhancementMarkup(sim,clan,btn,clanEnhancementSource));
 }
 function clans(){
  if(!ready)return;
@@ -1572,6 +1587,9 @@ $('leaderTravelForm').onsubmit=e=>{
 $('leaderTravelDialog').addEventListener('close',()=>{if(!$('leaderTravelDialog').open)pendingLeaderTravel=null;});
 $('panelBody').addEventListener('change',event=>{
  const control=event.target;
+ if(control.matches('[data-clan-enhancement-source]')){
+  clanEnhancementSource=control.value==='player'?'player':'bank';clanEnhancementPanel();return;
+ }
  if(control.matches('[data-clan-class]')&&clanAction?.kind==='class'){clanAction.type=control.value;clanActionPanel(true);return;}
  if(control.matches('[data-bard-auto-wind],[data-bard-auto-recovery]')){
   if(!bardNpcReason(sim)){
@@ -1615,7 +1633,7 @@ $('panelBody').addEventListener('click',e=>{
  if(action==='clanEnhancementBuy'){
   const [clanId,id]=v.split(':'),clan=sim.clans.find(c=>c.id===Number(clanId));
   if(!clan)return;
-  const result=buyClanEnhancement(sim,clan,id);
+  const result=buyClanEnhancement(sim,clan,id,{source:clanEnhancementSource});
   if(result.ok){refreshClanDungeonChoices(sim,clan.id);save();}else toast(result.reason);
   clanEnhancementPanel(clan.id);return;
  }
@@ -2348,7 +2366,7 @@ function events(){for(const e of sim.drainEvents()){const a=e.actor;if(e.type===
 let panelRefreshTime=0;
 function panelSignature(){
  if(panelMode==='bardServices')return JSON.stringify([bardNpcReason(sim),sim.player.coins,sim.player.hp,sim.player.mp,sim.player.maxHp,sim.player.maxMp,sim.player.clanId,sim.player.bardServices,sim.player.bardAutoWind,sim.player.bardAutoRecovery,sim.allActors.filter(a=>a.type==='bard'&&a.clanId===sim.player.clanId).map(a=>[a.id,a.clanId,a.skills.songWind,a.skills.songRecovery,a.retiredLife,a.eliminated,a.awaitingClass])]);
- if(panelMode==='clanEnhancements'){const c=sim.clans.find(c=>c.id===clanEnhancementId);return JSON.stringify([clanEnhancementId,c&&[c.id,c.name,c.leader,c.bank,c.enhancements],sim.player.clanId,sim.player.clanOfficerId,sim.player.alive,sim.allActors.filter(a=>a.clanId===clanEnhancementId).map(a=>[a.id,a.type,a.level,a.xp,clanBuffPower(a)])]);}
+ if(panelMode==='clanEnhancements'){const c=sim.clans.find(c=>c.id===clanEnhancementId);return JSON.stringify([clanEnhancementId,clanEnhancementSource,c&&[c.id,c.name,c.leader,c.bank,c.enhancements],sim.player.coins,sim.player.clanId,sim.player.clanOfficerId,sim.player.alive,sim.allActors.filter(a=>a.clanId===clanEnhancementId).map(a=>[a.id,a.type,a.level,a.xp,clanBuffPower(a)])]);}
  if(!sim)return'';
  if(panelMode==='mastery')return 'mastery:'+sim.mastery.revision;
  if(panelMode==='dungeon'||panelMode==='server'&&worldTab==='dungeons')return dungeonPanelState(sim,dungeonTab);

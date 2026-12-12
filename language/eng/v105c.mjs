@@ -1,0 +1,22 @@
+export default{
+ 'clan-enhancements.schedule':'Automatic shopping runs once per Spider cycle, 50:00 before the event. The selected enhancement is bought until its cap or insufficient bank funds. Reaching the cap rolls another enhancement; insufficient funds end shopping. Automatic Secret Passages ranks stop at the highest unlocked floor among current clan members +2.',
+ 'clan-enhancements.payment-source':'Pay from:',
+ 'clan-enhancements.source-bank':'Clan bank',
+ 'clan-enhancements.source-player':'Player’s personal coins',
+ 'clan-enhancements.insufficient-player':'Not enough personal player coins',
+ 'clan-enhancements.personal-expenses':'Enhancements paid with personal coins',
+ 'recovery.settings-title':'Gameplay · hero recovery',
+ 'recovery.normal':'Normal recovery',
+ 'recovery.safe':'Safe farming',
+ 'recovery.hp-below':'When HP is below',
+ 'recovery.mp-below':'When MP is below',
+ 'recovery.threshold-hint':'Recovery start thresholds, for the hero only. 0% ignores that resource. Normal MP uses the “Restore mana” checkbox; safe thresholds use “Safe farming” after combat.',
+ 'recovery.resume-hint':'Once resting: recover to 90% HP and 80% MP; safe farming uses 95% HP and 80% MP. A higher configured threshold becomes the recovery goal.',
+ 'recovery.optimal':'Optimal mode',
+ 'recovery.optimal-hint':'Before automatically attacking an ordinary monster, the hero estimates a one-on-one fight using current HP, MP, weapon and skills. If survival is unlikely, rest for 10 seconds and select a target again. The estimate is approximate. Replaces the normal HP threshold while “Safe farming” and “Restore mana” are off. Manual commands, PvP, dungeons and events retain priority.',
+ 'recovery.optimal-rest':'Optimal mode: recovering before combat',
+ 'recovery.optimal-wait':'Optimal mode · next estimate in {seconds} sec.',
+ 'recovery.health-rest':'Recovering HP',
+ 'recovery.mana-rest':'Recovering MP',
+ 'recovery.safe-rest':'Safe farming: recovering HP/MP'
+};

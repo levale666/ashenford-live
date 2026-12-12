@@ -1,5 +1,6 @@
 import v105 from './v105.mjs';
 import dungeonsV105b from './dungeons-v105b.mjs';
+import v105c from './v105c.mjs';
 import rebalanceV105 from './rebalance-v105.mjs';
 import v104 from './v104.mjs';
 import v101 from './v101.mjs';
@@ -2360,5 +2361,6 @@ export default Object.freeze({
   ...v104,
   ...v105,
   ...rebalanceV105,
-  ...dungeonsV105b
+  ...dungeonsV105b,
+  ...v105c
 });

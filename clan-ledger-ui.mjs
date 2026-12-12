@@ -37,6 +37,7 @@ export function clanLedgerMarkup(clan,{funds,page,clock,button,actorName,legacy=
   [localize("clan-ledger-ui.total-receipts"),(ledger?.tax||0)+(ledger?.auction||0)+(ledger?.inheritance||0)+(ledger?.event||0)],[localize("clan-ledger-ui.loot-taxes"),ledger?.tax],[localize("clan-ledger-ui.golden-eggs"),ledger?.event],[localize("clan-ledger-ui.epic-payments"),ledger?.auction],[localize("clan-ledger-ui.payouts-to-lower-level-members"),ledger?.paid],
   [localize("app.clan-bank-2"),clan.bank],[localize("clan-ledger-ui.bank-deposits"),ledger?.bankIncome],[localize("clan-ledger-ui.recruitment-paid-from-bank"),ledger?.recruitmentPaid],
   [localize('clan-enhancements.expenses'),ledger?.enhancementsPaid],
+  ...(ledger?.enhancementsPersonalPaid?[[localize('clan-enhancements.personal-expenses'),ledger.enhancementsPersonalPaid]]:[]),
   [localize('junior-officers.upkeep-total'),ledger?.juniorOfficerUpkeep],
   [localize('class-change.bank-expenses'),ledger?.classChangePaid]
  ];
@@ -58,6 +59,7 @@ export function clanLedgerMarkup(clan,{funds,page,clock,button,actorName,legacy=
    row=("<strong>" + localize("clan-ledger-ui.treasury-payout") + " ")+gold(e.amount)+'</strong><p>'+gold(e.share)+(" " + localize("clan-ledger-ui.per-member") + " ")+e.members.length+(" " + localize("clan-ledger-ui.recipients-remaining") + " ")+gold(e.balance)+'</p><details data-disclosure="dividend-'+i+("\"><summary>" + localize("clan-ledger-ui.recipients") + "</summary><div class=\"ledger-recipients\">")+e.members.map(a=>actor(a.id,a.name)).join('')+'</div></details>';
   }else if(e.kind==='enhancement'){
    row='<strong>'+esc(localize('clan-enhancements.paid'))+' · '+gold(e.cost)+'</strong><p>'+esc(localize(['clan-enhancements',e.id,'name'].join('.')))+' · '+e.rank+'</p>';
+   row+='<p>'+esc(localize(e.paymentSource==='player'?'clan-enhancements.source-player':'clan-enhancements.source-bank'))+(e.paymentSource==='player'?' · '+actor(e.payerId,e.payerName):'')+'</p>';
   }else if(e.kind==='juniorAppointment'){
    row='<strong>'+esc(localize('junior-officers.appointment-log'))+' · '+gold(e.cost)+'</strong><p>'+actor(e.actorId,e.actorName)+'</p><p>'+esc(localize('junior-officers.payer'))+' · '+actor(e.payerId,e.payerName)+'</p>';
   }else if(e.kind==='juniorLoyalty'){
