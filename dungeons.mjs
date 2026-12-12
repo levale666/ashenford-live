@@ -445,10 +445,9 @@ export function dungeonTravelTurn(sim,a,dt){
 export function dungeonActorTurn(sim,a,party,chooseTarget=true){
  const support=a.type==='mage'||a.type==='priestess'||a.type==='bard'||a.type==='necromage';
  const allies=support?dungeonMembers(sim,party):null;
- const saveSongs=party.room<DUNGEON_ROOMS.length&&party.remaining===1;
- const saveHeroes=a.type==='bard'&&party.room===DUNGEON_ROOMS.length&&party.remaining===1&&
-  allies.filter(b=>b.type==='bard'&&b.skills.songHeroes&&inRoom(b,party)).length<=2;
- if(support&&(autoFieldAbility(sim,a,sim.time,{candidates:allies,saveDungeonSongs:saveSongs,saveDungeonHeroes:saveHeroes})||autoHeal(sim,a,allies)))return true;
+ const saveSongs=a.type==='bard'&&party.room<DUNGEON_ROOMS.length&&party.remaining===1&&
+  allies.filter(b=>b.type==='bard'&&inRoom(b,party)).length<3;
+ if(support&&(autoFieldAbility(sim,a,sim.time,{candidates:allies,saveDungeonSongs:saveSongs})||autoHeal(sim,a,allies)))return true;
  if(a.think<=0){
   a.think=.8;
   if(allies)autoClanBuff(sim,a,allies);

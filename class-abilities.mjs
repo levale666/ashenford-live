@@ -106,7 +106,7 @@ export function castFieldAbility(sim,a,id,at=sim.time,candidates=sim.allActors){
  return true;
 }
 
-export function autoFieldAbility(sim,a,at=sim.time,{candidates=sim.allActors,saveDungeonSongs=false,saveDungeonHeroes=false}={}){
+export function autoFieldAbility(sim,a,at=sim.time,{candidates=sim.allActors,saveDungeonSongs=false}={}){
  if(a.type!=='bard'&&a.type!=='necromage')return false;
  if(a.resting||a.stunned>0||a.silenced>0||a.returnCast)return false;
  if(a.type==='bard'){
@@ -114,7 +114,7 @@ export function autoFieldAbility(sim,a,at=sim.time,{candidates=sim.allActors,sav
   // Bound automatic decisions; an existing stronger song never blocks these casts.
   a.nextSongCheckAt=at+.5;
    for(const id of bardSongs){
-    if(saveDungeonSongs&&(id==='songStone'||id==='songHeroes')||saveDungeonHeroes&&id==='songHeroes')continue;
+    if(saveDungeonSongs&&(id==='songStone'||id==='songHeroes'))continue;
     if(castFieldAbility(sim,a,id,at,candidates))return true;
    }
   return false;
