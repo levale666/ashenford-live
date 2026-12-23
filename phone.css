@@ -1,0 +1,291 @@
+/* Loaded only for the phone layout. Keep the renderer's viewport clear of controls. */
+html[data-screen=phone] {
+ --top:92px; --bottom:112px; --keys:62px;
+ --edge:#967b4c; --ink:#ffedc5;
+ --surface:linear-gradient(#2a4034,#182921);
+ --vh:100vh; --vh:100dvh;
+ -webkit-text-size-adjust:100%;
+}
+body { height:var(--vh); background:#101b17; }
+button,select,input,label { touch-action:manipulation }
+button { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none }
+button:active { filter:brightness(1.35) }
+html body [hidden],.topbar,#fieldHud,#combatHud,#toggleExtraSkills,#phoneDrawer .hud-resize-grip,
+#phoneDrawer #toggleHeroPanel,#panelsSettings .hud-layout-settings { display:none!important }
+html body #game { position:absolute;inset:var(--top) 0 auto;width:100%;height:calc(var(--vh) - var(--top) - var(--bottom));overflow:visible;isolation:auto }
+#game #scene { width:100%;height:100%;touch-action:none }
+#game #loading { position:fixed;inset:0;z-index:1000;text-align:center;padding:16px }
+#game #loading h1 { font-size:clamp(24px,6vw,38px) }
+#phoneTop,#phoneFoot,#actionbarDock.bottom-center {
+ position:fixed;left:0;right:0;z-index:30;background:#111e19;
+ padding:4px;display:grid;gap:4px;width:100%;margin:0;transform:none;pointer-events:auto;
+}
+#phoneTop { top:0;height:var(--top);grid-template-rows:44px 36px;border-bottom:1px solid var(--edge) }
+#phoneBand,#phoneQuick { display:grid;gap:4px;min-width:0;grid-template-columns:44px minmax(126px,1.25fr) minmax(0,1fr) 44px }
+#phoneStrip { display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none }
+#phoneQuick { grid-template-columns:1fr .8fr 1fr 1fr 1.1fr 1.25fr;height:42px }
+#phoneFoot { bottom:0;height:calc(var(--bottom) - var(--keys));padding-top:2px }
+#phoneFoot .xp { position:absolute;inset:-2px 4px auto;width:auto;height:3px;margin:0;background:#453c22;overflow:hidden }
+#phoneFoot #xpBar { display:block;height:100%;background:#d5ad5f }
+:is(#phoneTop,#phoneFoot,#phoneDrawer) button,#phoneFlip {
+ min-width:0;border-radius:5px;border:1px solid #89734a9c;background:var(--surface);
+ color:var(--ink);font:600 13px/1.2 Manrope,Arial,sans-serif;padding:4px;
+}
+#phoneTop button,#phoneFoot button { overflow:hidden;white-space:nowrap;text-overflow:ellipsis }
+#phoneTop #phoneMap { font:600 14px/1.1 Georgia,serif;white-space:normal;overflow-wrap:normal;text-transform:none }
+#phoneTop #phoneVitals { display:grid;grid-template-columns:auto 1fr;gap:2px 4px;padding:3px 5px;align-items:center }
+#phoneVitals b { grid-row:span 2;font:700 16px Georgia,serif }
+#phoneVitals span { font:600 11px/16px Arial,sans-serif;color:white;text-shadow:1px 1px 2px #000;border-radius:3px;background:linear-gradient(90deg,#a54239 var(--fill),#442722 var(--fill)) }
+#phoneVitals span+span { background:linear-gradient(90deg,#356895 var(--fill),#1d3348 var(--fill)) }
+#phoneStrip button { flex:1 0 auto;max-width:48vw;padding:3px 8px;font-size:12px;background:#192b24;color:#dfcfaa }
+#phoneStrip #phoneEvents { flex:2 1 136px;min-width:74px }
+#phoneStrip #phoneTarget { max-width:39vw;color:#fff4d0;background:linear-gradient(90deg,#793c33 var(--fill),#34231d var(--fill)) }
+#phoneStrip #phoneBattle,#phoneStrip #phoneGuide { border-color:#b4995b;color:#ffe3a5 }
+#phoneTop :is(#phoneMenu,#phonePause),#phoneFoot #phoneCycle { font-size:22px }
+#phoneFoot #phoneAuto[aria-pressed=true],#phoneDrawer button[aria-pressed=true] { background:#42603c;border-color:#d2bd78;color:#fff4c6 }
+#phoneFoot button:disabled,#phoneDrawer button:disabled { opacity:.5 }
+html #game #actionbarDock {
+ top:auto;bottom:calc(var(--bottom) - var(--keys));height:var(--keys);
+ grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:1fr;
+ border-top:1px solid #917949;padding:4px;gap:3px;
+}
+#game #actionbarDock :is(.extra-hotbar,#actionbar,#extraActionbar) { display:contents!important }
+#game #actionbarDock :is(#actionbar,#extraActionbar) button {
+ width:100%;height:100%;min-width:0;padding:2px;display:grid;place-items:center;align-content:center;
+ border-radius:5px;background:linear-gradient(#324937,#1b2c24);border:1px solid #877044;color:#f3dfae;margin:0;
+}
+#game #actionbarDock #actionbar button:not([data-index]),
+#game #actionbarDock[data-extra=false] #extraActionbar button,
+#game #actionbarDock[data-extra=true] #actionbar button:not([data-index="0"]) {display:none!important}
+#game #actionbarDock #actionbar [data-index="0"] { order:-1;background:linear-gradient(#6c4431,#32221c);border-color:#bd8c55 }
+#game #actionbarDock[data-extra=true] #actionbar [data-index="0"] { grid-column:span 2 }
+#actionbarDock button .ability { width:27px;height:27px;display:grid;place-items:center }
+#actionbarDock button .ability svg { width:25px;height:25px }
+#actionbarDock button small { font-size:10px;line-height:13px;display:block;max-width:100%;width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden }
+#actionbarDock button kbd { font-size:10px;left:3px;top:1px }
+#game #actionbarDock button.queued { box-shadow:inset 0 0 0 2px #f5c561 }
+#phoneFlip { order:2 }
+#phoneShade { position:fixed;z-index:120;inset:0;height:var(--vh);display:flex;align-items:flex-end;justify-content:center;background:#060e0bb0;touch-action:pan-y }
+#phoneDrawer { width:min(100%,540px);max-height:94%;overscroll-behavior:contain;overflow:auto;border:1px solid #ab905b;border-radius:14px 14px 0 0;background:#14241e;color:#f4e8cc;font-size:15px;line-height:1.45;box-shadow:0 -8px 36px #08120e80 }
+#phoneDrawer>header { position:sticky;z-index:12;top:0;display:flex;align-items:center;gap:8px;background:#21342a;padding:6px 10px;border-bottom:1px solid #96845988 }
+#phoneDrawer>header button { width:44px;font-size:22px }
+#phoneDrawer>header h2 { font:23px Georgia,serif;margin:0 auto 0 0;color:#f6d994 }
+#phoneDrawer>div { padding:12px 12px max(18px,env(safe-area-inset-bottom));display:grid;gap:12px;grid-template-columns:minmax(0,1fr) }
+#phoneDrawer button { min-height:42px;font-size:15px;white-space:normal;overflow-wrap:anywhere }
+#phoneDrawer :is(#phoneLinks,#phoneActions,#sheet-order>div,#phoneService) { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px }
+#phoneService button { font-size:19px }
+#phoneService button::after { content:attr(aria-label);font-size:13px;display:block }
+#phoneDrawer :is(.right-hud,#locationTitle,#mapHud,#heroPanel,#alliesHud,#assistHud,#worldJournalHud,#playerBuffs,#weaponPanel,#eventHudStack,#eventAlerts,#performanceHud,#worldControls,#target,#dungeonMeter,#observerBanner,#clashStatus,#tournamentHUD,#tournamentStandings,#dungeonAnnouncement,#dungeonRoomStatus,#spiderEntryStatus,#bossHealthHUD,#bottomXp){
+ position:static!important;inset:auto!important;transform:none!important;width:100%!important;min-width:0;max-width:none!important;
+ height:auto;max-height:none!important;pointer-events:auto;margin:0;overflow-wrap:anywhere;opacity:1;box-sizing:border-box;
+}
+#phoneDrawer #worldControls { display:flex;align-items:center;justify-content:space-between;gap:3px;padding:4px }
+#phoneDrawer #worldControls button { flex:auto;font-size:17px }
+#phoneDrawer #locationTitle { display:block;text-align:center }
+#phoneDrawer #mapHud { position:relative!important }
+#phoneDrawer #mapButton { width:100%;padding:0 }
+#phoneDrawer #minimap { width:100%;height:auto }
+#phoneDrawer #heroPanel { display:flex;gap:8px;align-items:center;padding:10px }
+#phoneDrawer #portraitButton { width:70px;height:90px;flex-shrink:0 }
+#phoneDrawer .hero-info { flex:1;min-width:0 }
+#phoneDrawer .hero-title { font-size:18px;white-space:normal }
+#phoneDrawer #heroAutoSettings { display:grid;grid-template-columns:1fr;gap:0;margin:0;padding:0 }
+#phoneDrawer .clan-mode-controls { display:grid;grid-template-columns:1fr;gap:6px }
+#phoneDrawer :is(#heroAutoSettings,#sheet-combat) label { display:flex;align-items:center;gap:12px;min-height:46px;font-size:16px;color:#eee4c9;border-bottom:1px solid #96845944;padding:6px 4px;white-space:normal }
+#phoneDrawer input[type=checkbox] { width:22px;height:22px;flex:none;accent-color:#c6b577 }
+#phoneDrawer .weapon-slots { grid-template-columns:repeat(auto-fit,minmax(76px,1fr))!important;width:100% }
+#phoneDrawer .weapon-slots button { height:auto;min-height:64px }
+#phoneDrawer :is(#toggleAllies,#toggleWorldJournal,.assist-row) { width:100%;height:auto }
+#phoneDrawer :is(#assistRows,#alliesList,#dungeonMeterRows,#worldJournalRecent,#tournamentStandingsBody) { height:auto!important;max-height:50dvh;overflow:auto }
+#phoneDrawer :is(#playerBuffs,.player-buff-row) { flex-wrap:wrap;max-width:100% }
+#phoneDrawer :is(#eventAlerts,#eventHudStack) { display:grid;gap:10px;grid-template-columns:minmax(0,1fr) }
+#phoneDrawer .event-strip { width:100%;height:auto;min-height:50px;line-height:1.4 }
+#phoneDrawer :is(#target,#observerBanner,#tournamentHUD) { padding:12px }
+#phoneDrawer #targetClose { width:42px }
+#phoneDrawer :is(#targetName,#tournamentInfo) { font-size:18px;overflow-wrap:anywhere }
+#phoneDrawer #tournamentInfo { width:100% }
+#phoneDrawer #tutorialHud { width:100%;max-width:100% }
+#phoneDrawer #tutorialHud header button { min-width:42px }
+#phoneDrawer .tutorial-actions button { padding:10px }
+#phoneDrawer .tutorial-card p { font-size:16px }
+#phoneDrawer .tutorial-highlight { outline-offset:-2px }
+#phoneDrawer #bossHealthHUD { display:block }
+#game #deathOverlay :is(small,p) { font-size:14px;line-height:1.4;display:block }
+#game #deathOverlay button { min-height:44px;margin-block:6px }
+#phoneDrawer #dungeonMeterHandle { cursor:default }
+#phoneDrawer #assistHud .assist-heading { flex-wrap:wrap }
+#phoneDrawer #assistSort { min-height:38px }
+#phoneDrawer .right-hud { display:block }
+#game.tournament-view #phoneDrawer :is(#alliesHud,#heroAutoSettings,#heroAutonomySetting) { display:none!important }
+body #toast,body #phoneHint { position:fixed;inset:auto auto calc(var(--bottom) + 8px) 50%;transform:translateX(-50%);max-width:94vw;width:max-content;white-space:normal;text-align:center;pointer-events:none;font-size:14px;max-height:34dvh;overflow:auto;z-index:42 }
+body #phoneHint { z-index:200;bottom:12px;background:#11221afa;border:1px solid #baa166;padding:14px;color:#ffedc5;border-radius:7px;line-height:1.5 }
+#game #deathOverlay { position:absolute;inset:0;z-index:22;width:100%;min-width:0;height:100%;max-height:none;overflow:auto;padding:18px;transform:none;justify-content:safe center;background:#101d19ed }
+#game :is(#tournamentWinner,#tournamentCountdown) { position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;pointer-events:none }
+@media(orientation:landscape) and (min-width:620px){
+ html[data-screen=phone] { --top:52px;--bottom:62px;--keys:62px }
+ #phoneTop { grid-template-columns:minmax(305px,43%) 1fr;grid-template-rows:44px }
+ #phoneFoot { left:54%;width:46%;height:var(--bottom);padding:4px;align-items:center }
+ #game #actionbarDock { width:54%;bottom:0 }
+ #phoneQuick { height:52px }
+ #phoneFoot button { font-size:12px;padding:1px }
+ #phoneDrawer { max-height:100%;height:100%;width:min(470px,78vw);border-radius:0 }
+ #phoneShade { justify-content:flex-end }
+}
+@media(max-width:350px){
+ #phoneFoot button { font-size:11px;padding:1px }
+ #phoneBand { grid-template-columns:40px minmax(112px,1.35fr) minmax(0,1fr) 40px }
+}
+
+
+/* Full-screen lists use one vertical scroll area, including short landscape windows. */
+html body dialog[open] {
+ box-sizing:border-box;max-width:100vw;max-height:var(--vh);overscroll-behavior:contain;overflow:auto;
+ font-size:15px;line-height:1.45;overflow-wrap:anywhere;
+}
+html body :is(#panelDialog,#mapDialog,#displaySettingsDialog,#worldSetupDialog,#classDialog,#tournamentRosterDialog)[open] {
+ inset:0;width:100vw!important;height:var(--vh);max-height:var(--vh)!important;
+ max-width:none!important;min-width:0;min-height:0;margin:0;border:0;border-radius:0;padding:12px!important;overflow:auto;
+}
+html body #panelDialog[open] { display:flex;flex-direction:column;overflow:hidden }
+html body #panelDialog[open]>#panelBody { flex:1 1 auto;width:100%;min-width:0;min-height:0;overflow:auto;margin:0;padding:0 0 16px }
+html body dialog[open] button:not(.close) { min-height:40px;white-space:normal;max-width:100%;overflow-wrap:anywhere }
+html body dialog[open] :is(select,input:not([type=radio],[type=checkbox]),textarea) { min-width:0;max-width:100%;font-size:16px }
+html body dialog[open] :is(fieldset,form,.toolbar,.row>div,.card-copy) { min-width:0 }
+html body dialog[open] :is(.toolbar,.row,.category-tabs,.settings-tabs,.inspection-tabs,.card-actions,.class-change-offer,.clan-member-actions,.tournament-roster-footer,.tournament-team,.clan-card-title) { flex-wrap:wrap;gap:6px }
+html body dialog[open] :is(.toolbar,.category-tabs,.settings-tabs,.inspection-tabs,.card-actions) button { padding:8px 10px;font-size:14px;line-height:1.25 }
+html body dialog[open] :is(h2,#panelTitle) { margin:4px 0 10px;font-size:25px;line-height:1.12 }
+html body dialog[open]>.close { position:sticky;top:0;z-index:20;float:right;width:42px;height:42px;margin:0 0 3px 6px;background:#243a2e;border:1px solid #84704b;border-radius:5px }
+#panelDialog[open] .panel-sticky-tools { margin:0;padding:0 0 3px;min-height:42px;flex-shrink:0;border:0;box-shadow:none }
+#panelDialog[open] .panel-sticky-tools .close { width:42px;min-height:40px;height:40px;background:#243a2e;border:1px solid #84704b;border-radius:5px;flex-shrink:0 }
+#panelDialog[open]>:is(#panelWorldStatus,#panelWallet) { margin:2px 0 6px;padding-block:3px;font-size:13px;line-height:1.3 }
+#panelDialog[open]>#tutorialPanelGuide:not(:empty) { max-height:24dvh;overflow:auto;flex-shrink:0 }
+#panelDialog[open]>#tutorialPanelGuide .tutorial-card { margin:0 0 6px }
+#panelDialog[open] #panelBody :is(.grid,.item-grid,.skill-grid,.mastery-ranks,.recruitment-rivals,.bot-skills,.warp-checkpoint-grid,.alliance-factions,.world-locations,.tournament-prizes,.tournament-roster,.clan-ledger-totals,.class-change-gear) { grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr)) }
+#panelDialog[open] #panelBody :is(.notification,.row,.skill-card,.item-card,.mastery-path,.clan-card,.event-rules,.dungeon-party,.dungeon-record,.market-group,.bar-settings) { min-width:0;max-width:100%;padding:10px }
+#panelDialog[open] #panelBody :is(p,.notification,.row,.muted,.card-copy,.card-copy small,.skill-description) { font-size:14px;line-height:1.5 }
+#panelDialog[open] #panelBody :is(.rating-table-scroll,.world-atlas-scroll,.tournament-bracket,.dungeon-roster,.table-scroll) { max-width:100%;min-width:0;overflow:auto;overscroll-behavior:contain }
+#panelDialog[open] .world-atlas-scroll { max-height:62dvh }
+#panelDialog[open] .world-atlas-scroll svg { touch-action:pan-x pan-y }
+#panelDialog[open] .rating-table-scroll { padding:0 }
+#panelDialog[open] .ratings-tools { flex-wrap:wrap;gap:6px }
+#panelDialog[open] .ratings-tools .category-tabs { display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));width:100%;gap:6px }
+#panelDialog[open] .ratings-tools .category-tabs button { font-size:14px;line-height:1.25;padding:6px }
+#panelDialog[open] table.phoneCards { display:block;min-width:0!important;width:100%;max-width:100%;margin:0 }
+#panelDialog[open] .phoneCards thead { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
+#panelDialog[open] .phoneCards tbody { display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)) }
+#panelDialog[open] .phoneCards tbody tr { display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:10px;border:1px solid #736542;border-radius:6px;background:#192c23;align-content:start }
+#panelDialog[open] .phoneCards tbody tr.is-player { border-color:#dfc77c;background:#2b3926 }
+#panelDialog[open] .phoneCards tbody tr td { display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;max-width:none;width:auto;position:static;font-size:15px;line-height:1.35;white-space:normal;padding:0;text-align:left;border:0;overflow-wrap:anywhere }
+#panelDialog[open] .phoneCards td::before { content:attr(data-heading);font-size:13px;color:#bcc6ab;margin-right:auto }
+#panelDialog[open] .phoneCards tr[data-rating-actor] { grid-template-columns:auto 1fr auto;gap:6px 10px }
+#panelDialog[open] .phoneCards tr[data-rating-actor] td { grid-column:1/-1 }
+#panelDialog[open] .phoneCards tr[data-rating-actor] .rank-col { grid-area:1/1;color:#cbb474 }
+#panelDialog[open] .phoneCards tr[data-rating-actor] .rating-name { grid-area:1/2;font-size:17px;color:#f9df9e;font-weight:bold }
+#panelDialog[open] .phoneCards tr[data-rating-actor] td:last-child { grid-area:1/3 }
+#panelDialog[open] .phoneCards tr[data-rating-actor] :is(.rank-col,.rating-name,td:last-child)::before { display:none }
+#panelDialog[open] .phoneCards td button { font-size:14px;padding:7px }
+#panelDialog[open] .phoneCards td small { margin:0 }
+#displaySettingsDialog[open] #settingsTabs { clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:10px 0 }
+#displaySettingsDialog[open] :is(.recovery-profiles,#hudSettings,.player-name-actions) { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));flex-wrap:wrap }
+#displaySettingsDialog[open] :is(.autosave-setting,fieldset label,#journalAlertSettings>div) { flex-wrap:wrap;min-height:36px;white-space:normal;gap:6px }
+#displaySettingsDialog[open] .hero-panel-mode{ display:none }
+#displaySettingsDialog[open] fieldset { padding:12px 10px }
+#worldSetupDialog[open] .world-setup-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)) }
+#worldSetupDialog[open] #worldSetupForm :is(label,legend) { font-size:15px }
+#worldSetupDialog[open] #worldSetupForm .toolbar { position:sticky;bottom:0;padding:5px 0;background:#17271d }
+#classDialog[open] #classCards { grid-template-columns:repeat(auto-fit,minmax(min(100%,144px),1fr)) }
+#classDialog[open] #classCards button { width:auto;min-width:0;max-width:100% }
+#classDialog[open] #classCards small { font-size:12px }
+#classDialog[open] #classProfile:not([hidden]) { max-height:none;overflow:visible }
+#classDialog[open] #classProfile .class-profile-copy { overflow:visible;max-height:none }
+#classDialog[open] #classProfile footer { position:sticky;bottom:0;background:#17241f }
+#classDialog[data-class-step=profile] #classCards { display:none }
+#worldWelcomeDialog[open] { padding:16px;max-width:96vw }
+#worldWelcomeDialog[open] h1 { font-size:clamp(28px,8vw,42px) }
+#mapDialog[open] #mapLegend { display:flex;gap:8px;flex-wrap:wrap }
+#mapDialog[open] #mapLegend span { font-size:13px }
+#phoneMapTools { display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 }
+#phoneMapTools button { padding:7px 12px;border:1px solid #9d8557;color:#eedcb4 }
+#phoneMapTools button[aria-pressed=true] { background:#425338 }
+#phoneMapFrame { width:100%;overflow:auto;max-height:59dvh;overscroll-behavior:contain }
+#mapDialog[open] #worldMap { display:block;width:100%;height:auto;max-height:none;touch-action:pan-x pan-y pinch-zoom }
+#mapDialog[open] #phoneMapFrame.zoomed #worldMap { width:max(760px,160%);max-width:none }
+#mapDialog[open] #mapInspect { font-size:15px }
+#mapDialog[open] #mapInspect+p { display:none }
+
+#phoneDrawer #tutorialHud header { width:100%;gap:4px }
+#phoneDrawer #tutorialHud header>button { margin:0;position:static;flex-shrink:0 }
+#phoneDrawer #bottomXp { font-size:14px }
+#phoneQuick #phoneSkills { font-size:12px;padding-inline:0 }
+
+@media(max-width:600px){
+ #panelDialog[open] #panelBody :is(.clan-alchemy,.event-clan-row,.skill-slot-picker,.market-compare,.town-roamer-setting,.alliance-overview,.dungeon-party-heading,.mastery-path>summary,.tournament-pair,.recruitment-offer,.clan-confirm,.bulk-sale,.item-card,.skill-card) { grid-template-columns:minmax(0,1fr);flex-wrap:wrap;gap:8px }
+ #panelDialog[open] #panelBody :is(.card-actions,.skill-card>.card-copy,.item-card>.card-copy) { grid-column:1/-1;max-width:100% }
+ #panelDialog[open] #panelBody .paperdoll { grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:7px }
+ #panelDialog[open] #panelBody .character-preview { grid-column:1/-1;grid-row:1 }
+ #panelDialog[open] #panelBody .equipment-slot { min-width:0;overflow-wrap:anywhere }
+ #panelDialog[open] #panelBody .equipment-slot :is(small,span) { font-size:13px;white-space:normal }
+ #panelDialog[open] #panelBody .equipment-slot button { font-size:13px;min-height:36px }
+ #panelDialog[open] #panelBody .mastery-summary-meta { flex-wrap:wrap;min-width:0 }
+ #tournamentRosterDialog[open] .tournament-roster-grid { grid-template-columns:minmax(0,1fr) }
+ #dungeonRouteDialog[open] .dungeon-route-options { grid-template-columns:minmax(0,1fr) }
+ #warpDialog[open] :is(.warp-stats,.warp-checkpoint-grid) { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-height:540px){
+ #panelDialog[open]>#panelEyebrow { position:absolute;top:22px;left:14px;max-width:60%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis }
+ #panelDialog[open]:has(#panelBack:not([hidden]),#smithWallet:not([hidden]))>#panelEyebrow { display:none }
+ #panelDialog[open]>#panelTitle { font-size:21px;margin:0 0 5px }
+ #panelDialog[open]>#panelWallet { position:absolute;right:14px;top:58px;max-width:30% }
+ #panelDialog[open]:has(#panelWallet:not([hidden]))>#panelTitle { padding-right:30% }
+ #worldWelcomeDialog[open] .world-welcome-actions { margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center }
+ #worldWelcomeDialog[open] .world-welcome-actions button { width:auto;min-height:42px;padding:8px 14px }
+}
+
+
+#phoneStrip.crowded { display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px }
+#phoneStrip.crowded button { padding:2px;min-width:0;max-width:none }
+#phoneStrip.crowded :is(#phoneBattle,#phoneTarget) { grid-column:span 2 }
+#phoneStrip.crowded #phoneEvents { grid-column:span 2 }
+#phoneStrip.crowded :is(#phoneParty,#phoneGuide) { font-size:18px }
+#phoneStrip :is(#phoneParty,#phoneGuide).noticed { border-color:#f0cc74;box-shadow:inset 0 -3px #d2a95b }
+#phoneDrawer #tutorialHud header { display:grid;grid-template-columns:minmax(0,1fr) auto auto }
+#phoneDrawer #tutorialHud #guideTabs:not([hidden]) { grid-row:2;grid-column:1/-1;display:flex;flex-wrap:wrap }
+#phoneDrawer #tutorialHud #guideTabs button { width:auto }
+#phoneDrawer #tutorialHud #dismissTutorial { justify-self:end }
+#panelDialog[open] .phoneCards tbody tr td { height:auto;min-height:0 }
+body #toast:not(.visible) { display:none }
+#phoneDrawer .effect-tooltip,#panelDialog .effect-tooltip { display:none!important }
+#phoneDrawer .effect-tile:focus .effect-tooltip,#panelDialog .effect-tile:focus .effect-tooltip { display:block!important;position:fixed;inset:auto 12px 12px;width:auto }
+@media(max-height:400px) and (max-width:619px) {
+ html[data-screen=phone] { --top:80px;--keys:53px;--bottom:101px }
+ #phoneTop { grid-template-rows:38px 30px }
+ #phoneDrawer { max-height:100% }
+}
+
+
+/* Watching a fight does not require unused hotbar space. */
+body.phone-spectator { --bottom:50px;--keys:0px }
+body.phone-spectator #phoneFoot { inset:auto 0 0;width:100%;height:50px;padding:4px }
+body.phone-spectator #phoneQuick { height:42px }
+#panelDialog .item-icon svg { max-width:100%;max-height:100% }
+#phoneTop #phoneVitals span { font-variant-numeric:tabular-nums }
+#phoneDrawer #heroPanel .hero-title { display:flex;flex-wrap:wrap }
+#phoneDrawer #heroPanel #heroName { overflow-wrap:anywhere;max-width:100% }
+#phoneDrawer #worldJournalHud { display:block }
+#phoneDrawer #worldJournalHud[hidden] { display:none }
+#phoneDrawer #worldJournalRecent { font-size:14px;line-height:1.45 }
+#phoneDrawer #weaponPanel .weapon-slots { display:grid }
+
+
+#game #tournamentCountdown small { font-size:14px;margin:0 0 4px;letter-spacing:1px }
+#game #tournamentCountdown strong { font-size:48px }
+#game #tournamentWinner { padding:9px 16px }
+#game #tournamentWinner strong { font-size:22px }
+#phoneDrawer #observerBanner { display:flex;flex-wrap:wrap;gap:8px }
+#phoneDrawer #observerName { flex:1 1 130px;min-width:0 }
+#phoneDrawer #tournamentHUD .tournament-sides { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px }
+#phoneDrawer #tournamentHUD .tournament-sides strong { font-size:18px;overflow-wrap:anywhere }
+#phoneDrawer #tournamentControls { flex-wrap:wrap;gap:8px }
+#phoneDrawer #tournamentStandingsBody { font-size:14px }
+
+

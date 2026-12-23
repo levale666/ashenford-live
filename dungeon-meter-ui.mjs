@@ -12,7 +12,7 @@ export function bindDungeonMeter(hud,game,assist){
  const find=id=>hud.querySelector('#'+id),handle=find('dungeonMeterHandle'),body=find('dungeonMeterBody');
  const number=new Intl.NumberFormat(localeTag(),{maximumFractionDigits:0});
  const rate=new Intl.NumberFormat(localeTag(),{maximumFractionDigits:1});
- const key='ashenford-dungeon-meter';
+ const key=document.documentElement.dataset.screen==='phone'?'ashenford-phone-meter':'ashenford-dungeon-meter';
  bindListResize(find('resizeDungeonMeter'),find('dungeonMeterRows'),'ashenford-dungeon-meter-height');
  let kind='damage',position=null,collapsed=false;
  try{

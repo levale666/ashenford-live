@@ -17,7 +17,13 @@ import{Soundscape}from'./audio.mjs';
 import{storageErrorMessage}from'./world-storage.mjs';
 import{format,winRate,outcomes,teamStatus,teamLink,fighterLink,membersMarkup,meetingMarkup,meetingDetails,teamCardMarkup,fighterCardMarkup,effectsMarkup}from'./tournament-sim-reports.mjs';
 
+import {phoneMode} from './screen-mode.mjs';
 await ensureCurrentClient();
+if(phoneMode){
+ const link=document.createElement('link');
+ link.rel='stylesheet';link.href=new URL('./phone-arena.css'+new URL(import.meta.url).search,import.meta.url);
+ document.head.append(link);
+}
 const $=id=>document.getElementById(id);
 const form=$('simForm'),fields=form.elements;
 const canvas=$('arenaCanvas'),panels=$('simPanels'),exitDialog=$('simExit'),repeatDialog=$('simNextTournament');
@@ -223,6 +229,7 @@ async function ensureRenderer(){
  if(!renderer){
   renderer=new Renderer(canvas,run.arena,loader.assets,loader);
   renderer.followCamera=false;
+  if(phoneMode){renderer.phoneLayout=true;renderer.resize();}
    renderer.names=true;
    renderer.showTeamLabels=true;
   renderer.displaySettings=characterDisplay;

@@ -89,7 +89,10 @@ export class Renderer{
   }
   resize(){this.clearRasterCaches();this.layoutEpoch++;const r=this.canvas.getBoundingClientRect();this.width=r.width;this.height=r.height;this.dpr=Math.min(devicePixelRatio||1,2);this.canvas.width=Math.round(r.width*this.dpr);this.canvas.height=Math.round(r.height*this.dpr);this.ctx.setTransform(this.dpr,0,0,this.dpr,0,0);this.layout();}
   layout(){
-    this.scale=Math.max(.65,Math.min(1.12,this.width/1440))*this.zoom;
+    // On a phone the two starting lines can both sit outside the arena viewport.
+    // Only the projection changes. Picking uses the same scale in worldPoint.
+    const arenaOverview=this.phoneLayout&&this.sim.isTournamentArena&&this.sim.viewActor.isTournamentCamera;
+    this.scale=(arenaOverview?Math.min(this.width/1220,this.height/900):Math.max(.65,Math.min(1.12,this.width/1440)))*this.zoom;
     const terrain=frameTerrain(this);
     const marginX=Math.min(terrain.width/2,this.width/(2*this.scale));
     const marginY=Math.min(terrain.height/2,this.height/(2*this.scale));
@@ -356,6 +359,10 @@ export class Renderer{
       for(const road of frameTerrain(this).roads)road.forEach((p,i)=>i?this.roadPath.lineTo(...p):this.roadPath.moveTo(...p));
       this.miniCache=this.makeMap();
       if(this.assetLoader)for(const key of sceneAssetKeys(this.sim,this.displaySettings))this.assetLoader.request(key);
+    }
+    if(this.phoneLayout&&this.followCamera!==false&&this.phoneViewer!==p){
+      // Changing the viewed actor while paused must also move the camera.
+      this.phoneViewer=p;this.camera={x:p.x,y:p.y-50};
     }
     if(this.followCamera!==false){
       this.camera.x+=(p.x-this.camera.x)*Math.min(1,dt*7);

@@ -1,0 +1,39 @@
+/* Standalone tournament viewer. The camera observes changes to #simArena. */
+html[data-screen=phone] { -webkit-text-size-adjust:100% }
+button,a,summary { touch-action:manipulation }
+.top-inner { flex-wrap:wrap;padding-block:8px;gap:8px }
+.top-actions { flex-wrap:wrap;justify-content:start }
+.live .brand { display:none }
+.live .top-inner { min-height:0;padding:4px;width:100%;flex-wrap:nowrap }
+.live .top-actions { flex-wrap:nowrap;gap:5px }
+.live nav.top-actions { width:100%;overflow-x:auto;overscroll-behavior:contain }
+.live nav.top-actions>* { flex:none;white-space:nowrap }
+.live .top-actions button { padding:6px 10px;min-height:40px;font-size:14px }
+.live #simPause { order:-1 }
+#simRun { display:grid;grid-template-rows:auto minmax(0,1fr) }
+#simRun :is(.arena,.warp-view) { position:relative;grid-area:2/1 }
+#simRun .series { position:relative;grid-area:1/1;max-height:26dvh!important;left:0;top:0;transform:none;width:100%;max-height:29%;padding:4px 10px;overflow:auto;pointer-events:auto }
+#simRun .series-sides { margin-top:0;gap:6px }
+#simRun .series-balance { margin-top:3px }
+#simRun .series span { font-size:13px }
+#simRun .series .side { overflow-wrap:anywhere }
+#simRun .camera-controls { bottom:4px;right:4px }
+#simRun .fighter-hud { z-index:2;top:auto;bottom:60px;right:5px;width:min(95%,390px);max-height:calc(71% - 64px);padding:10px }
+#simRun .fighter-hud header { position:sticky;top:-10px;background:#122019;padding:4px 0 }
+#simRun .fighter-hud header strong { font-size:18px }
+#simRun .warp-view { overflow:auto;padding:10px }
+#simPanels[open],#simSettings[open] { width:100%;max-width:100vw;height:100dvh;max-height:100dvh;padding:12px;overflow:auto }
+.panel-header { flex-wrap:wrap;gap:5px }
+.panel-header h2 { font-size:20px }
+.panel-header .actions { min-width:0;flex:1;overflow-wrap:anywhere }
+dialog .table-shell { width:100%;max-width:100%;overscroll-behavior:contain }
+dialog .table-shell table { min-width:480px }
+dialog .table-shell :is(th,td) { padding:7px;font-size:14px }
+.fields,form .fields.two,form .fields.three,.filters { grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr)) }
+fieldset { padding:12px }
+@media(orientation:landscape) and (max-height:520px){
+ #simRun .series { display:grid;grid-template-columns:32% 1fr;align-items:center;gap:2px 8px }
+ #simRun .series-balance { grid-column:1/-1 }
+ #simRun .fighter-hud { max-height:96%;bottom:4px;right:auto;left:4px;width:55% }
+ #simRun .camera-controls { max-width:42%;flex-wrap:wrap }
+}

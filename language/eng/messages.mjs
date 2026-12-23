@@ -1,3 +1,4 @@
+import mobile from './mobile.mjs';
 import v105 from './v105.mjs';
 import dungeonsV105b from './dungeons-v105b.mjs';
 import v105c from './v105c.mjs';
@@ -18,6 +19,7 @@ import clanHiring from './clan-hiring.mjs';
 import clientStartup from './client-startup.mjs';
 import worldCycle from './world-cycle.mjs';
 export default Object.freeze({
+  ...mobile,
   ...v102,
   ...v101,
   ...worldCycle,
