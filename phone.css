@@ -166,7 +166,8 @@ html body dialog[open]>.close { position:sticky;top:0;z-index:20;float:right;wid
 #panelDialog[open] #panelBody :is(.rating-table-scroll,.world-atlas-scroll,.tournament-bracket,.dungeon-roster,.table-scroll) { max-width:100%;min-width:0;overflow:auto;overscroll-behavior:contain }
 #panelDialog[open] .world-atlas-scroll { max-height:62dvh }
 #panelDialog[open] .world-atlas-scroll svg { touch-action:pan-x pan-y }
-#panelDialog[open] .rating-table-scroll { padding:0 }
+/* The panel scrolls vertically. Swipes starting on a card must reach it. */
+#panelDialog[open] #panelBody .rating-table-scroll { padding:0;overscroll-behavior-y:auto }
 #panelDialog[open] .ratings-tools { flex-wrap:wrap;gap:6px }
 #panelDialog[open] .ratings-tools .category-tabs { display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));width:100%;gap:6px }
 #panelDialog[open] .ratings-tools .category-tabs button { font-size:14px;line-height:1.25;padding:6px }
@@ -184,6 +185,10 @@ html body dialog[open]>.close { position:sticky;top:0;z-index:20;float:right;wid
 #panelDialog[open] .phoneCards tr[data-rating-actor] td:last-child { grid-area:1/3 }
 #panelDialog[open] .phoneCards tr[data-rating-actor] :is(.rank-col,.rating-name,td:last-child)::before { display:none }
 #panelDialog[open] .phoneCards td button { font-size:14px;padding:7px }
+#panelDialog[open] .phoneCards.clan-table td:last-child::before { display:none }
+#panelDialog[open] .phoneCards .clan-member-actions { width:100%;white-space:normal }
+#panelDialog[open] .phoneCards .clan-call { width:auto;height:auto;flex:1 1 165px;line-height:1.25 }
+#panelDialog[open] .phoneCards .clan-call::after { content:" " attr(aria-label) }
 #panelDialog[open] .phoneCards td small { margin:0 }
 #displaySettingsDialog[open] #settingsTabs { clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:10px 0 }
 #displaySettingsDialog[open] :is(.recovery-profiles,#hudSettings,.player-name-actions) { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));flex-wrap:wrap }
